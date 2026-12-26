@@ -13,7 +13,8 @@ type Csdl = { giaoDich: <T>(mo: string, viec: (hoi: Hoi, chayNhieu: (sql: string
 
 // Giữ một kết nối duy nhất, kể cả khi Next nạp lại mã lúc phát triển
 const chung = globalThis as unknown as { csdl?: Promise<Csdl> };
-const diaChi = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+/** Vercel cho đặt chữ đứng trước tên biến khi nối database, ví dụ STORAGE_POSTGRES_URL, nên tìm cả các tên đó. */
+const diaChi = process.env.POSTGRES_URL || process.env.DATABASE_URL || Object.entries(process.env).find(([k, v]) => v && /_(POSTGRES|DATABASE)_URL$/.test(k) && /^postgres(ql)?:/.test(v))?.[1];
 
 /** Trên máy: PostgreSQL chạy ngay trong app, dữ liệu nằm ở thư mục .du-lieu. */
 async function moTrenMay(): Promise<Csdl> {
@@ -61,6 +62,7 @@ async function moTrenMang(url: string): Promise<Csdl> {
 
 /** Lần chạy đầu: tạo bảng, quyền và dữ liệu mẫu. Nhiều máy chủ cùng khởi động thì chỉ một nơi làm, nơi khác chờ. */
 async function mo(): Promise<Csdl> {
+  if (!diaChi && process.env.VERCEL) throw new Error("CHUA_NOI_DATABASE");
   const db = await (diaChi ? moTrenMang(diaChi) : moTrenMay());
   await db.giaoDich("", async (hoi, chay) => {
     const daCo = async () => (await hoi<{ co: boolean }>("select to_regclass('rieng.khoa') is not null co"))[0].co;

@@ -199,6 +199,7 @@ export const TIENG_ANH: Record<string, string> = {
   "Chưa làm được. Bạn thử lại sau ít phút.": "That did not work. Try again in a few minutes.",
   "Tên đăng nhập hoặc mật khẩu chưa đúng.": "Incorrect username or password.",
   "Hãy nhập tên đăng nhập và mật khẩu.": "Enter your username and password.",
+  "App chưa cài xong: hãy nối database Supabase với dự án trên Vercel rồi Redeploy.": "Setup is not finished: connect the Supabase database to the project on Vercel, then redeploy.",
   "App chưa cài xong: hãy đặt biến MAT_KHAU_MAU rồi chạy lại.": "Setup is not finished: set the MAT_KHAU_MAU variable, then restart the app.",
   "Chưa kết nối được dữ liệu. Bạn thử lại sau ít phút.": "The data is not available right now. Try again in a few minutes.",
   "Bạn đã nhập sai nhiều lần. Hãy thử lại sau {giay} giây.": "Too many failed attempts. Try again in {giay} seconds.",

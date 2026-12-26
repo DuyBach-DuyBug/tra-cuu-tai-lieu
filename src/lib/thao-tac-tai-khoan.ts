@@ -34,7 +34,11 @@ export async function dangNhap(_: { loi: string; ten: string }, form: FormData):
     });
   } catch (e) {
     console.error(e);
-    return { loi: (e as Error).message === "CHUA_DAT_MAT_KHAU_MAU" ? t("App chưa cài xong: hãy đặt biến MAT_KHAU_MAU rồi chạy lại.") : t("Chưa kết nối được dữ liệu. Bạn thử lại sau ít phút."), ten };
+    const { message, code } = e as Error & { code?: string };
+    if (message === "CHUA_DAT_MAT_KHAU_MAU") return { loi: t("App chưa cài xong: hãy đặt biến MAT_KHAU_MAU rồi chạy lại."), ten };
+    if (message === "CHUA_NOI_DATABASE") return { loi: t("App chưa cài xong: hãy nối database Supabase với dự án trên Vercel rồi Redeploy."), ten };
+    // Mã lỗi ngắn, không có địa chỉ hay mật khẩu, để người cài app biết hỏng ở đâu
+    return { loi: `${t("Chưa kết nối được dữ liệu. Bạn thử lại sau ít phút.")}${/^[A-Z0-9_]{3,40}$/.test(code ?? "") ? ` (${code})` : ""}`, ten };
   }
   if (tk.cho > 0) return { loi: t("Bạn đã nhập sai nhiều lần. Hãy thử lại sau {giay} giây.", { giay: tk.cho }), ten };
 
