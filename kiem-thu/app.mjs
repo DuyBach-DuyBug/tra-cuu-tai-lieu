@@ -1,0 +1,449 @@
+// Bấm thử app thật bằng trình duyệt, đủ các việc chính của từng vai trò.
+// Cần chạy `npm run build` trước. Máy chưa có Chrome ở chỗ thường gặp thì đặt CHROMIUM là đường dẫn tới trình duyệt.
+// App chạy với dữ liệu riêng trong thư mục tạm, không đụng dữ liệu đang dùng. Đặt POSTGRES_URL để thử trên một database trống khác.
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { chromium } from "playwright-core";
+
+const CONG = process.env.CONG ?? "3177", G = `http://localhost:${CONG}`, MK = `Thu-${randomBytes(6).toString("hex")}`;
+const DL = mkdtempSync(join(tmpdir(), "tai-lieu-"));
+const mc = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "localhost", "-p", CONG], { env: { ...process.env, THU_MUC_DU_LIEU: DL, MAT_KHAU_MAU: MK } });
+let nhatKy = "";
+mc.stderr.on("data", (d) => (nhatKy += d));
+for (let i = 0; i < 80; i++) try { await fetch(`${G}/dang-nhap`); break; } catch { await new Promise((r) => setTimeout(r, 250)); }
+const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: "chrome" });
+
+let dat = 0, hong = 0;
+const chk = (ten, dung, them = "") => (dung ? dat++ : hong++, console.log(dung ? "ĐẠT " : "HỎNG", ten, dung ? "" : them));
+const CHI = process.argv.slice(2);   // ghi tên nhóm để chỉ chạy nhóm đó, ví dụ: npm run test:app -- "Nhân sự"
+const nhom = async (ten, viec) => { if (CHI.length && !CHI.includes(ten)) return; try { await viec(); } catch (e) { chk(`${ten}: dừng giữa chừng`, false, String(e.stack).split("\n").slice(0, 7).join("\n    ")); } };
+const loiTrang = [];
+const ma = (loai, n) => `0000000${loai}-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const [ANTOAN, KIEMKE, TAMUNG, CHUPANH, KHAOSAT, LUONG] = [3, 5, 6, 10, 11, 23].map((n) => ma(3, n));
+const NUOC = ma(1, 1), RUNG = ma(1, 6);
+
+async function may(rong = 1280) {
+  const c = await b.newContext({ baseURL: G, viewport: { width: rong, height: 900 }, locale: "vi-VN", timezoneId: "Asia/Ho_Chi_Minh" });
+  const p = await c.newPage();
+  p.setDefaultTimeout(8000);
+  p.on("pageerror", (e) => loiTrang.push(String(e)));
+  p.on("console", (m) => m.type() === "error" && !/status of 4\d\d/.test(m.text()) && loiTrang.push(m.text()));
+  return p;
+}
+async function nhap(p, ten, mk = MK) {
+  await p.getByLabel("Tên đăng nhập").fill(ten);
+  await p.getByLabel("Mật khẩu", { exact: true }).fill(mk);
+  await p.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+}
+async function vao(ten, mk, rong) {
+  const p = await may(rong);
+  await p.goto("/dang-nhap");
+  await nhap(p, ten, mk);
+  await p.waitForURL((u) => u.pathname !== "/dang-nhap");
+  return p;
+}
+const nut = (p, ten) => p.getByRole("button", { name: ten, exact: true });
+const lienKet = (p, ten) => p.getByRole("link", { name: ten, exact: true });
+const h1 = (p) => p.locator("h1").first().textContent();
+const co = (p, chu) => p.getByText(chu).first().waitFor().then(() => true, () => false);
+const khong = async (p, chu) => (await p.getByText(chu).count()) === 0;
+const hop = (p) => p.locator("dialog[open]");
+
+const mai = await vao("mai"), nam = await vao("nam"), lan = await vao("lan"), ha = await vao("ha"), oanh = await vao("oanh"), qt = await vao("quantri");
+
+await nhom("Đăng nhập", async () => {
+  const p = await may();
+  await p.goto(`/tai-lieu/${TAMUNG}`);
+  chk("Chưa đăng nhập thì về trang đăng nhập", p.url().includes("/dang-nhap"));
+  await nhap(p, "mai", "sai-mat-khau");
+  chk("Sai mật khẩu báo đúng câu", await co(p, "Tên đăng nhập hoặc mật khẩu chưa đúng."));
+  chk("Trang đăng nhập không lộ tài khoản dùng thử", !(await p.content()).includes(MK) && (await khong(p, "quantri")));
+  await nhap(p, "mai");
+  await p.waitForURL((u) => u.pathname === `/tai-lieu/${TAMUNG}`);
+  chk("Đăng nhập xong về đúng trang đang mở", true);
+  await p.goto("/");
+  await nut(p, "Đăng xuất").first().click();
+  await p.waitForURL("**/dang-nhap");
+  await p.goto("/");
+  chk("Đăng xuất xong không vào lại được", p.url().includes("/dang-nhap"));
+  const ngoai = await p.goto("/dang-nhap?tiep=//vidu.org");
+  await nhap(p, "lan");
+  await p.waitForURL((u) => u.pathname !== "/dang-nhap");
+  chk("Không bị dẫn sang trang ngoài sau khi đăng nhập", ngoai.ok() && p.url().startsWith(G));
+});
+
+await nhom("Tìm và xem", async () => {
+  const o = mai.getByRole("searchbox").or(mai.getByPlaceholder("Gõ thử: xin tien truoc")).first();
+  await mai.goto("/");
+  await o.fill("xin tien truoc");
+  await o.press("Enter");
+  await mai.waitForURL("**/tim**");
+  chk("Tìm không dấu ra tài liệu tạm ứng", await co(mai, "Quy trình tạm ứng chi phí đi thực địa"));
+  await mai.goto("/tim?q=khung+luong");
+  chk("Tìm không lộ tài liệu Bảo mật cao", await khong(mai, "Khung lương 2027"));
+  await mai.goto(`/tai-lieu/${LUONG}`);
+  const kin = await mai.locator("main").innerText();
+  await mai.goto(`/tai-lieu/${ma(3, 999)}`);
+  chk("Tài liệu kín và tài liệu không có thật hiện y như nhau", kin === (await mai.locator("main").innerText()) && kin.includes("Không mở được trang này"));
+  await mai.goto("/tim?q=visa+cong+tac+nuoc+ngoai");
+  await nut(mai, "Báo thiếu tài liệu").click();
+  await hop(mai).getByRole("combobox").selectOption({ label: "Phòng Hành chính" }).catch(() => {});
+  await hop(mai).getByRole("button", { name: "Gửi", exact: true }).click();
+  chk("Báo thiếu tài liệu", await co(mai, "Đã gửi cho trưởng phòng. Cảm ơn bạn."));
+  await mai.goto(`/tai-lieu/${TAMUNG}`);
+  chk("Trình xem hiện nội dung", await co(mai, "1 trang") && (await mai.getByLabel("Trang 1 trên 1").textContent()).includes("Giấy đề nghị"));
+  await nut(mai, "Báo lỗi").click();
+  await hop(mai).getByLabel("Chỗ nào sai hoặc đã cũ?").fill("Mức ăn uống chưa đúng");
+  await hop(mai).getByRole("button", { name: "Gửi", exact: true }).click();
+  chk("Báo lỗi tài liệu", await co(mai, "Đã gửi cho người phụ trách"));
+  await lan.goto("/viec");
+  chk("Người phụ trách thấy báo lỗi", await co(lan, "Mức ăn uống chưa đúng"));
+});
+
+let moi = "";
+await nhom("Đăng tài liệu viết trong app", async () => {
+  await mai.goto("/viec/dang");
+  await nut(mai, "Lưu và đăng tài liệu").click();
+  chk("Thiếu tên thì báo ngay dưới ô", await co(mai, "Bạn chưa nhập tên tài liệu"));
+  await mai.getByLabel("Tên tài liệu").fill("Cách ghi nhật ký bơm nước");
+  await mai.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
+  await mai.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
+  await mai.getByLabel("Giới hạn").check();
+  await nut(mai, "Lưu và đăng tài liệu").click();
+  chk("Giới hạn mà chưa chọn ai thì báo", await co(mai, "Bạn chưa chọn phòng hoặc người"));
+  await nut(mai, "Chọn phòng và người").click();
+  await hop(mai).getByRole("searchbox").fill("vu thi hanh");
+  await hop(mai).getByRole("checkbox").first().check();
+  await hop(mai).getByRole("button", { name: "Xong, đã chọn 1" }).click();
+  await nut(mai, "Lưu và đăng tài liệu").click();
+  chk("Chưa có nội dung thì báo", await co(mai, "Bạn chưa viết nội dung").then((x) => x || co(mai, "Bạn chưa có nội dung")));
+  const o = mai.getByRole("textbox", { name: "Nội dung" });
+  await o.click();
+  await nut(mai, "Đậm").click();
+  await mai.keyboard.type("Ghi mỗi sáng");
+  await mai.keyboard.press("Enter");
+  await nut(mai, "Danh sách dấu chấm").click();
+  await mai.keyboard.type("Giờ bật máy");
+  await mai.keyboard.press("Enter");
+  await mai.keyboard.type("Mực nước trong bể");
+  const html = await o.innerHTML();
+  chk("Vùng soạn có chữ đậm và danh sách", /<(b|strong)[ >]/.test(html) && html.includes("<li>"), html);
+  await nut(mai, "Lưu và đăng tài liệu").click();
+  await mai.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/);
+  moi = mai.url().match(/tai-lieu\/([0-9a-f-]{36})/)[1];
+  chk("Đăng xong mở đúng tài liệu", (await h1(mai)).includes("Cách ghi nhật ký bơm nước") || (await co(mai, "Cách ghi nhật ký bơm nước")));
+  await nam.goto(`/tai-lieu/${moi}`);
+  chk("Trưởng phòng xem được tài liệu Giới hạn", await co(nam, "Cách ghi nhật ký bơm nước"));
+  await lan.goto(`/tai-lieu/${moi}`);
+  chk("Người không được chọn không mở được", await co(lan, "Không mở được trang này"));
+  await qt.goto(`/tai-lieu/${moi}`);
+  chk("Quản trị viên cũng không mở được", await co(qt, "Không mở được trang này"));
+});
+
+await nhom("Bản nháp và gửi file", async () => {
+  await mai.goto("/viec/dang");
+  await mai.getByLabel("Tên tài liệu").fill("Đơn mượn dụng cụ");
+  await mai.getByRole("tab", { name: "Gửi file" }).click();
+  const chon = mai.locator('input[type="file"][accept*=".docx"]');
+  await chon.setInputFiles({ name: "hinh.png", mimeType: "image/png", buffer: Buffer.from("x") });
+  chk("Từ chối file sai loại", await co(mai, "App chỉ nhận file PDF, DOCX hoặc XLSX."));
+  await chon.setInputFiles({ name: "gia.pdf", mimeType: "application/pdf", buffer: Buffer.from("khong phai pdf") });
+  chk("Từ chối file giả đuôi PDF", await co(mai, "Không gửi được gia.pdf"));
+  await chon.setInputFiles("du-lieu-mau/files/don-xin-nghi.docx");
+  chk("Gửi file Word xong", await co(mai, "Chọn file khác"));
+  await nut(mai, "Lưu bản nháp").click();
+  chk("Lưu bản nháp", await co(mai, "Đã lưu bản nháp"));
+  await nam.goto("/viec/nhap");
+  chk("Người khác không thấy bản nháp", await khong(nam, "Đơn mượn dụng cụ"));
+  await mai.goto("/viec/nhap");
+  await mai.locator("div,li").filter({ hasText: /^Đơn mượn dụng cụ/ }).getByRole("link", { name: "Viết tiếp" }).first().click();
+  await mai.waitForURL("**/viec/dang?nhap=*");
+  chk("Mở lại bản nháp còn đủ tên và file", (await mai.getByLabel("Tên tài liệu").inputValue()) === "Đơn mượn dụng cụ" && (await co(mai, "Chọn file khác")));
+  await mai.getByLabel("Loại tài liệu").selectOption("+");
+  await mai.getByLabel("Tên loại mới").fill("Đơn từ");
+  await nut(mai, "Thêm loại").click();
+  chk("Thêm loại ngay khi đăng", await co(mai, "Đã thêm loại Đơn từ"));
+  await mai.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
+  await mai.getByLabel("Bảo mật cao").check();
+  await nut(mai, "Chọn phòng và người").click();
+  await hop(mai).getByLabel("Dự án Nước sạch").first().check();
+  await hop(mai).getByRole("button", { name: "Xong, đã chọn 1" }).click();
+  await nut(mai, "Lưu và đăng tài liệu").click();
+  await mai.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/);
+  chk("File Word Bảo mật cao xem được trong app", (await co(mai, "Phiên xem còn")) && (await mai.getByLabel("Trang 1 trên 1").textContent()).includes("nghỉ phép"));
+  chk("Bảo mật cao không có nút tải", (await lienKet(mai, "Tải về").count()) === 0);
+  await mai.goto("/viec/nhap");
+  chk("Đăng xong bản nháp tự hết", await khong(mai, "Đơn mượn dụng cụ"));
+});
+
+await nhom("Bảo mật cao", async () => {
+  const goi = [];
+  mai.on("request", (r) => r.url().includes("/api/tep/") && goi.push(r.url()));
+  await mai.goto(`/tai-lieu/${KHAOSAT}`);
+  await mai.getByLabel("Trang 1 trên 1").waitFor();
+  const dia = goi.at(-1);
+  const pb = dia.match(/tep\/([0-9a-f-]{36})/)[1];
+  chk("Không tải file gốc được bằng đường dẫn", (await mai.request.get(`/api/tep/${pb}?tai=1`)).status() === 404);
+  chk("Không mã phiên xem thì không lấy được nội dung", (await mai.request.get(`/api/tep/${pb}`)).status() === 404);
+  chk("Người khác dùng lại đường dẫn của Mai cũng không được", (await nam.request.get(dia)).status() === 404 && (await qt.request.get(dia)).status() === 404);
+  await nam.goto(`/tai-lieu/${KHAOSAT}`);
+  await nam.getByLabel("Trang 1 trên 1").waitFor();
+  await mai.goto("/thong-bao");
+  chk("Người viết nhận tin có người đang xem", await co(mai, /Nam (đang xem|đã xem) Ghi chú khảo sát hộ dân của bạn/));
+  await mai.goto(`/tai-lieu/${KHAOSAT}/nhat-ky`);
+  await mai.getByRole("table").waitFor();
+  chk("Nhật ký mở có tên Nam", (await mai.locator("main").innerText()).includes("Nam"));
+});
+
+await nhom("Sửa, xuất bản, xác nhận", async () => {
+  await mai.goto(`/tai-lieu/${CHUPANH}/sua`);
+  chk("Thấy thay đổi đã lưu mà chưa xuất bản", await co(mai, "Có thay đổi chưa xuất bản"));
+  await mai.getByLabel("Tên tài liệu").fill("Hướng dẫn chụp ảnh thực địa mới");
+  await nut(mai, "Lưu thay đổi").click();
+  chk("Lưu thay đổi", await co(mai, "Đã lưu thay đổi"));
+  await nam.goto(`/tai-lieu/${CHUPANH}`);
+  chk("Người khác vẫn thấy bản cũ", (await co(nam, "Hướng dẫn chụp ảnh thực địa")) && (await khong(nam, "Hướng dẫn chụp ảnh thực địa mới")));
+  await nut(mai, "Xuất bản").click();
+  chk("Xuất bản phiên bản 4", await co(mai, "Đã xuất bản phiên bản 4"));
+  await nam.goto("/");
+  chk("Nam thấy băng thông báo quan trọng", await co(nam, /thông báo quan trọng/));
+  await nam.goto(`/tai-lieu/${CHUPANH}`);
+  chk("Nam thấy bản mới", await co(nam, "Hướng dẫn chụp ảnh thực địa mới"));
+  await nut(nam, "Tôi đã đọc phiên bản 4").click();
+  chk("Nam xác nhận", await co(nam, "Bạn đã xác nhận lúc"));
+  await mai.goto(`/tai-lieu/${CHUPANH}/theo-doi`);
+  await mai.getByRole("link", { name: /^Đã xác nhận/ }).or(mai.getByRole("button", { name: /^Đã xác nhận/ })).or(mai.getByRole("tab", { name: /^Đã xác nhận/ })).first().click();
+  chk("Mai thấy Nam đã xác nhận", await mai.getByRole("rowheader", { name: "Nam", exact: true }).waitFor().then(() => true, () => false));
+  await mai.goto(`/tai-lieu/${CHUPANH}/theo-doi`);
+  await mai.getByRole("button", { name: /^Nhắc \d+ người/ }).click();
+  chk("Nhắc người chưa xác nhận", await co(mai, "Đã nhắc những người chưa được nhắc trong 24 giờ qua"));
+  await mai.goto(`/tai-lieu/${CHUPANH}/lich-su`);
+  await nut(mai, "Lấy lại").first().click();
+  await hop(mai).getByRole("button", { name: "Lấy lại", exact: true }).click();
+  chk("Lấy lại bản cũ thành phiên bản 5", await co(mai, "Đã đăng phiên bản 5"));
+  await mai.goto(`/tai-lieu/${CHUPANH}/nguoi-xem`);
+  await mai.getByLabel("Giới hạn").check();
+  await nut(mai, "Chọn phòng và người").click();
+  await hop(mai).getByLabel("Dự án Nước sạch").first().check();
+  await hop(mai).getByRole("button", { name: /^Xong/ }).click();
+  await nut(mai, "Lưu").click();
+  chk("Đổi người được xem", await co(mai, "Đã lưu người được xem"));
+  await lan.goto(`/tai-lieu/${CHUPANH}`);
+  chk("Đổi xong Lan không mở được nữa", await co(lan, "Không mở được trang này"));
+});
+
+await nhom("Xóa và đăng lại", async () => {
+  await nam.goto(`/tai-lieu/${moi}/xoa`);
+  await nut(nam, "Xóa tài liệu").click();
+  chk("Trưởng phòng xóa phải ghi lý do", await co(nam, "Bạn chưa ghi lý do"));
+  await nam.getByRole("textbox", { name: /Lý do/ }).fill("Trùng nội dung");
+  await nut(nam, "Xóa tài liệu").click();
+  chk("Trưởng phòng xóa xong", await co(nam, "Đã xóa tài liệu"));
+  await mai.goto("/viec/da-xoa");
+  const dong = mai.getByRole("row").filter({ hasText: "Cách ghi nhật ký bơm nước" });
+  chk("Người viết thấy lý do", (await dong.innerText()).includes("Trùng nội dung"));
+  await lienKet(dong, "Xem").click();
+  chk("Người viết xem lại được tài liệu đã xóa", await co(mai, "Chưa xuất bản"));
+  await mai.goto("/viec/da-xoa");
+  await nut(dong, "Đề nghị đăng lại").click();
+  chk("Gửi đề nghị đăng lại", await co(mai, "Đã gửi đề nghị"));
+  await nam.goto("/thong-bao");
+  const the = nam.locator("section > *, li, article").filter({ hasText: "Đăng lại tài liệu Cách ghi nhật ký bơm nước?" }).last();
+  await nut(the, "Đồng ý đăng lại").click();
+  chk("Trưởng phòng đồng ý", await co(nam, "Đã đồng ý"));
+  await mai.goto(`/tai-lieu/${moi}`);
+  chk("Tài liệu hiện lại", await co(mai, "Cách ghi nhật ký bơm nước"));
+  await mai.goto(`/tai-lieu/${moi}/xoa`);
+  await nut(mai, "Xóa tài liệu").click();
+  await mai.waitForURL("**/viec/da-xoa**");
+  await nut(dong, "Đăng lại").click();
+  chk("Tự xóa thì đăng lại được ngay", await co(mai, "Đã đăng lại"));
+});
+
+await nhom("Trưởng phòng", async () => {
+  await nam.goto(`/phong/${NUOC}/sua`);
+  await nam.getByLabel("Giới thiệu phòng").fill("Đưa nước sạch về trường.");
+  await nut(nam, "Lưu").click();
+  chk("Sửa trang phòng", await co(nam, "Đã lưu trang phòng"));
+  await nam.goto("/viec");
+  await nut(nam, "Chọn người").click();
+  await hop(nam).getByRole("combobox").selectOption({ label: "Mai" });
+  await nut(hop(nam), "Giao").click();
+  chk("Giao người phụ trách mới", await co(nam, "Đã giao người phụ trách"));
+  await nam.goto(`/phong/${NUOC}/thanh-vien`);
+  await nut(nam.getByRole("row").filter({ hasText: "Tạ Đức Long" }), "Đưa ra khỏi phòng").click();
+  await nut(hop(nam), "Đưa ra khỏi phòng").click();
+  chk("Đưa một người ra khỏi phòng", await co(nam, "Đã đưa Tạ Đức Long ra khỏi phòng"));
+  await mai.goto(`/phong/${NUOC}/sua`);
+  chk("Thành viên thường không vào được trang sửa phòng", await co(mai, "Không mở được trang này"));
+});
+
+await nhom("Nhân sự", async () => {
+  await oanh.goto("/viec/thanh-vien/moi");
+  await nut(oanh, "Tạo tài khoản").click();
+  chk("Thiếu họ tên thì báo", await co(oanh, "Bạn chưa nhập họ tên"));
+  await oanh.getByLabel("Họ tên").fill("Lý Thử Nghiệm");
+  await oanh.getByLabel("Tên đăng nhập").fill("mai");
+  await oanh.getByLabel("Thêm vào phòng").selectOption({ label: "Dự án Nước sạch" });
+  chk("Nhân sự thường không thêm người vào Phòng Nhân sự", (await oanh.getByLabel("Thêm vào phòng").getByRole("option", { name: "Phòng Nhân sự" }).count()) === 0);
+  await nut(oanh, "Tạo tài khoản").click();
+  chk("Trùng tên đăng nhập thì báo", await co(oanh, "Tên đăng nhập này đã có. Hãy chọn tên khác."));
+  await oanh.getByLabel("Tên đăng nhập").fill("thu.ly");
+  await nut(oanh, "Tạo tài khoản").click();
+  chk("Tạo tài khoản", await co(oanh, "Đã tạo tài khoản thu.ly"));
+  const tam = await oanh.locator("b.font-mono").textContent();
+  const thu = await vao("thu.ly", tam);
+  chk("Người mới phải kích hoạt trước", thu.url().includes("/kich-hoat"));
+  await nut(thu, "Thông tin chưa đúng").click();
+  await thu.getByLabel("Thông tin nào chưa đúng?").fill("Tên tôi là Lý Thử");
+  await nut(thu, "Gửi Phòng Nhân sự").click();
+  chk("Người mới báo sai thông tin", await co(thu, "Đã gửi Phòng Nhân sự."));
+  await oanh.goto("/viec/thanh-vien");
+  await oanh.getByLabel("Tìm thành viên").fill("ly thu");
+  await lienKet(oanh, "Sửa Lý Thử Nghiệm").click();
+  chk("Nhân sự thấy chỗ báo sai", await co(oanh, /Tên tôi là Lý Thử/));
+  await oanh.getByLabel("Họ tên").fill("Lý Thử");
+  await oanh.getByLabel("Vai trò").selectOption({ label: "Trưởng phòng" });
+  chk("Nói rõ trưởng phòng cần duyệt", await co(oanh, "Cần trưởng phòng nhân sự duyệt."));
+  await nut(oanh, "Lưu").click();
+  chk("Lưu thành viên", await co(oanh, "Đã lưu. Vai trò trưởng phòng đang chờ duyệt"));
+  const p = await vao("thu.ly", tam);
+  await p.getByLabel("Mật khẩu mới", { exact: true }).fill("matkhaumoi1");
+  await p.getByLabel("Nhập lại mật khẩu mới").fill("matkhaumoi1");
+  await nut(p, "Bắt đầu dùng").click();
+  await p.waitForURL((u) => u.pathname === "/");
+  chk("Đặt mật khẩu xong vào được app", await co(p, "Bạn cần tìm gì?"));
+  await ha.goto("/thong-bao");
+  const the = ha.locator("section > *, li, article").filter({ hasText: "Đặt Lý Thử làm trưởng phòng?" }).last();
+  await nut(the, "Đồng ý").click();
+  chk("Trưởng phòng nhân sự duyệt", await co(ha, "Đã đồng ý"));
+  await p.goto(`/phong/${NUOC}/sua`);
+  chk("Duyệt xong có quyền trưởng phòng", await co(p, "Sửa trang phòng"));
+  await oanh.goto("/viec/thanh-vien");
+  await oanh.getByLabel("Tìm thành viên").fill("dang.bui");
+  await lienKet(oanh, "Sửa Bùi Hải Đăng").click();
+  await oanh.getByRole("button", { name: /^Cấp lại mật khẩu tạm/ }).click();
+  await nut(hop(oanh), "Cấp lại mật khẩu").click();
+  chk("Cấp lại mật khẩu", await co(oanh, "Mật khẩu tạm:"));
+  await nut(oanh, "Tôi đã ghi lại").click();
+  await oanh.getByRole("button", { name: /^Đề nghị xóa thành viên/ }).click();
+  await hop(oanh).getByLabel("Lý do").fill("Nghỉ việc");
+  await nut(hop(oanh), "Gửi đề nghị").click();
+  chk("Đề nghị xóa thành viên", await co(oanh, "Đã gửi đề nghị xóa"));
+  await oanh.getByLabel("Tìm thành viên").fill("dang.bui");
+  await nut(oanh, "Hủy đề nghị").click();
+  chk("Hủy đề nghị xóa", await co(oanh, "Đã hủy đề nghị"));
+  await oanh.goto("/viec/thanh-vien/nhat-ky");
+  await oanh.getByRole("table").waitFor();
+  const nk = await oanh.locator("main").innerText();
+  chk("Nhật ký quyền ghi đủ", ["Cấp lại mật khẩu cho Bùi Hải Đăng", "Đề nghị xóa Bùi Hải Đăng. Lý do: Nghỉ việc", "Duyệt Lý Thử làm trưởng phòng Dự án Nước sạch"].every((x) => nk.includes(x)), nk.slice(0, 900));
+  await oanh.goto("/viec/phong/moi");
+  await oanh.getByRole("textbox", { name: "Tên phòng" }).fill("Dự án Vườn trường");
+  await oanh.getByText("Hồng", { exact: true }).click();
+  await oanh.getByText("Riêng tư", { exact: true }).click();
+  await nut(oanh, "Thêm phòng").click();
+  chk("Thêm phòng", await co(oanh, "Đã thêm phòng"));
+  await lan.goto("/viec/dang");
+  chk("Phòng riêng tư không hiện với người ngoài", !(await lan.content()).includes("Vườn trường"));
+});
+
+await nhom("Quản trị viên", async () => {
+  await qt.goto("/viec/loai");
+  await nut(qt, "Thêm loại").click();
+  await qt.getByLabel("Tên loại").fill("Biên bản");
+  await nut(hop(qt), "Lưu").click();
+  chk("Thêm loại tài liệu", await co(qt, "Đã thêm loại Biên bản"));
+  await nut(qt, "Đổi tên Biên bản").click();
+  await qt.getByLabel("Tên mới").fill("Biên bản họp");
+  await nut(hop(qt), "Lưu").click();
+  chk("Đổi tên loại", await co(qt, "Đã đổi tên"));
+  await nut(qt.getByRole("row").filter({ hasText: "Biên bản họp" }), "Xóa").click();
+  await nut(hop(qt), "Xóa loại").click();
+  chk("Xóa loại chưa dùng", await co(qt, "Đã xóa loại"));
+  chk("Loại đang dùng không có nút xóa", (await nut(qt.getByRole("row").filter({ hasText: "Đơn từ" }), "Xóa").count()) === 0);
+  await qt.goto(`/viec/phong/${RUNG}`);
+  await nut(qt, "Khôi phục").click();
+  chk("Khôi phục phòng", await co(qt, "Đã khôi phục phòng"));
+  await lienKet(qt, "Sửa Dự án Trồng rừng").click();
+  await qt.getByRole("button", { name: /^Xóa phòng/ }).click();
+  await hop(qt).getByLabel("Lý do").fill("Thử xóa");
+  await nut(hop(qt), "Xóa phòng").click();
+  chk("Xóa phòng ngay", await co(qt, "Đã xóa phòng"));
+  await qt.goto("/viec/thanh-vien");
+  await qt.getByLabel("Tìm thành viên").fill("binh.le");
+  await lienKet(qt, "Khôi phục Lê Văn Bình").click();
+  await nut(qt, "Khôi phục").click();
+  chk("Khôi phục thành viên", await co(qt, "Đã khôi phục Lê Văn Bình"));
+  await qt.goto("/viec/thanh-vien");
+  await qt.getByLabel("Tìm thành viên").fill("quach tan khoa");
+  await lienKet(qt, "Sửa Quách Tấn Khoa").click();
+  await qt.getByRole("button", { name: /^Xóa thành viên/ }).click();
+  await hop(qt).getByLabel("Lý do").fill("Thử xóa");
+  await nut(hop(qt), "Xóa thành viên").click();
+  chk("Xóa thành viên ngay", await co(qt, "Đã xóa thành viên"));
+  for (const [p, ten] of [[mai, "Mai"], [nam, "Nam"], [lan, "Lan"]]) {
+    await p.goto("/viec/thanh-vien");
+    chk(`${ten} không vào được trang Thành viên`, await co(p, "Không mở được trang này"));
+  }
+});
+
+await nhom("File lớn", async () => {
+  // PDF thật 7 MB: một trang cộng một khối dữ liệu đi kèm
+  const { PDFDocument } = await import("pdf-lib");
+  const d = await PDFDocument.create();
+  d.addPage([300, 400]).drawText("Tep lon");
+  await d.attach(randomBytes(7 * 1024 * 1024), "kem.bin");
+  await lan.goto("/viec/dang");
+  await lan.getByRole("tab", { name: "Gửi file" }).click();
+  await lan.locator('input[type="file"][accept*=".docx"]').setInputFiles({ name: "lon.pdf", mimeType: "application/pdf", buffer: Buffer.from(await d.save()) });
+  await lan.getByRole("button", { name: "Chọn file khác" }).waitFor({ timeout: 20000 });
+  await lan.getByLabel("Tên tài liệu").fill("Bản vẽ khổ lớn");
+  await lan.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
+  await lan.getByLabel("Phòng", { exact: true }).selectOption({ label: "Phòng Hành chính" });
+  await lan.getByLabel("Chung", { exact: false }).first().check();
+  await nut(lan, "Lưu và đăng tài liệu").click();
+  await lan.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/);
+  chk("Đăng và xem file 7 MB", await co(lan, "1 trang"));
+  const tai = await lan.request.get(await lienKet(lan, "Tải về").getAttribute("href"));
+  chk("Tải về đủ dung lượng", (await tai.body()).length > 7 * 1024 * 1024);
+});
+
+await nhom("Tiếng Anh và điện thoại", async () => {
+  await mai.goto("/");
+  await nut(mai, "English").click();
+  chk("Đổi sang tiếng Anh", await co(mai, "What are you looking for?"));
+  await mai.goto(`/tai-lieu/${KIEMKE}`);
+  chk("Tên tài liệu giữ nguyên, nút đã dịch", (await co(mai, "Quy trình kiểm kê sách")) && (await co(mai, "Download")));
+  const p = await may(390);
+  await p.goto("/dang-nhap");
+  await nhap(p, "mai");
+  await p.waitForURL((u) => u.pathname === "/");
+  chk("Ngôn ngữ nhớ theo tài khoản, trên máy khác cũng vậy", await co(p, "Hello Mai"));
+  for (const d of ["/", "/phong", "/thong-bao", "/viec", "/viec/dang", "/viec/da-dang", "/viec/da-xoa", "/tai-khoan", `/tai-lieu/${ANTOAN}`]) {
+    await p.goto(d);
+    const du = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    chk(`Điện thoại không phải kéo ngang ở ${d}`, du <= 0, `${du}px`);
+  }
+});
+
+await nhom("Đưa về dữ liệu mẫu", async () => {
+  await qt.goto("/viec/thanh-vien");
+  await nut(qt, "Khôi phục dữ liệu mẫu").click();
+  await nut(hop(qt), "Khôi phục dữ liệu mẫu").click();
+  await qt.waitForTimeout(4000);
+  const p = await vao("mai");
+  await p.goto("/viec/da-dang");
+  chk("Dữ liệu trở lại như ban đầu", (await co(p, "Hướng dẫn chụp ảnh thực địa")) && (await khong(p, "Hướng dẫn chụp ảnh thực địa mới")));
+});
+
+chk("Không có lỗi nào trong trình duyệt", loiTrang.length === 0, [...new Set(loiTrang)].slice(0, 6).join("\n    "));
+chk("Máy chủ không ghi lỗi", !nhatKy.trim(), nhatKy.slice(0, 1500));
+await b.close();
+mc.kill();
+await new Promise((r) => setTimeout(r, 500));
+rmSync(DL, { recursive: true, force: true });
+console.log(`App: ${dat} đạt, ${hong} hỏng`);
+process.exit(hong ? 1 : 0);

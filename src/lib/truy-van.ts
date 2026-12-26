@@ -1,0 +1,76 @@
+import "server-only";
+import { notFound } from "next/navigation";
+import { type Hoi, voiPhien } from "./csdl";
+import { dungMa, type LoaiFile, type LoaiPhong, type PhamVi } from "./kieu";
+import { canNguoi, type NguoiDung } from "./phien";
+
+/** Một dòng tài liệu cho khối tài liệu. Phòng riêng tư mà người xem không ở trong thì phong và mau trống. */
+export type DongTaiLieu = {
+  id: string; ten: string; nguoi_viet: string; phong_id: string | null; phong: string | null; mau: string | null; loai: string; pham_vi: PhamVi; phong_xem: string[]; so: number; ngay: Date;
+};
+export const COT = `d.id,d.ten,n.ten nguoi_viet,g.id phong_id,g.ten phong,g.mau,l.ten loai,d.pham_vi,case when d.pham_vi='chung' then '{}'::text[] else phong_duoc_xem(d.id) end phong_xem,p.so,p.luc ngay`;
+export const TU = `tai_lieu d join phien_ban p on p.id=d.ban_hieu_luc_id join nguoi_dung n on n.id=d.phu_trach_id left join phong g on g.id=d.phong_id join loai_tai_lieu l on l.ma=d.loai`;
+
+export type Loc = { q?: string; phong?: string; loai?: string; trang?: number };
+/** Danh sách có tìm, lọc và chia trang. Quyền do cơ sở dữ liệu lọc, không lọc ở đây. */
+export async function danhSach(hoi: Hoi, loc: Loc, moiTrang: number) {
+  const ds = await hoi<DongTaiLieu & { tong: number }>("select *,tong::int tong from danh_sach_bai($1,$2,$3,$4,$5)", [loc.q ?? "", loc.phong || null, loc.loai || null, loc.trang ?? 1, moiTrang]);
+  return { ds, tong: ds[0]?.tong ?? 0 };
+}
+
+export type MotTaiLieu = DongTaiLieu & {
+  ma_loai: string; ma_phong: string; ban_id: string; loai_file: LoaiFile; doi_gi: string; mo_ta: string; tu_khoa: string; phu_trach_id: string; sua: boolean; quyet_xem: boolean; xoa: boolean; quan_ly: boolean; cho_xuat_ban: boolean;
+};
+export async function motTaiLieu(hoi: Hoi, id: string): Promise<MotTaiLieu | null> {
+  if (!dungMa(id)) return null;
+  const [d] = await hoi<MotTaiLieu>(
+    `select ${COT},d.loai ma_loai,d.phong_id ma_phong,p.id ban_id,p.loai_file,p.doi_gi,d.mo_ta,d.tu_khoa,d.phu_trach_id,sua_duoc(d.id) sua,quyet_nguoi_xem(d.id) quyet_xem,xoa_bai_duoc(d.id) xoa,
+     quan_ly_phong(d.phong_id) quan_ly,exists(select 1 from sua_doi s where s.tai_lieu_id=d.id) cho_xuat_ban from ${TU} where d.id=$1`, [id]);
+  return d ?? null;
+}
+/** Trang quản lý tài liệu: người không có quyền nhận đúng màn hình như khi link không tồn tại. */
+export async function canTaiLieu<X extends object>(id: string, quyen: "sua" | "quyet_xem" | "xoa", viec: (hoi: Hoi, d: MotTaiLieu, n: NguoiDung) => Promise<X>) {
+  const n = await canNguoi();
+  const kq = await voiPhien(n.phien, async (hoi) => {
+    const d = await motTaiLieu(hoi, id);
+    return d?.[quyen] ? { d, n, ...(await viec(hoi, d, n)) } : null;
+  });
+  return kq ?? notFound();
+}
+
+export type Phong = {
+  id: string; ten: string; loai: LoaiPhong; gioi_thieu: string; mau: string; rieng_tu: boolean; la_nhan_su: boolean; xoa_luc: Date | null; so_nguoi: number; so_tai_lieu: number; truong: string[];
+};
+const COT_PHONG = `g.id,g.ten,g.loai,g.gioi_thieu,g.mau,g.rieng_tu,g.la_nhan_su,g.xoa_luc,
+  (select count(*)::int from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai<>'da_xoa' where m.phong_id=g.id) so_nguoi,
+  (select count(*)::int from tai_lieu d where d.phong_id=g.id) so_tai_lieu,
+  array(select n.ten from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai<>'da_xoa' where m.phong_id=g.id and m.vai_tro='truong_phong' order by n.ten) truong`;
+export const dsPhong = (hoi: Hoi, dk = "g.xoa_luc is null", ts: unknown[] = []) => hoi<Phong>(`select ${COT_PHONG} from phong g where ${dk} order by g.loai,g.ten`, ts);
+
+export type MucChon = { loai: "phong" | "nguoi"; id: string; ten: string; phu: string; rieng?: boolean; mau?: string };
+/** Phòng người này đăng tài liệu vào được, cũng là các phòng chọn được trong Người xem. */
+export const dsPhongDang = (hoi: Hoi) =>
+  hoi<{ id: string; ten: string; rieng_tu: boolean; mau: string }>("select id,ten,rieng_tu,mau from phong where xoa_luc is null and (not la_quan_tri() or vai_tro_cua_toi(id) is not null) order by loai,ten");
+export async function dsChon(hoi: Hoi): Promise<MucChon[]> {
+  const phong = await dsPhongDang(hoi);
+  const nguoi = await hoi<{ id: string; ten: string; phu: string }>(
+    `select n.id,n.ten,coalesce(string_agg(g.ten,', ' order by g.ten),'') phu from nguoi_dung n left join thanh_vien m on m.nguoi_id=n.id left join phong g on g.id=m.phong_id and g.xoa_luc is null
+     where n.trang_thai<>'da_xoa' and not n.la_quan_tri group by n.id order by n.ten`);
+  return [...phong.map((g) => ({ loai: "phong" as const, id: g.id, ten: g.ten, phu: "", rieng: g.rieng_tu, mau: g.mau })), ...nguoi.map((n) => ({ loai: "nguoi" as const, ...n }))];
+}
+export const dsLoai = (hoi: Hoi) => hoi<{ ma: string; ten: string }>("select ma,ten from loai_tai_lieu order by array_position(array['quy_trinh','chinh_sach','bieu_mau','huong_dan'],ma),ten");
+
+type Tham = Record<string, string | string[] | undefined>;
+const mot = (x: string | string[] | undefined, dai = 100) => (typeof x === "string" ? x.trim().slice(0, dai) : "");
+/** Đọc bộ lọc từ địa chỉ trang. Giá trị lạ thì bỏ qua. */
+export const docLoc = (s: Tham) => ({ q: mot(s.q), phong: dungMa(s.phong) ? s.phong : "", loai: mot(s.loai), trang: Math.min(Math.max(1, Math.trunc(Number(mot(s.trang))) || 1), 100_000) });
+/** Người đang dùng app trong một phòng. */
+export const dsNguoiPhong = (hoi: Hoi, phong: string) =>
+  hoi<{ id: string; ten: string }>("select n.id,n.ten from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai='dang_dung' where m.phong_id=$1 order by n.ten", [phong]);
+
+export type CaNhan = { gioi_tinh: string | null; ngay_sinh: string | null; so_dien_thoai: string | null; email: string | null; dia_chi: string | null };
+export const layCaNhan = async (hoi: Hoi): Promise<CaNhan> =>
+  (await hoi<CaNhan>("select gioi_tinh,ngay_sinh::text,so_dien_thoai,email,dia_chi from thong_tin_ca_nhan where nguoi_id=toi()"))[0] ?? { gioi_tinh: null, ngay_sinh: null, so_dien_thoai: null, email: null, dia_chi: null };
+/** Người chọn được làm trưởng phòng: đang dùng app, sửa được, không phải tài khoản dùng thử (trừ trưởng phòng hiện tại). */
+export const dsUngVien = (hoi: Hoi, hienTai = "") =>
+  hoi<{ id: string; ten: string }>("select id,ten from nguoi_dung n where trang_thai='dang_dung' and ((not la_mau and not la_quan_tri and sua_duoc_nguoi(id)) or id::text=$1) order by ten", [hienTai]);

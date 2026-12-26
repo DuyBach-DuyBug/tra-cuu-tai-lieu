@@ -1,0 +1,223 @@
+"use server";
+import { chuThuan, lamSach } from "./chu-soan";
+import { layChu, nhanLoai } from "./chu-trong-file";
+import { type Hoi, type Phien, voiPhien } from "./csdl";
+import { banPdf, docFile, giuFile, laFileCuaToi, tenSoan } from "./kho-file";
+import type { Chon, LoaiFile, PhamVi } from "./kieu";
+import { canMa, lam, lamTruoc, LoiO } from "./lam";
+import type { T } from "./ngon-ngu";
+
+const RONG: Chon = { phong: [], nguoi: [] };
+const gon = (s: unknown, dai: number) => String(s ?? "").trim().slice(0, dai);
+
+// ===== Đọc =====
+/** Ghi lượt mở. Tài liệu Bảo mật cao nhận về mã truy vết để in lên dấu chìm và để lấy file trong 15 phút. */
+export const moTaiLieu = async (tl: string, pb: string) =>
+  lam(async (hoi) => {
+    canMa(tl, pb);
+    const [r] = await hoi<{ ma: string | null }>("select ghi_luot_mo($1,$2) ma", [tl, pb]);
+    return { ma: r.ma, luc: new Date().toISOString() };
+  }, false);
+export const dongXem = async (ma: string) => lam(async (hoi) => (await hoi("select dong_xem($1)", [String(ma)]), {}), false);
+export const xacNhanDaDoc = async (pb: string) => lam(async (hoi) => (canMa(pb), await hoi("select xac_nhan_da_doc($1)", [pb]), {}));
+export const baoSai = async (tl: string, nd: string) => lam(async (hoi) => (canMa(tl), await hoi("select gui_bao($1,null,$2)", [tl, nd]), {}));
+export const baoThieu = async (phong: string, nd: string) => lam(async (hoi) => (canMa(phong), await hoi("select gui_bao(null,$1,$2)", [phong, nd]), {}));
+export const ghiTuKhongCo = async (tu: string) => lam(async (hoi) => (await hoi("select ghi_tu_khong_co($1)", [tu]), {}), false);
+export const danhDauDaXem = async () => lam(async (hoi) => (await hoi("select danh_dau_da_xem()"), {}), false);
+
+// ===== Đăng và sửa tài liệu =====
+/** Nội dung: chữ viết trong app, hoặc một file đã gửi lên. */
+export type NoiDung = { kieu: "soan"; html: string } | { kieu: "file"; tep: string };
+export type MauDang = { ten: string; loai: string; phong: string; moTa: string; pv: PhamVi | null; xem: Chon; nd: NoiDung | null };
+
+type DaDoc = { soan: string | null; tep: string | null; kieu: LoaiFile | null; chu: string };
+const KHONG_CO: DaDoc = { soan: null, tep: null, kieu: null, chu: "" };
+
+/** Người gửi chỉ dùng được file của chính mình, hoặc file đang nằm trong tài liệu mà người đó sửa được (`choPhep`). */
+async function docNoiDung(phien: Phien, nd: NoiDung | null, pv: PhamVi | null, choPhep: string[] = []): Promise<DaDoc> {
+  if (!nd) return KHONG_CO;
+  if (nd.kieu === "soan") {
+    const soan = lamSach(String(nd.html).slice(0, 3_500_000));
+    if (soan.length > 3_000_000) throw new LoiO("noi-dung", "Nội dung quá dài. Hãy bớt ảnh, hoặc gửi file.");
+    return chuThuan(soan) || soan.includes("<img") ? { soan, tep: null, kieu: null, chu: chuThuan(soan).slice(0, 400_000) } : KHONG_CO;
+  }
+  if (!choPhep.includes(nd.tep) && !(await laFileCuaToi(phien.sub, nd.tep))) throw new Error("FILE_MAT");
+  const tep = pv === "bao_mat" ? await banPdf(phien.sub, nd.tep) : nd.tep;
+  const b = await docFile(tep);
+  const kieu = nhanLoai(b);
+  if (!kieu) throw new Error("FILE_SAI_LOAI");
+  await giuFile(tep);
+  return { soan: null, tep, kieu, chu: await layChu(b, kieu) };
+}
+const dsMa = (c: Chon) => {
+  canMa(...c.phong, ...c.nguoi);
+  return [c.phong, c.nguoi] as const;
+};
+const canPhamVi = (pv: unknown) => {
+  if (pv !== null && pv !== "chung" && pv !== "gioi_han" && pv !== "bao_mat") throw new Error("CHUA_CHON_PHAM_VI");
+};
+function kiemMau(v: MauDang) {
+  if (!gon(v.ten, 300)) throw new LoiO("ten", "Bạn chưa nhập tên tài liệu");
+  if (gon(v.ten, 300).length > 200) throw new LoiO("ten", "Tên tài liệu dài tối đa 200 ký tự");
+  if (!v.loai) throw new LoiO("loai", "Bạn chưa chọn loại tài liệu");
+  if (!v.phong) throw new LoiO("phong", "Bạn chưa chọn phòng nào");
+  canMa(v.phong);
+  if (!v.pv) throw new LoiO("pv", "Bạn chưa chọn ai được xem");
+  canPhamVi(v.pv);
+  if (v.pv !== "chung" && !v.xem.phong.length && !v.xem.nguoi.length) throw new LoiO("xem", "Bạn chưa chọn phòng hoặc người");
+}
+
+export async function dangTaiLieu(v: MauDang & { nhap: string | null }) {
+  return lamTruoc(
+    async (phien) => {
+      kiemMau(v);
+      const nd = await docNoiDung(phien, v.nd, v.pv);
+      if (!nd.soan && !nd.tep) throw new LoiO("noi-dung", v.nd?.kieu === "file" ? "Bạn chưa chọn file" : "Bạn chưa viết nội dung");
+      return nd;
+    },
+    async (hoi, nd) => {
+      const [phong, nguoi] = dsMa(v.pv === "chung" ? RONG : v.xem);
+      const [r] = await hoi<{ id: string }>("select dang_tai_lieu($1,$2,$3,$4,$5,$6,$7,'',$8,$9::uuid[],$10::uuid[],$11,$12) id",
+        [gon(v.ten, 200), v.loai, v.phong, v.pv, nd.tep ?? tenSoan(), nd.kieu ?? "pdf", nd.chu, gon(v.moTa, 500), phong, nguoi, nd.soan, v.nhap || null]);
+      return r;
+    });
+}
+export async function luuNhap(v: MauDang & { nhap: string | null }) {
+  return lamTruoc(
+    (phien) => docNoiDung(phien, v.nd, null),
+    async (hoi, nd) => {
+      const [phong, nguoi] = dsMa(v.xem);
+      canPhamVi(v.pv);
+      const [r] = await hoi<{ id: string }>("select luu_ban_nhap($1,$2,$3,$4,$5,$6,$7,$8,'',$9,$10::uuid[],$11::uuid[]) id",
+        [v.nhap || null, gon(v.ten, 200), v.loai || null, v.phong || null, v.pv, nd.soan, nd.tep, nd.kieu, gon(v.moTa, 500), phong, nguoi]);
+      return { ...r, luc: new Date().toISOString() };
+    });
+}
+export const xoaNhap = async (id: string) => lam(async (hoi) => (canMa(id), await hoi("select xoa_ban_nhap($1)", [id]), {}));
+/** Tài liệu cùng tên mà người đăng được xem, để nhắc trước khi đăng trùng. */
+export const timTrungTen = async (ten: string) =>
+  lam(async (hoi) => ({ trung: (await hoi<{ id: string; ten: string; sua: boolean }>("select id,ten,sua_duoc(id) sua from tai_lieu where ten_kd=khong_dau($1) limit 1", [ten]))[0] ?? null }), false);
+
+export type MauSua = MauDang & { taiLieu: string; ban: string; lan: number; doiNoiDung: boolean; doiGi: string };
+export type NguoiNhan = { deBiet: string[]; quanTrong: string[]; imLang: boolean };
+
+async function chuanBiSua(phien: Phien, v: MauSua, t: T) {
+  kiemMau(v);
+  canMa(v.taiLieu, v.ban);
+  const [d] = await voiPhien(phien, (hoi) => hoi<{ file: string; loai: LoaiFile; cho: string | null }>(
+    "select p.duong_dan_file file,p.loai_file loai,s.duong_dan_file cho from tai_lieu d join phien_ban p on p.id=d.ban_hieu_luc_id left join sua_doi s on s.tai_lieu_id=d.id where d.id=$1 and sua_duoc(d.id)", [v.taiLieu]));
+  if (!d) throw new Error("KHONG_TIM_THAY");
+  let doiGi = gon(v.doiGi, 300);
+  let nd = KHONG_CO;
+  if (v.doiNoiDung) {
+    nd = await docNoiDung(phien, v.nd, v.pv, [d.file, d.cho ?? ""]);
+    if (!nd.soan && !nd.tep) throw new LoiO("noi-dung", v.nd?.kieu === "file" ? "Bạn chưa chọn file" : "Bạn chưa viết nội dung");
+  } else if (v.pv === "bao_mat" && d.loai !== "pdf") {
+    // Chuyển sang Bảo mật cao thì file Word, Excel đang dùng được đổi thành PDF, tính là một phiên bản mới
+    nd = await docNoiDung(phien, { kieu: "file", tep: d.file }, "bao_mat", [d.file]);
+    doiGi ||= t("Chuyển sang PDF");
+  }
+  return { nd, doiGi };
+}
+async function ghiSua(hoi: Hoi, v: MauSua, { nd, doiGi }: { nd: DaDoc; doiGi: string }) {
+  const [phong, nguoi] = dsMa(v.pv === "chung" ? RONG : v.xem);
+  const [r] = await hoi<{ lan: number }>("select luu_sua_doi($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'',$11,$12::uuid[],$13::uuid[],$14,$15) lan",
+    [v.taiLieu, v.ban, gon(v.ten, 200), v.loai, v.phong, v.pv, nd.soan, nd.tep, nd.kieu, nd.chu, gon(v.moTa, 500), phong, nguoi, doiGi, v.lan]);
+  return r.lan;
+}
+export async function luuSuaDoi(v: MauSua) {
+  return lamTruoc((phien, t) => chuanBiSua(phien, v, t), async (hoi, c) => ({ lan: await ghiSua(hoi, v, c), luc: new Date().toISOString() }));
+}
+export async function xuatBanSuaDoi(v: MauSua, nhan: NguoiNhan) {
+  return lamTruoc(
+    async (phien, t) => {
+      const c = await chuanBiSua(phien, v, t);
+      if ((c.nd.soan || c.nd.tep) && !c.doiGi) throw new LoiO("doi-gi", "Bạn chưa ghi đã đổi gì");
+      return c;
+    },
+    async (hoi, c) => {
+      await ghiSua(hoi, v, c);
+      canMa(...nhan.deBiet, ...nhan.quanTrong);
+      const [s] = await hoi<{ doi: boolean }>("select doi_noi_dung doi from sua_doi where tai_lieu_id=$1", [v.taiLieu]);
+      if (s.doi && !nhan.imLang)
+        for (const [muc, ds] of [["de_biet", nhan.deBiet], ["can_xac_nhan", nhan.quanTrong]] as const) await hoi("select dat_nguoi_nhan($1,$2,$3::uuid[],'{}')", [v.taiLieu, muc, ds]);
+      const soan = s.doi && !!c.nd.soan;
+      await hoi("select xuat_ban_sua_doi($1,$2,$3,$4,$5)", [v.taiLieu, soan ? tenSoan() : null, soan ? "pdf" : null, soan ? c.nd.chu : null, !nhan.imLang]);
+      return { moi: s.doi, ...(await banMoi(hoi, v.taiLieu, nhan.imLang || !s.doi)), luc: new Date().toISOString() };
+    });
+}
+export const boSuaDoi = async (tl: string) => lam(async (hoi) => (canMa(tl), await hoi("select bo_sua_doi($1)", [tl]), {}));
+
+async function banMoi(hoi: Hoi, tl: string, imLang: boolean) {
+  const [r] = await hoi<{ so: number; nguoi: number }>("select p.so,so_nguoi_bao(d.id) nguoi from tai_lieu d join phien_ban p on p.id=d.ban_hieu_luc_id where d.id=$1", [tl]);
+  return { so: r?.so ?? 0, soNguoi: imLang ? 0 : (r?.nguoi ?? 0) };
+}
+export const layLaiBan = async (tl: string, pb: string, banDangThay: string) =>
+  lam(async (hoi) => {
+    canMa(tl, pb, banDangThay);
+    await hoi("select lay_lai_ban($1,$2)", [pb, banDangThay]);
+    return banMoi(hoi, tl, false);
+  });
+
+/** Đổi người xem có hiệu lực ngay. File Word, Excel chuyển sang Bảo mật cao thì được đổi thành PDF trong cùng một lần. */
+export async function doiNguoiXem(tl: string, pv: PhamVi, xem: Chon) {
+  return lamTruoc(
+    async (phien) => {
+      canMa(tl);
+      canPhamVi(pv);
+      if (pv !== "chung" && !xem.phong.length && !xem.nguoi.length) throw new LoiO("xem", "Bạn chưa chọn phòng hoặc người");
+      const [d] = await voiPhien(phien, (hoi) => hoi<{ file: string; loai: LoaiFile; ban: string }>("select p.duong_dan_file file,p.loai_file loai,p.id ban from tai_lieu d join phien_ban p on p.id=d.ban_hieu_luc_id where d.id=$1 and quyet_nguoi_xem(d.id)", [tl]));
+      if (!d) throw new Error("KHONG_TIM_THAY");
+      return { ban: d.ban, nd: pv === "bao_mat" && d.loai !== "pdf" ? await docNoiDung(phien, { kieu: "file", tep: d.file }, pv, [d.file]) : null };
+    },
+    async (hoi, { ban, nd }, _, t) => {
+      if (nd) await hoi("select thay_ban($1,$2,$3,'pdf',$4,$5,false)", [tl, ban, nd.tep, nd.chu, t("Chuyển sang PDF")]);
+      const [phong, nguoi] = dsMa(pv === "chung" ? RONG : xem);
+      await hoi("select doi_pham_vi($1,$2,$3::uuid[],$4::uuid[])", [tl, pv, phong, nguoi]);
+      return {};
+    });
+}
+
+// ===== Quản lý tài liệu =====
+export const nhacXacNhan = async (tl: string) => lam(async (hoi) => (canMa(tl), (await hoi<{ so: number }>("select nhac($1) so", [tl]))[0]));
+export const xuLyBao = async (b: string) => lam(async (hoi) => (canMa(b), await hoi("select xu_ly_bao($1)", [b]), {}));
+export const giaoPhuTrach = async (tl: string, u: string) => lam(async (hoi) => (canMa(tl, u), await hoi("select giao_phu_trach($1,$2)", [tl, u]), {}));
+export const xoaTaiLieu = async (tl: string, lyDo: string) => lam(async (hoi) => (canMa(tl), await hoi("select xoa_bai($1,$2)", [tl, gon(lyDo, 300)]), {}));
+export const dangLai = async (tl: string) => lam(async (hoi) => (canMa(tl), (await hoi<{ ngay: boolean }>("select dang_lai($1) ngay", [tl]))[0]));
+export const huyDangLai = async (tl: string) => lam(async (hoi) => (canMa(tl), await hoi("select huy_dang_lai($1)", [tl]), {}));
+
+// ===== Loại tài liệu =====
+/** Trùng tên thì trả về loại đã có, để người đăng dùng luôn. */
+export const themLoai = async (ten: string) =>
+  lam(async (hoi) => {
+    const [cu] = await hoi<{ ma: string; ten: string }>("select ma,ten from loai_tai_lieu where ten_kd=khong_dau($1)", [ten]);
+    if (cu) return { ...cu, daCo: true };
+    const [r] = await hoi<{ ma: string }>("select them_loai($1) ma", [ten]);
+    return { ma: r.ma, ten: gon(ten, 50).replace(/\s+/g, " "), daCo: false };
+  });
+export const suaLoai = async (ma: string, ten: string) => lam(async (hoi) => (await hoi("select sua_loai($1,$2)", [ma, ten]), {}));
+export const xoaLoai = async (ma: string) => lam(async (hoi) => (await hoi("select xoa_loai($1)", [ma]), {}));
+
+// ===== Việc chờ tôi đồng ý =====
+const HAM: Record<string, [dongY: string, tuChoi: string]> = {
+  xoa_phong: ["dong_y_xoa_phong($1)", "dung_xoa_phong($1)"], xoa_thanh_vien: ["dong_y_xoa_thanh_vien($1)", "dung_xoa_thanh_vien($1)"],
+  dat_truong_phong: ["duyet_truong_phong($1,true)", "duyet_truong_phong($1,false)"], dang_lai: ["xac_nhan_dang_lai($1,true)", "xac_nhan_dang_lai($1,false)"],
+};
+/** Người đề nghị gọi với dongY=false là hủy đề nghị của mình. */
+export const quyetDinh = async (viec: string, id: string, dongY: boolean) =>
+  lam(async (hoi) => {
+    canMa(id);
+    if (!Object.hasOwn(HAM, viec)) throw new Error("KHONG_TIM_THAY");
+    await hoi(`select ${HAM[viec][dongY ? 0 : 1]}`, [id]);
+    return {};
+  });
+
+// ===== Trang phòng =====
+export const luuTrangPhong = async (phong: string, gioiThieu: string, ds: string[]) =>
+  lam(async (hoi) => {
+    canMa(phong, ...ds);
+    await hoi("select dat_gioi_thieu($1,$2)", [phong, gioiThieu]);
+    await hoi("select sap_doc_truoc($1,$2::uuid[])", [phong, [...new Set(ds)]]);
+    return {};
+  });
+export const duaKhoiPhong = async (u: string, phong: string) => lam(async (hoi) => (canMa(u, phong), await hoi("select dua_khoi_phong($1,$2)", [u, phong]), {}));

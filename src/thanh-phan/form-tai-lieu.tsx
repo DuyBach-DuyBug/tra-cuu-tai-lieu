@@ -1,0 +1,234 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { Chon, KetQua, PhamVi } from "@/lib/kieu";
+import { gio, ngayGio } from "@/lib/ngay";
+import { tenLoai } from "@/lib/ngon-ngu";
+import { boSuaDoi, dangTaiLieu, luuNhap, luuSuaDoi, type MauDang, themLoai, timTrungTen, xuatBanSuaDoi } from "@/lib/thao-tac";
+import type { MucChon } from "@/lib/truy-van";
+import { ChonFile, type FileGui } from "./chon-file";
+import { ChonXem, DaChon, HopChon, RONG } from "./chon-xem";
+import { LoiBao, LoiODuoi, Nhan, TieuDeMuc } from "./chung";
+import { baoXong, useLam } from "./lam";
+import { useNn, useT } from "./ngon-ngu";
+import { NutXacNhan } from "./nut-viec";
+import { OChon, ONhap, veO } from "./o-nhap";
+import { Soan } from "./soan";
+
+export type GiaTri = { ten: string; loai: string; phong: string; moTa: string; pv: PhamVi | null; xem: Chon; soan: string; file: FileGui | null };
+export type DangSua = {
+  id: string; ban: string; so: number; lan: number; luuLuc: string | null; doiNoiDung: boolean; doiGi: string; deBiet: string[]; quanTrong: string[]; quyetXem: boolean; phuTrach: string; cuaToi: boolean;
+};
+type P = { goc: GiaTri; ds: MucChon[]; loai: { ma: string; ten: string }[]; nguoi: string; nhap?: { id: string | null }; sua?: DangSua };
+
+/** Form dùng chung cho Đăng tài liệu và Sửa tài liệu. */
+export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
+  const t = useT(), nn = useNn();
+  const duong = useRouter();
+  const { dang, lam } = useLam();
+  const [v, dat] = useState(goc);
+  const [the, datThe] = useState<"soan" | "file">(goc.file ? "file" : "soan");
+  const [loai, datLoai] = useState(loaiGoc);
+  const [themMoi, datThemMoi] = useState<{ ten: string; loi: string } | null>(null);
+  const [trung, datTrung] = useState<{ id: string; ten: string; sua: boolean } | null>(null);
+  const [loi, datLoi] = useState<{ ma: string; loi: string } | null>(null);
+  const [dangGui, datDangGui] = useState(false);
+  const [nhapId, datNhapId] = useState(nhap?.id ?? null);
+  const [luu, datLuu] = useState<{ lan: number; luc: string | null }>({ lan: sua?.lan ?? 0, luc: sua?.luuLuc ?? null });
+  const [doi, datDoi] = useState(false);
+  const [doiND, datDoiND] = useState(sua?.doiNoiDung ?? false);
+  const [doiGi, datDoiGi] = useState(sua?.doiGi ?? "");
+  const [nhan, datNhan] = useState({ deBiet: sua?.deBiet ?? [], quanTrong: sua?.quanTrong ?? [], imLang: false });
+  const [xong, datXong] = useState<{ so: number; soNguoi: number; luc: string } | null>(null);
+  const daRoi = useRef(false);
+
+  // Nhắc trước khi đóng trang lúc còn thay đổi chưa lưu
+  useEffect(() => {
+    if (!doi) return;
+    const chan = (e: BeforeUnloadEvent) => !daRoi.current && e.preventDefault();
+    addEventListener("beforeunload", chan);
+    return () => removeEventListener("beforeunload", chan);
+  }, [doi]);
+
+  const sua1 = (x: Partial<GiaTri>, noiDung = false) => {
+    dat((c) => ({ ...c, ...x }));
+    datDoi(true);
+    if (noiDung) datDoiND(true);
+    // Sửa ô nào thì câu lỗi của ô đó mất
+    if (loi) datLoi(null);
+  };
+  const cua = (o: string) => (loi?.ma === o ? loi.loi : undefined);
+  const O = ["ten", "loai", "phong", "pv", "xem", "noi-dung", "doi-gi"];
+  const hong = (kq: Extract<KetQua, { ok: false }>) => {
+    datLoi(kq);
+    if (O.includes(kq.ma)) veO(kq.ma);
+  };
+  const dsPhong = ds.filter((x) => x.loai === "phong");
+  const phong = dsPhong.find((g) => g.id === v.phong);
+  const phongLa = v.phong && !phong;
+  const nhanh: MauDang = { ten: v.ten, loai: v.loai, phong: v.phong, moTa: v.moTa, pv: v.pv, xem: v.xem, nd: the === "file" ? (v.file ? { kieu: "file", tep: v.file.tep } : null) : { kieu: "soan", html: v.soan } };
+  /** Kiểm ngay trên máy các ô bắt buộc, theo thứ tự trên trang. */
+  const thieu = (dayDu: boolean) => {
+    const cau: [string, boolean, string][] = [
+      ["ten", !v.ten.trim(), "Bạn chưa nhập tên tài liệu"], ["loai", !v.loai, "Bạn chưa chọn loại tài liệu"], ["phong", !v.phong, "Bạn chưa chọn phòng nào"],
+      ["doi-gi", !!sua && dayDu && doiND && !doiGi.trim(), "Bạn chưa ghi đã đổi gì"],
+      ["pv", !v.pv, "Bạn chưa chọn ai được xem"], ["xem", !!v.pv && v.pv !== "chung" && !v.xem.phong.length && !v.xem.nguoi.length, "Bạn chưa chọn phòng hoặc người"],
+    ];
+    const s = cau.find((x) => x[1]);
+    if (s) hong({ ok: false, ma: s[0], loi: t(s[2]) });
+    return !!s;
+  };
+  const roi = (ve: string, cau: string) => {
+    daRoi.current = true;
+    datDoi(false);
+    baoXong(cau);
+    duong.push(ve);
+  };
+  const mauSua = () => ({ ...nhanh, taiLieu: sua!.id, ban: sua!.ban, lan: luu.lan, doiNoiDung: doiND, doiGi });
+
+  const luuTam = () => {
+    datLoi(null);
+    if (sua) {
+      if (thieu(false)) return;
+      return lam(() => luuSuaDoi(mauSua()), (kq) => (kq.ok ? (datLuu(kq), datDoi(false), baoXong(t("Đã lưu thay đổi"))) : hong(kq)));
+    }
+    lam(() => luuNhap({ ...nhanh, nhap: nhapId }), (kq) => {
+      if (!kq.ok) return hong(kq);
+      datNhapId(kq.id);
+      datLuu({ lan: 0, luc: kq.luc });
+      datDoi(false);
+      baoXong(t("Đã lưu bản nháp"));
+      history.replaceState(null, "", `/viec/dang?nhap=${kq.id}`);
+    });
+  };
+  const gui = () => {
+    datLoi(null);
+    if (thieu(true)) return;
+    if (!sua) return lam(() => dangTaiLieu({ ...nhanh, nhap: nhapId }), (kq) => (kq.ok ? roi(`/tai-lieu/${kq.id}?tu=viec`, t("Đã đăng tài liệu")) : hong(kq)));
+    lam(() => xuatBanSuaDoi(mauSua(), nhan), (kq) => {
+      if (!kq.ok) return hong(kq);
+      if (!kq.moi) return roi(`/tai-lieu/${sua.id}?tu=viec`, t("Đã xuất bản thay đổi"));
+      datDoi(false);
+      datXong(kq);
+      scrollTo({ top: 0 });
+    });
+  };
+
+  if (xong && sua)
+    return (
+      <section role="status" className="grid justify-items-start gap-3 rounded-xl bg-nhat p-6">
+        <h2>{t("Đã xuất bản phiên bản {n}", { n: xong.so })}</h2>
+        <p>{xong.soNguoi ? t("Đã báo cho {n} người. Link cũ mở ra bản mới.", { n: xong.soNguoi }) : t("Không gửi thông báo cho ai. Link cũ mở ra bản mới.")}</p>
+        <div className="flex flex-wrap gap-3"><Link href={`/tai-lieu/${sua.id}?tu=viec`} className="nut nut-chinh">{t("Xem tài liệu")}</Link><Link href="/viec/da-dang" className="nut nut-phu">{t("Về Đã xuất bản")}</Link></div>
+      </section>
+    );
+
+  const coCho = luu.lan > 0 || !!sua?.luuLuc;
+  const nutTab = (k: "soan" | "file", c: string) => (
+    <button type="button" role="tab" id={`tab-${k}`} aria-selected={the === k} aria-controls={`o-${k}`} onClick={() => the !== k && (datThe(k), sua1({}, true))} className={`min-h-11 rounded-lg font-semibold ${the === k ? "bg-white text-nhan shadow-sm" : ""}`}>{c}</button>
+  );
+  const chonLoai = (ma: string) => (ma === "+" ? datThemMoi({ ten: "", loi: "" }) : sua1({ loai: ma }));
+  const luuLoai = () => {
+    if (!themMoi?.ten.trim()) return datThemMoi({ ten: "", loi: t("Bạn chưa nhập tên loại") });
+    lam(() => themLoai(themMoi.ten), (kq) => {
+      if (!kq.ok) return datThemMoi({ ...themMoi, loi: kq.loi });
+      if (!loai.some((l) => l.ma === kq.ma)) datLoai([...loai, { ma: kq.ma, ten: kq.ten }]);
+      sua1({ loai: kq.ma });
+      datThemMoi(null);
+      baoXong(kq.daCo ? t("Đã có loại này, app chọn sẵn cho bạn") : t("Đã thêm loại {ten}", { ten: kq.ten }));
+    });
+  };
+  const mucNhan = (k: "deBiet" | "quanTrong", ten: string, giai: string) => <MucNhan key={k} ten={ten} giai={giai} ds={dsPhong} chon={nhan[k]} doi={(x) => (datNhan({ ...nhan, [k]: x }), datDoi(true))} />;
+
+  return (
+    <form noValidate className="grid gap-5" onSubmit={(e) => (e.preventDefault(), gui())}>
+      {sua && (coCho ? (
+        <div className="grid justify-items-start gap-1 rounded-xl bg-can-nhat p-4 text-[15px]">
+          <Nhan kieu="den">{t("Có thay đổi chưa xuất bản")}</Nhan>
+          <p>{luu.luc && t("Đã lưu lúc {luc}.", { luc: ngayGio(luu.luc, nn) })} {t("Mọi người vẫn đang xem phiên bản {n} và chưa nhận thông báo.", { n: sua.so })}</p>
+          <NutXacNhan nut={t("Bỏ thay đổi, giữ phiên bản {n}", { n: sua.so })} tieuDe={t("Bỏ thay đổi chưa xuất bản?")} noiDung={<p>{t("Những gì đã lưu mà chưa xuất bản sẽ mất. Phiên bản {n} vẫn giữ nguyên.", { n: sua.so })}</p>} dongY={t("Bỏ thay đổi")} xoa className="nut-chu text-loi"
+            viec={() => boSuaDoi(sua.id)} xong={t("Đã bỏ thay đổi")} ve={`/tai-lieu/${sua.id}?tu=viec`} />
+        </div>
+      ) : (
+        <div className="the flex flex-wrap items-center gap-3 px-4 py-3 text-[15px]"><Nhan kieu="tot">{t("Đã xuất bản")}</Nhan><p>{t("Mọi người đang xem phiên bản {n}. Không có thay đổi nào chờ xuất bản.", { n: sua.so })}</p></div>
+      ))}
+      <div className="grid items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-x-9">
+        <div className="grid gap-4">
+          <ONhap id="ten" nhan={t("Tên tài liệu")} batBuoc maxLength={200} value={v.ten} loi={cua("ten")} onChange={(e) => (sua1({ ten: e.target.value }), datTrung(null))}
+            onBlur={() => !sua && v.ten.trim().length > 2 && void timTrungTen(v.ten).then((kq) => kq.ok && datTrung(kq.trung)).catch(() => {})} />
+          {trung && <p role="status" className="rounded-[10px] bg-can-nhat p-3 text-[15px]">{t("Đã có tài liệu tên này.")} <Link href={trung.sua ? `/tai-lieu/${trung.id}/sua` : `/tai-lieu/${trung.id}`} target="_blank" className="font-semibold">{trung.sua ? t("Sửa tài liệu đó") : t("Xem tài liệu đó")}</Link></p>}
+          <OChon id="loai" nhan={t("Loại tài liệu")} batBuoc value={v.loai} loi={cua("loai")} onChange={(e) => chonLoai(e.target.value)}>
+            <option value="" disabled>{t("Chọn loại tài liệu")}</option>
+            {loai.map((l) => <option key={l.ma} value={l.ma}>{tenLoai(t, l.ten)}</option>)}
+            <option value="+">{t("+ Thêm loại mới")}</option>
+          </OChon>
+          {themMoi && (
+            <div className="grid gap-3 rounded-xl bg-nhat p-4">
+              <ONhap id="loai-moi" nhan={t("Tên loại mới")} batBuoc autoFocus maxLength={50} placeholder={t("Ví dụ: Biên bản họp")} value={themMoi.ten} loi={themMoi.loi} onChange={(e) => datThemMoi({ ten: e.target.value, loi: "" })} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), luuLoai())} />
+              <div className="flex gap-3"><button type="button" className="nut nut-chinh" disabled={dang} onClick={luuLoai}>{t("Thêm loại")}</button><button type="button" className="nut nut-phu" onClick={() => datThemMoi(null)}>{t("Hủy")}</button></div>
+            </div>
+          )}
+          <OChon id="phong" nhan={t("Phòng|một")} batBuoc value={v.phong} loi={cua("phong")} onChange={(e) => sua1({ phong: e.target.value })}>
+            <option value="" disabled>{t("Chọn phòng")}</option>
+            {phongLa && <option value={v.phong}>{t("Phòng hiện tại của tài liệu")}</option>}
+            {dsPhong.map((g) => <option key={g.id} value={g.id}>{g.ten}{g.rieng ? ` (${t("riêng tư")})` : ""}</option>)}
+          </OChon>
+          <ONhap id="mo-ta" nhan={t("Mô tả ngắn và từ khóa")} placeholder={t("Không bắt buộc, giúp tìm dễ hơn")} maxLength={500} value={v.moTa} onChange={(e) => sua1({ moTa: e.target.value })} />
+          <p className="phu">{t("Người phụ trách: {ten}.", { ten: sua?.phuTrach ?? nguoi })}</p>
+        </div>
+        {sua && (
+          <section className="the grid gap-3 p-4 max-lg:order-last lg:col-start-1">
+            <h3>{t("Khi xuất bản thay đổi")}</h3>
+            <p className="phu">{t("Mọi người xem phiên bản {n} và nhận thông báo. Phiên bản cũ nằm trong lịch sử. Nếu bạn không sửa nội dung, app không tạo phiên bản mới và không gửi thông báo.", { n: sua.so + 1 })}</p>
+            <ONhap id="doi-gi" nhan={t("Đổi gì so với bản cũ?")} batBuoc={doiND} maxLength={300} value={doiGi} loi={cua("doi-gi")} onChange={(e) => (datDoiGi(e.target.value), datDoi(true), datLoi(null))} />
+            <div className={`grid gap-3 ${nhan.imLang ? "opacity-50" : ""}`} inert={nhan.imLang}>
+              {mucNhan("deBiet", t("Thông báo"), t("Các phòng này nhận thông báo và không cần xác nhận."))}
+              {mucNhan("quanTrong", t("Thông báo quan trọng"), t("Từng người trong các phòng này phải bấm xác nhận sau khi đọc."))}
+            </div>
+            <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-nhan" checked={nhan.imLang} onChange={(e) => datNhan({ ...nhan, imLang: e.target.checked })} />{t("Chỉ sửa nhỏ, không gửi thông báo")}</label>
+          </section>
+        )}
+        <div className="grid gap-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="grid gap-2">
+            <p className="nhan-o bat-buoc">{t("Nội dung")}</p>
+            <div role="tablist" aria-label={t("Nội dung")} className="grid grid-cols-2 gap-1 rounded-[10px] bg-[#e1e8e5] p-1">{nutTab("soan", t("Viết trong app"))}{nutTab("file", t("Gửi file"))}</div>
+            <div role="tabpanel" id="o-soan" aria-labelledby="tab-soan" hidden={the !== "soan"} className="grid gap-2">
+              <Soan id={the === "soan" ? "noi-dung" : "noi-dung-soan"} goc={goc.soan} doi={(h) => sua1({ soan: h }, true)} loi={!!cua("noi-dung")} />
+              <LoiODuoi id="nd-l">{the === "soan" && cua("noi-dung")}</LoiODuoi>
+              <p className="phu">{t("Nếu chọn Bảo mật cao, app sẽ chuyển tài liệu thành PDF.")}</p>
+            </div>
+            <div role="tabpanel" id="o-file" aria-labelledby="tab-file" hidden={the !== "file"}>
+              <ChonFile id={the === "file" ? "noi-dung" : "noi-dung-file"} file={v.file} chon={(f) => sua1({ file: f }, true)} loi={the === "file" ? cua("noi-dung") : undefined} dangGui={datDangGui} />
+            </div>
+          </div>
+          {sua && !sua.quyetXem ? <p className="the phu p-4">{t("Người phụ trách và trưởng phòng quyết định ai được xem.")}</p> : (
+            <ChonXem pv={v.pv} doiPv={(pv) => sua1({ pv })} xem={v.xem} doiXem={(xem) => sua1({ xem: xem ?? RONG })} ds={ds} loiPv={cua("pv")} loiXem={cua("xem")} phongRieng={phong?.rieng ? phong.ten : undefined}
+              luon={t("Luôn xem được: {nguoi} và trưởng phòng {phong}.", { nguoi: !sua || sua.cuaToi ? t("bạn") : sua.phuTrach, phong: phong?.ten ?? "" })} />
+          )}
+        </div>
+      </div>
+      {loi && !O.includes(loi.ma) && <LoiBao>{loi.loi}</LoiBao>}
+      {loi && O.includes(loi.ma) && <p className="phu text-loi lg:text-right" aria-hidden="true">{loi.loi}</p>}
+      {!sua && luu.luc && <p role="status" className="phu lg:text-right">{t("Đã lưu bản nháp lúc {gio}. Mở lại ở Việc của tôi. Chỉ bạn thấy.", { gio: gio(luu.luc) })}</p>}
+      <div className="grid grid-cols-2 gap-3 border-t border-vien pt-5 md:flex md:justify-end">
+        <button className="nut nut-chinh col-span-2 md:order-last" disabled={dang || dangGui || (!!sua && !doi && !coCho)}>{dangGui ? t("Đang gửi file") : dang ? t("Đang lưu") : sua ? t("Xuất bản") : t("Lưu và đăng tài liệu")}</button>
+        <Link href={sua ? `/tai-lieu/${sua.id}?tu=viec` : "/viec"} className="nut nut-phu" onClick={(e) => doi && !confirm(t("Bạn có thay đổi chưa lưu. Rời trang này?")) && e.preventDefault()}>{t("Hủy")}</Link>
+        <button type="button" className="nut nut-phu" disabled={dang || dangGui || (!doi && (!!sua || !!luu.luc))} onClick={luuTam}>{sua ? (doi ? t("Lưu thay đổi") : t("Đã lưu")) : t("Lưu bản nháp")}</button>
+      </div>
+    </form>
+  );
+}
+
+function MucNhan({ ten, giai, ds, chon, doi }: { ten: string; giai: string; ds: MucChon[]; chon: string[]; doi: (x: string[]) => void }) {
+  const t = useT();
+  const [mo, datMo] = useState(false);
+  return (
+    <div className="grid justify-items-start gap-1">
+      <TieuDeMuc ten={ten} giai={giai} t={t} />
+      <DaChon ds={ds} chon={{ phong: chon, nguoi: [] }} doi={(c) => doi(c.phong)} />
+      <button type="button" className="nut-chu" aria-label={`${ten}: ${t("Thêm")}`} onClick={() => datMo(true)}>{t("Thêm")}</button>
+      <HopChon mo={mo} dong={() => datMo(false)} tieuDe={ten} ds={ds} chon={{ phong: chon, nguoi: [] }} xong={(c) => doi(c.phong)} />
+    </div>
+  );
+}

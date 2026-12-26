@@ -1,0 +1,103 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import { mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { napDuLieuMau } from "./du-lieu-mau";
+
+/** Một phiên đăng nhập: ai (sub) và phiên nào (sid). */
+export type Phien = { sub: string; sid: string };
+export type Hoi = <R = Record<string, unknown>>(sql: string, thamSo?: unknown[]) => Promise<R[]>;
+
+/** Một database: chạy một việc trong một giao dịch, `mo` là các lệnh đặt quyền ở đầu giao dịch. */
+type Csdl = { giaoDich: <T>(mo: string, viec: (hoi: Hoi, chayNhieu: (sql: string) => Promise<unknown>) => Promise<T>) => Promise<T> };
+
+// Giữ một kết nối duy nhất, kể cả khi Next nạp lại mã lúc phát triển
+const chung = globalThis as unknown as { csdl?: Promise<Csdl> };
+const diaChi = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+
+/** Trên máy: PostgreSQL chạy ngay trong app, dữ liệu nằm ở thư mục .du-lieu. */
+async function moTrenMay(): Promise<Csdl> {
+  const [{ PGlite }, { unaccent }, { fuzzystrmatch }] = await Promise.all([
+    import("@electric-sql/pglite"), import("@electric-sql/pglite/contrib/unaccent"), import("@electric-sql/pglite/contrib/fuzzystrmatch"),
+  ]);
+  const thuMuc = process.env.THU_MUC_DU_LIEU ?? join(/* turbopackIgnore: true */ process.cwd(), ".du-lieu");
+  mkdirSync(thuMuc, { recursive: true });
+  const db = await PGlite.create({ dataDir: join(thuMuc, "csdl-2"), extensions: { unaccent, fuzzystrmatch } });
+  return {
+    giaoDich: (mo, viec) => db.transaction(async (tx) => {
+      if (mo) await tx.exec(mo);
+      return viec(async (sql, ts) => (await tx.query(sql, ts)).rows as never, (sql) => tx.exec(sql));
+    }),
+  };
+}
+
+/** Trên mạng: Supabase, hoặc bất kỳ PostgreSQL nào từ bản 15. */
+async function moTrenMang(url: string): Promise<Csdl> {
+  const { Pool } = await import("pg");
+  const u = new URL(url);
+  const trongMay = ["localhost", "127.0.0.1"].includes(u.hostname);
+  u.search = "";
+  // Supabase dùng chứng chỉ riêng nên kết nối được mã hóa mà không đối chiếu nơi cấp, giống sslmode=require
+  const ho = new Pool({ connectionString: u.href, ssl: trongMay ? false : { rejectUnauthorized: false }, max: 4, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 });
+  ho.on("error", (e) => console.error("Mất kết nối database", e.message));
+  return {
+    giaoDich: async (mo, viec) => {
+      const c = await ho.connect();
+      let hong: Error | undefined;
+      try {
+        await c.query(`begin;${mo}`);
+        const kq = await viec(async (sql, ts) => (await c.query(sql, ts)).rows as never, (sql) => c.query(sql));
+        await c.query("commit");
+        return kq;
+      } catch (e) {
+        await c.query("rollback").catch((x: Error) => (hong = x));
+        throw e;
+      } finally {
+        c.release(hong);
+      }
+    },
+  };
+}
+
+/** Lần chạy đầu: tạo bảng, quyền và dữ liệu mẫu. Nhiều máy chủ cùng khởi động thì chỉ một nơi làm, nơi khác chờ. */
+async function mo(): Promise<Csdl> {
+  const db = await (diaChi ? moTrenMang(diaChi) : moTrenMay());
+  await db.giaoDich("", async (hoi, chay) => {
+    const daCo = async () => (await hoi<{ co: boolean }>("select to_regclass('rieng.khoa') is not null co"))[0].co;
+    if (await daCo()) return;
+    await hoi("select pg_advisory_xact_lock(20261229)");
+    if (await daCo()) return;
+    if (!process.env.MAT_KHAU_MAU) throw new Error("CHUA_DAT_MAT_KHAU_MAU");
+    const doc = (f: string) => readFileSync(join(process.cwd(), "sql", f), "utf8");
+    const [{ co }] = await hoi<{ co: boolean }>("select exists(select 1 from information_schema.schemata where schema_name='auth') co");
+    if (!co) await chay(doc("01_gia_lap_supabase.sql"));
+    await chay(doc("00_rieng.sql"));
+    await chay(doc("02_luoc_do.sql"));
+    await hoi("insert into rieng.khoa values('phien',$1)", [randomBytes(32).toString("hex")]);
+    await napDuLieuMau(hoi);
+  });
+  return db;
+}
+
+function layCsdl() {
+  chung.csdl ??= mo().catch((e) => {
+    chung.csdl = undefined;
+    throw e;
+  });
+  return chung.csdl;
+}
+
+const laMa = /^[0-9a-f-]{36}$/i;
+async function giaoDich<T>(vaiTro: "authenticated" | "service_role", phien: Phien | null, viec: (hoi: Hoi) => Promise<T>) {
+  const db = await layCsdl();
+  if (phien && !(laMa.test(phien.sub) && laMa.test(phien.sid))) throw new Error("HET_PHIEN");
+  const thongTin = phien ? JSON.stringify({ sub: phien.sub, session_id: phien.sid }) : "{}";
+  return db.giaoDich(
+    `select set_config('request.jwt.claims','${thongTin}',true); set local timezone='Asia/Ho_Chi_Minh'; set local role ${vaiTro}`, viec);
+}
+
+/** Hỏi cơ sở dữ liệu bằng quyền của người đang đăng nhập. Mọi trang và mọi thao tác của người dùng đều đi qua đây. */
+export const voiPhien = <T>(phien: Phien, viec: (hoi: Hoi) => Promise<T>) => giaoDich("authenticated", phien, viec);
+
+/** Quyền của máy chủ, bỏ qua chính sách từng dòng. Chỉ dùng cho đăng nhập, mật khẩu, kho file và dữ liệu mẫu. */
+export const voiMayChu = <T>(viec: (hoi: Hoi) => Promise<T>) => giaoDich("service_role", null, viec);
