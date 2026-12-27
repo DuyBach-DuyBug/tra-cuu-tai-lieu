@@ -10,14 +10,15 @@ import { useT } from "./ngon-ngu";
 const kd = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 export const RONG: Chon = { phong: [], nguoi: [] };
 
-/** Hộp chọn phòng và người, tìm được khi gõ không dấu. Chỉ áp dụng khi bấm Xong. */
-export function HopChon({ mo, dong, tieuDe, ds, chon, xong }: { mo: boolean; dong: () => void; tieuDe: string; ds: MucChon[]; chon: Chon; xong: (c: Chon) => void }) {
-  return <HopThoai mo={mo} dong={dong} tieuDe={tieuDe}><Trong ds={ds} dau={chon} xong={xong} dong={dong} /></HopThoai>;
+/** Hộp chọn phòng và người, tìm được khi gõ không dấu. Chỉ áp dụng khi bấm Xong. `gap`: nhóm Phòng và nhóm Người thu gọn được. */
+export function HopChon({ mo, dong, tieuDe, ds, chon, xong, gap }: { mo: boolean; dong: () => void; tieuDe: string; ds: MucChon[]; chon: Chon; xong: (c: Chon) => void; gap?: boolean }) {
+  return <HopThoai mo={mo} dong={dong} tieuDe={tieuDe}><Trong ds={ds} dau={chon} xong={xong} dong={dong} gap={gap} /></HopThoai>;
 }
-function Trong({ ds, dau, xong, dong }: { ds: MucChon[]; dau: Chon; xong: (c: Chon) => void; dong: () => void }) {
+function Trong({ ds, dau, xong, dong, gap }: { ds: MucChon[]; dau: Chon; xong: (c: Chon) => void; dong: () => void; gap?: boolean }) {
   const t = useT();
   const [c, dat] = useState(dau);
   const [q, datQ] = useState("");
+  const [thu, datThu] = useState({ phong: false, nguoi: true });
   const k = kd(q.trim());
   const hien = ds.filter((x) => kd(`${x.ten} ${x.phu}`).includes(k));
   const doi = (x: MucChon) => dat({ ...c, [x.loai]: c[x.loai].includes(x.id) ? c[x.loai].filter((i) => i !== x.id) : [...c[x.loai], x.id] });
@@ -29,10 +30,16 @@ function Trong({ ds, dau, xong, dong }: { ds: MucChon[]; dau: Chon; xong: (c: Ch
       <div className="grid max-h-[46dvh] gap-1 overflow-y-auto">
         {(["phong", "nguoi"] as const).map((l) => {
           const nhom = hien.filter((x) => x.loai === l);
+          // Đang tìm thì mở cả hai nhóm để không giấu kết quả
+          const ten = l === "phong" ? t("Phòng") : t("Người"), mo = !gap || !!k || !thu[l];
           return nhom.length > 0 && (
-            <fieldset key={l}>
-              <legend className="phu py-1 font-semibold">{l === "phong" ? t("Phòng") : t("Người")}</legend>
-              {nhom.map((x) => (
+            <fieldset key={l} className="min-w-0">
+              <legend className={gap ? "w-full" : "phu py-1 font-semibold"}>{gap ? (
+                <button type="button" aria-expanded={mo} className="flex min-h-12 w-full items-center gap-2.5 rounded-lg bg-nen px-3 text-left font-semibold" onClick={() => datThu({ ...thu, [l]: !thu[l] })}>
+                  <span className="text-phu"><BieuTuong ten={mo ? "moXuong" : "toi"} /></span><span className="flex-1">{ten}</span>{c[l].length > 0 && <span className="text-[14px] font-normal text-phu">{t("Đã chọn {n}", { n: c[l].length })}</span>}
+                </button>
+              ) : ten}</legend>
+              {mo && nhom.map((x) => (
                 <label key={x.id} className="ml-5 flex min-h-12 items-center gap-3 border-l-2 border-vien pr-2 pl-4 hover:bg-nen">
                   <input type="checkbox" className="size-5 accent-nhan" checked={c[l].includes(x.id)} onChange={() => doi(x)} />
                   <span className="grid flex-1"><span className="font-medium">{x.ten}{x.rieng && ` (${t("riêng tư")})`}</span>{x.phu && <span className="text-[14px] text-phu">{x.phu}</span>}</span>

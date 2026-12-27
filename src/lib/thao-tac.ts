@@ -101,7 +101,7 @@ export const timTrungTen = async (ten: string) =>
   lam(async (hoi) => ({ trung: (await hoi<{ id: string; ten: string; sua: boolean }>("select id,ten,sua_duoc(id) sua from tai_lieu where ten_kd=khong_dau($1) limit 1", [ten]))[0] ?? null }), false);
 
 export type MauSua = MauDang & { taiLieu: string; ban: string; lan: number; doiNoiDung: boolean; doiGi: string };
-export type NguoiNhan = { deBiet: string[]; quanTrong: string[]; imLang: boolean };
+export type NguoiNhan = { deBiet: Chon; quanTrong: Chon; imLang: boolean };
 
 async function chuanBiSua(phien: Phien, v: MauSua, t: T) {
   kiemMau(v);
@@ -127,8 +127,17 @@ async function ghiSua(hoi: Hoi, v: MauSua, { nd, doiGi }: { nd: DaDoc; doiGi: st
     [v.taiLieu, v.ban, gon(v.ten, 200), v.loai, v.phong, v.pv, nd.soan, nd.tep, nd.kieu, nd.chu, gon(v.moTa, 500), phong, nguoi, doiGi, v.lan]);
   return r.lan;
 }
-export async function luuSuaDoi(v: MauSua) {
-  return lamTruoc((phien, t) => chuanBiSua(phien, v, t), async (hoi, c) => ({ lan: await ghiSua(hoi, v, c), luc: new Date().toISOString() }));
+/** Nhớ người nhận cho lần xuất bản này và các lần sau. */
+async function ghiNguoiNhan(hoi: Hoi, tl: string, nhan: NguoiNhan) {
+  if (nhan.imLang) return;
+  for (const [muc, c] of [["de_biet", nhan.deBiet], ["can_xac_nhan", nhan.quanTrong]] as const) await hoi("select dat_nguoi_nhan($1,$2,$3::uuid[],$4::uuid[])", [tl, muc, ...dsMa(c)]);
+}
+export async function luuSuaDoi(v: MauSua, nhan: NguoiNhan) {
+  return lamTruoc((phien, t) => chuanBiSua(phien, v, t), async (hoi, c) => {
+    const lan = await ghiSua(hoi, v, c);
+    await ghiNguoiNhan(hoi, v.taiLieu, nhan);
+    return { lan, luc: new Date().toISOString() };
+  });
 }
 /** So người xem hiện nay với người xem sau khi xuất bản. Gọi sau khi đã lưu, lúc đó dòng tài liệu đang khóa nên không ai đổi chen vào. */
 async function soNguoiXem(hoi: Hoi, tl: string): Promise<DoiXem | null> {
@@ -155,10 +164,8 @@ export async function xuatBanSuaDoi(v: MauSua, nhan: NguoiNhan, dongY = ""): Pro
       await ghiSua(hoi, v, c);
       doiXem = await soNguoiXem(hoi, v.taiLieu);
       if (doiXem && doiXem.ma !== dongY) throw new LoiO("doi-xem", "Xuất bản sẽ đổi người xem.");
-      canMa(...nhan.deBiet, ...nhan.quanTrong);
       const [s] = await hoi<{ doi: boolean }>("select doi_noi_dung doi from sua_doi where tai_lieu_id=$1", [v.taiLieu]);
-      if (s.doi && !nhan.imLang)
-        for (const [muc, ds] of [["de_biet", nhan.deBiet], ["can_xac_nhan", nhan.quanTrong]] as const) await hoi("select dat_nguoi_nhan($1,$2,$3::uuid[],'{}')", [v.taiLieu, muc, ds]);
+      if (s.doi) await ghiNguoiNhan(hoi, v.taiLieu, nhan);
       const soan = s.doi && !!c.nd.soan;
       await hoi("select xuat_ban_sua_doi($1,$2,$3,$4,$5)", [v.taiLieu, soan ? tenSoan() : null, soan ? "pdf" : null, soan ? c.nd.chu : null, !nhan.imLang]);
       return { moi: s.doi, ...(await banMoi(hoi, v.taiLieu, nhan.imLang || !s.doi)), luc: new Date().toISOString() };

@@ -20,7 +20,7 @@ import { Soan } from "./soan";
 
 export type GiaTri = { ten: string; loai: string; phong: string; moTa: string; pv: PhamVi | null; xem: Chon; soan: string; file: FileGui | null };
 export type DangSua = {
-  id: string; ban: string; so: number; lan: number; luuLuc: string | null; doiNoiDung: boolean; doiGi: string; deBiet: string[]; quanTrong: string[]; quyetXem: boolean; phuTrach: string; cuaToi: boolean;
+  id: string; ban: string; so: number; lan: number; luuLuc: string | null; doiNoiDung: boolean; doiGi: string; deBiet: Chon; quanTrong: Chon; quyetXem: boolean; phuTrach: string; cuaToi: boolean;
 };
 type P = { goc: GiaTri; ds: MucChon[]; loai: { ma: string; ten: string }[]; nguoi: string; nhap?: { id: string | null }; sua?: DangSua };
 
@@ -41,7 +41,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   const [doi, datDoi] = useState(false);
   const [doiND, datDoiND] = useState(sua?.doiNoiDung ?? false);
   const [doiGi, datDoiGi] = useState(sua?.doiGi ?? "");
-  const [nhan, datNhan] = useState({ deBiet: sua?.deBiet ?? [], quanTrong: sua?.quanTrong ?? [], imLang: false });
+  const [nhan, datNhan] = useState({ deBiet: sua?.deBiet ?? RONG, quanTrong: sua?.quanTrong ?? RONG, imLang: false });
   const [xong, datXong] = useState<{ so: number; soNguoi: number; luc: string } | null>(null);
   const [doiXem, datDoiXem] = useState<DoiXem | null>(null);
   const daRoi = useRef(false);
@@ -94,7 +94,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
     datLoi(null);
     if (sua) {
       if (thieu(false)) return;
-      return lam(() => luuSuaDoi(mauSua()), (kq) => (kq.ok ? (datLuu(kq), datDoi(false), baoXong(t("Đã lưu thay đổi"))) : hong(kq)));
+      return lam(() => luuSuaDoi(mauSua(), nhan), (kq) => (kq.ok ? (datLuu(kq), datDoi(false), baoXong(t("Đã lưu thay đổi"))) : hong(kq)));
     }
     lam(() => luuNhap({ ...nhanh, nhap: nhapId }), (kq) => {
       if (!kq.ok) return hong(kq);
@@ -144,7 +144,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
       baoXong(kq.daCo ? t("Đã có loại này, app chọn sẵn cho bạn") : t("Đã thêm loại {ten}", { ten: kq.ten }));
     });
   };
-  const mucNhan = (k: "deBiet" | "quanTrong", ten: string, giai: string) => <MucNhan key={k} ten={ten} giai={giai} ds={dsPhong} chon={nhan[k]} doi={(x) => (datNhan({ ...nhan, [k]: x }), datDoi(true))} />;
+  const mucNhan = (k: "deBiet" | "quanTrong", ten: string, giai: string, hop: string) => <MucNhan ten={ten} giai={giai} hop={hop} ds={ds} chon={nhan[k]} doi={(x) => (datNhan({ ...nhan, [k]: x }), datDoi(true))} />;
 
   const tenXem = (x: DoiXem["nay"]) => {
     if (x.pv === "chung") return t("mọi thành viên");
@@ -182,7 +182,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
       ) : (
         <div className="the flex flex-wrap items-center gap-3 px-4 py-3 text-[15px]"><Nhan kieu="tot">{t("Đã xuất bản")}</Nhan><p>{t("Mọi người đang xem phiên bản {n}. Không có thay đổi nào chờ xuất bản.", { n: sua.so })}</p></div>
       ))}
-      <div className="grid items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-x-9">
+      <div className="grid items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-9">
         <div className="grid gap-4">
           <ONhap id="ten" nhan={t("Tên tài liệu")} batBuoc maxLength={200} value={v.ten} loi={cua("ten")} onChange={(e) => (sua1({ ten: e.target.value }), datTrung(null))}
             onBlur={() => !sua && v.ten.trim().length > 2 && void timTrungTen(v.ten).then((kq) => kq.ok && datTrung(kq.trung)).catch(() => {})} />
@@ -209,13 +209,15 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
         {sua && (
           <section className="the grid gap-3 p-4 max-lg:order-last lg:col-start-1">
             <h3>{t("Khi xuất bản thay đổi")}</h3>
-            <p className="phu">{t("Mọi người xem phiên bản {n} và nhận thông báo. Phiên bản cũ nằm trong lịch sử. Nếu bạn không sửa nội dung, app không tạo phiên bản mới và không gửi thông báo.", { n: sua.so + 1 })}</p>
+            <p className="phu">{nhan.imLang ? t("Mọi người xem phiên bản {n}.", { n: sua.so + 1 }) : t("Mọi người xem phiên bản {n} và nhận thông báo.", { n: sua.so + 1 })} {t("Phiên bản cũ nằm trong lịch sử. Nếu bạn không sửa nội dung, app không tạo phiên bản mới và không gửi thông báo.")}</p>
             <ONhap id="doi-gi" nhan={t("Đổi gì so với bản cũ?")} batBuoc={doiND} maxLength={300} value={doiGi} loi={cua("doi-gi")} onChange={(e) => (datDoiGi(e.target.value), datDoi(true), datLoi(null))} />
-            <div className={`grid gap-3 ${nhan.imLang ? "opacity-50" : ""}`} inert={nhan.imLang}>
-              {mucNhan("deBiet", t("Thông báo"), t("Các phòng này nhận thông báo và không cần xác nhận."))}
-              {mucNhan("quanTrong", t("Thông báo quan trọng"), t("Từng người trong các phòng này phải bấm xác nhận sau khi đọc."))}
-            </div>
-            <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-nhan" checked={nhan.imLang} onChange={(e) => datNhan({ ...nhan, imLang: e.target.checked })} />{t("Chỉ sửa nhỏ, không gửi thông báo")}</label>
+            <button type="button" role="switch" aria-checked={!nhan.imLang} className="cong-tac" onClick={() => datNhan({ ...nhan, imLang: !nhan.imLang })}>{t("Gửi thông báo")}<span aria-hidden="true" /></button>
+            {!nhan.imLang && (
+              <>
+                {mucNhan("deBiet", t("Thông báo"), t("Những phòng và người này nhận thông báo, không cần xác nhận."), t("Chọn phòng và người nhận thông báo"))}
+                {mucNhan("quanTrong", t("Thông báo quan trọng"), t("Từng người nhận phải bấm xác nhận sau khi đọc."), t("Chọn phòng và người nhận thông báo quan trọng"))}
+              </>
+            )}
           </section>
         )}
         <div className="grid gap-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
@@ -249,15 +251,15 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   );
 }
 
-function MucNhan({ ten, giai, ds, chon, doi }: { ten: string; giai: string; ds: MucChon[]; chon: string[]; doi: (x: string[]) => void }) {
+function MucNhan({ ten, giai, hop, ds, chon, doi }: { ten: string; giai: string; hop: string; ds: MucChon[]; chon: Chon; doi: (x: Chon) => void }) {
   const t = useT();
   const [mo, datMo] = useState(false);
   return (
-    <div className="grid justify-items-start gap-1">
+    <div className="grid gap-2 rounded-xl bg-nhat p-3.5 pt-1 [&_h2]:text-[16px]">
       <TieuDeMuc ten={ten} giai={giai} t={t} />
-      <DaChon ds={ds} chon={{ phong: chon, nguoi: [] }} doi={(c) => doi(c.phong)} />
-      <button type="button" className="nut-chu" aria-label={`${ten}: ${t("Thêm")}`} onClick={() => datMo(true)}>{t("Thêm")}</button>
-      <HopChon mo={mo} dong={() => datMo(false)} tieuDe={ten} ds={ds} chon={{ phong: chon, nguoi: [] }} xong={(c) => doi(c.phong)} />
+      <DaChon ds={ds} chon={chon} doi={doi} />
+      <button type="button" className="nut nut-phu" aria-label={`${ten}: ${chon.phong.length + chon.nguoi.length ? t("Thêm, bớt người nhận") : t("Chọn phòng hoặc người")}`} onClick={() => datMo(true)}>{chon.phong.length + chon.nguoi.length ? t("Thêm, bớt người nhận") : t("Chọn phòng hoặc người")}</button>
+      <HopChon mo={mo} dong={() => datMo(false)} tieuDe={hop} ds={ds} chon={chon} xong={doi} gap />
     </div>
   );
 }

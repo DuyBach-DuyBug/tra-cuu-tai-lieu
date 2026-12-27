@@ -17,7 +17,7 @@ export default async function Sua({ params }: PageProps<"/tai-lieu/[id]/sua">) {
     const [s] = await hoi<Doi>("select lan,ten,loai,mo_ta,phong_id,pham_vi,phong_xem,nguoi_xem,doi_noi_dung doi,noi_dung_soan soan,duong_dan_file tep,loai_file,doi_gi,luc from sua_doi where tai_lieu_id=$1", [d.id]);
     const [p] = await hoi<{ soan: string | null; tep: string }>("select noi_dung_soan soan,duong_dan_file tep from phien_ban where id=$1", [d.ban_id]);
     const xem = await hoi<{ phong_id: string | null; nguoi_id: string | null }>("select phong_id,nguoi_id from duoc_xem where tai_lieu_id=$1", [d.id]);
-    const nhan = await hoi<{ phong_id: string | null; muc: string }>("select phong_id,muc from danh_sach_nhan where tai_lieu_id=$1 and phong_id is not null", [d.id]);
+    const nhan = await hoi<{ phong_id: string | null; nguoi_id: string | null; muc: string }>("select phong_id,nguoi_id,muc from danh_sach_nhan where tai_lieu_id=$1", [d.id]);
     return { s, p, xem, nhan, ds: await dsChon(hoi), loai: await dsLoai(hoi) };
   });
   const { d, n, s, p, xem } = kq;
@@ -25,7 +25,10 @@ export default async function Sua({ params }: PageProps<"/tai-lieu/[id]/sua">) {
   // Có thay đổi đã lưu về nội dung thì sửa tiếp từ đó, không thì từ bản đang dùng
   const soan = s?.doi ? s.soan : p.soan;
   const file = s?.doi ? (s.tep ? { tep: s.tep, ten: tenFile(s.loai_file ?? "") } : null) : p.soan === null ? { tep: p.tep, ten: tenFile(d.loai_file) } : null;
-  const muc = (m: string) => kq.nhan.filter((x) => x.muc === m).map((x) => x.phong_id!);
+  const muc = (m: string) => {
+    const ds = kq.nhan.filter((x) => x.muc === m);
+    return { phong: ds.flatMap((x) => x.phong_id ?? []), nguoi: ds.flatMap((x) => x.nguoi_id ?? []) };
+  };
   return (
     <div className="grid gap-5">
       <DauTrang ten={t("Sửa tài liệu")} t={t} />

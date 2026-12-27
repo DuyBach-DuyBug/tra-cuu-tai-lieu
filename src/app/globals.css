@@ -102,11 +102,17 @@
 .tieu-de-muc { position: relative; width: 100%; }
 /* Lời giải thích trong bảng không bị mép bảng cắt */
 .bang:has(.giai-thich[open]) { overflow: visible; }
+/* Công tắc bật tắt, đọc trạng thái từ aria-checked */
+.cong-tac { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; text-align: left; }
+.cong-tac span { flex: none; display: flex; width: 52px; height: 30px; padding: 3px; border-radius: 15px; background: var(--color-phu); transition: background-color 0.15s ease; }
+.cong-tac span::before { content: ""; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate 0.15s ease; }
+.cong-tac[aria-checked="true"] span { background: var(--color-nhan); }
+.cong-tac[aria-checked="true"] span::before { translate: 22px 0; }
 .giai-thich summary { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; list-style: none; }
 .giai-thich summary::-webkit-details-marker { display: none; }
 .giai-thich summary span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid var(--color-phu); border-radius: 50%; font-size: 14px; font-weight: 700; color: var(--color-phu); }
 .giai-thich[open] summary span { background: var(--color-muc); border-color: var(--color-muc); color: #fff; }
-.giai-thich p { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; max-width: 420px; padding: 12px 16px; border-radius: 10px; background: var(--color-muc); color: #fff; font-size: 15px; font-weight: 400; line-height: 1.5; }
+.giai-thich p { white-space: normal; position: absolute; z-index: 20; top: 100%; left: 0; right: 0; max-width: 420px; padding: 12px 16px; border-radius: 10px; background: var(--color-muc); color: #fff; font-size: 15px; font-weight: 400; line-height: 1.5; }
 @media (min-width: 768px) { .giai-thich { position: relative; } .giai-thich p { right: auto; width: 300px; } }
 
 /* Tài liệu Bảo mật cao: không bôi đen, và để trống trang khi in từ trình duyệt */
