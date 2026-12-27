@@ -15,7 +15,7 @@ export function FormNguoiXem({ id, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { i
   const t = useT();
   const duong = useRouter();
   const { dang, lam } = useLam();
-  const { ve } = useVe(`/tai-lieu/${id}?tu=viec`);
+  const ve = useVe();
   const [pv, datPv] = useState<PhamVi | null>(pvGoc);
   const [xem, datXem] = useState(xemGoc);
   const [hieu, datHieu] = useState(false);
@@ -44,7 +44,7 @@ export function FormNguoiXem({ id, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { i
       )}
       <p className="phu">{t("Có hiệu lực ngay khi lưu. Người bị bỏ ra sẽ không tìm thấy tài liệu này nữa.")}</p>
       {loi && loi.ma !== "xem" && loi.ma !== "hieu" && <LoiBao>{loi.loi}</LoiBao>}
-      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang || !doi}>{t("Lưu")}</button><NutHuy href={`/tai-lieu/${id}?tu=viec`} /></div>
+      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang || !doi}>{t("Lưu")}</button><NutHuy /></div>
     </form>
   );
 }

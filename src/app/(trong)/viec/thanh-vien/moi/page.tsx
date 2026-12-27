@@ -16,7 +16,7 @@ export default async function Them() {
   const phong = await voiPhien(n.phien, (hoi) => dsPhong(hoi));
   return (
     <div className="grid max-w-[640px] gap-5">
-      <DauTrang ve="/viec/thanh-vien" veTen={t("Thành viên|nhiều")} ten={t("Thêm thành viên")} t={t} />
+      <DauTrang ten={t("Thêm thành viên")} t={t} />
       <FormThem phong={phong} duyet={n.quanTri || n.truongNhanSu} />
     </div>
   );

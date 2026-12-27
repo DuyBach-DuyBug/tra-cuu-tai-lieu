@@ -39,7 +39,7 @@ export function FormHoSo({ c }: { c: CaNhan }) {
       {loi && !O.includes(loi.ma) && <LoiBao>{loi.loi}</LoiBao>}
       <div className="flex gap-3">
         <button className="nut nut-chinh" disabled={dang}>{t("Lưu")}</button>
-        <NutHuy href="/tai-khoan" />
+        <NutHuy />
       </div>
     </form>
   );

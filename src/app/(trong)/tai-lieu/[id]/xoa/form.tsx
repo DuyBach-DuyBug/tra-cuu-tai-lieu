@@ -26,7 +26,7 @@ export function FormXoa({ id, batBuoc }: { id: string; batBuoc: boolean }) {
     }}>
       <ONhap id="ly-do" nhan={batBuoc ? t("Lý do") : t("Lý do (không bắt buộc)")} batBuoc={batBuoc} maxLength={300} placeholder={t("Ví dụ: đã gộp vào tài liệu khác")} value={lyDo} loi={loi.o} onChange={(e) => (datLyDo(e.target.value), datLoi({ o: "", chung: "" }))} />
       <LoiBao>{loi.chung}</LoiBao>
-      <div className="flex flex-wrap justify-between gap-3 md:justify-end"><NutHuy href={`/tai-lieu/${id}?tu=viec`} /><button className="nut nut-xoa" disabled={dang}>{t("Xóa tài liệu")}</button></div>
+      <div className="flex flex-wrap justify-between gap-3 md:justify-end"><NutHuy /><button className="nut nut-xoa" disabled={dang}>{t("Xóa tài liệu")}</button></div>
     </form>
   );
 }

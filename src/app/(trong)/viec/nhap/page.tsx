@@ -17,7 +17,7 @@ export default async function Nhap() {
   const ds = await voiPhien(n.phien, (hoi) => hoi<{ id: string; ten: string; luc: Date }>("select id,ten,luc from ban_nhap order by luc desc"));
   return (
     <div className="grid gap-5">
-      <DauTrang ve="/viec" veTen={t("Việc của tôi")} ten={t("Bản nháp")} phu={t("Tài liệu bạn đang viết dở. Chỉ bạn thấy.")} t={t} />
+      <DauTrang ten={t("Bản nháp")} phu={t("Tài liệu bạn đang viết dở. Chỉ bạn thấy.")} t={t} />
       <LocBang nhan={t("Tìm trong Bản nháp")} goiY={t("Tên tài liệu")} hep rong={t("Chưa có bản nháp nào.")} dong={ds.map((b) => ({
         chu: b.ten,
         o: (

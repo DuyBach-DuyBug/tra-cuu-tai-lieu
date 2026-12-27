@@ -31,6 +31,7 @@ export const TIENG_ANH: Record<string, string> = {
   "Thêm, bớt người xem": "Add or remove viewers",
   "Chọn phòng và người được xem": "Choose departments and people",
   "Quay lại": "Back",
+  "Đường dẫn": "Breadcrumb",
   "Tên tài liệu": "Document name",
   "Loại tài liệu": "Document type",
   "Chọn loại tài liệu": "Choose a document type",

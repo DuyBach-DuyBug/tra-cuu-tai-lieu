@@ -39,7 +39,7 @@ export default async function TrangPhong({ params, searchParams }: PageProps<"/p
   return (
     <div className="grid gap-5">
       <TenTrang duong={`/phong/${id}`} ten={g.ten} />
-      <ThanhLui ve="/phong" veTen={t("Phòng")} ten={t("Phòng")} t={t} />
+      <ThanhLui ten={t("Phòng")} day={g.ten} />
       <div className="grid gap-1 md:-mt-3 md:rounded-xl md:bg-(--mau) md:px-6 md:py-5" style={{ "--mau": mauPhong(g.mau) } as React.CSSProperties}>
         <div className="flex flex-wrap items-center gap-3 max-md:mb-1 max-md:rounded-xl max-md:bg-(--mau) max-md:p-4">
           <h1 className="max-md:text-[22px]">{g.ten}</h1>

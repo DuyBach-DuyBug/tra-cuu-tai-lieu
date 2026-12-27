@@ -35,7 +35,7 @@ export default async function SuaThanhVien({ params }: PageProps<"/viec/thanh-vi
     : `${u.ten} · ${t("Tên đăng nhập: {dn}", { dn: u.dn })}${u.them ? ` · ${t("{ten} thêm ngày {ngay}", { ten: u.them, ngay: ngay(u.them_luc, nn) })}` : ""}`;
   return (
     <div className="grid max-w-[640px] gap-5">
-      <DauTrang ve="/viec/thanh-vien" veTen={t("Thành viên|nhiều")} ten={daXoa ? u.ten : t("Sửa thành viên")} phu={phu} t={t} />
+      <DauTrang ten={daXoa ? u.ten : t("Sửa thành viên")} phu={phu} t={t} />
       {daXoa && <div><Nhan kieu="den">{t("Đã xóa")}</Nhan></div>}
       <KhungThanhVien daXoa={daXoa} u={{ ...u, nguoiDuyet: u.la_truong || !u.truong.length ? t("trưởng phòng nhân sự") : u.truong.join(", ") }} phong={phong} giao={giao} quanTri={n.quanTri} duyet={n.quanTri || n.truongNhanSu} />
     </div>

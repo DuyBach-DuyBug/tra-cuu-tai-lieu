@@ -34,7 +34,7 @@ export default async function KhungTrong({ children }: { children: React.ReactNo
           {n.phong.map((g) => <Link key={g.id} href={`/phong/${g.id}`} className="no-underline"><NhanPhong ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} /></Link>)}
           <form action="/dang-xuat" method="post"><button className="nut-chu">{t("Đăng xuất")}</button></form>
         </header>
-        <main id="noi-dung" tabIndex={-1} className="max-w-[1180px] p-5 pb-[calc(112px+var(--day))] outline-none md:px-10 md:pt-3 md:pb-12">{children}</main>
+        <main id="noi-dung" tabIndex={-1} className="p-5 pb-[calc(112px+var(--day))] outline-none md:px-10 md:pt-3 md:pb-12">{children}</main>
       </div>
       <BaoXong />
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-vien bg-white pb-[var(--day)] md:hidden print:hidden"><Menu tab={tab} /></div>

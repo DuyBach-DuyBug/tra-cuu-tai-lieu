@@ -100,6 +100,8 @@
 /* Dấu ? giải thích cạnh tiêu đề */
 /* Điện thoại: lời giải thích rộng bằng cả dòng tiêu đề nên không bao giờ ra khỏi màn hình. Máy tính: nằm ngay dưới dấu ?. */
 .tieu-de-muc { position: relative; width: 100%; }
+/* Lời giải thích trong bảng không bị mép bảng cắt */
+.bang:has(.giai-thich[open]) { overflow: visible; }
 .giai-thich summary { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; list-style: none; }
 .giai-thich summary::-webkit-details-marker { display: none; }
 .giai-thich summary span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid var(--color-phu); border-radius: 50%; font-size: 14px; font-weight: 700; color: var(--color-phu); }

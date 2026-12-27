@@ -46,7 +46,7 @@ export default async function NhatKyQuyen({ searchParams }: PageProps<"/viec/tha
      where k.viec like 'quyen.%' and k.luc>now()-make_interval(days=>$1::int) and ($2::text[] is null or k.viec=any($2::text[])) order by k.luc desc,k.id desc limit 500`, [ngayQua, loai ? NHOM[loai] : null]));
   return (
     <div className="grid gap-5">
-      <DauTrang ve="/viec/thanh-vien" veTen={t("Thành viên|nhiều")} ten={t("Nhật ký thay đổi quyền")} phu={t("Chỉ Phòng Nhân sự và quản trị viên thấy trang này.")} t={t} />
+      <DauTrang ten={t("Nhật ký thay đổi quyền")} phu={t("Chỉ Phòng Nhân sự và quản trị viên thấy trang này.")} t={t} />
       <ChonLoc loai={loai} ngay={String(ngayQua)} />
       <LocBang nhan={t("Tìm trong nhật ký")} goiY={t("Tên người, tên phòng hoặc việc đã làm")} rong={t("Không có thay đổi nào trong thời gian này.")}
         dau={<thead><tr>{[t("Lúc nào"), t("Ai đổi"), t("Đổi gì")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}

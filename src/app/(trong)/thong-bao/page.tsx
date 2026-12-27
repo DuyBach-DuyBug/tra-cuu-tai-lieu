@@ -43,7 +43,7 @@ export default async function ThongBao({ searchParams }: PageProps<"/thong-bao">
   });
   const tab = (dang: boolean, ve: string, c: string) => <Link href={ve} replace scroll={false} aria-current={dang ? "page" : undefined} className={`nut ${dang ? "nut-chinh" : "nut-phu"}`}>{c}</Link>;
   return (
-    <div className="grid max-w-[780px] gap-6">
+    <div className="grid gap-6">
       <DauTrang ten={t("Thông báo")} t={t} />
       {cho.length > 0 && (
         <section className="grid gap-3">

@@ -16,7 +16,7 @@ export default async function TatCa({ searchParams }: PageProps<"/tat-ca">) {
   const kq = await voiPhien(n.phien, async (hoi) => ({ ...(await danhSach(hoi, loc, MOI_TRANG)), phong: await dsPhong(hoi), loai: await dsLoai(hoi) }));
   return (
     <div className="grid gap-5">
-      <DauTrang ve="/" veTen={t("Trang chủ")} ten={t("Tất cả tài liệu")} t={t} />
+      <DauTrang ten={t("Tất cả tài liệu")} t={t} />
       <DanhSachTaiLieu {...kq} loc={loc} goc="/tat-ca" tu="tat-ca" t={t} nn={nn} />
     </div>
   );

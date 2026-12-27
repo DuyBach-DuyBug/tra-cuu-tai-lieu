@@ -62,7 +62,7 @@ export function FormPhong({ id, goc, nguoi, duyet, them, homNay }: P) {
       </div>
       {them && <p className="phu">{them}</p>}
       {loi && !loiTen && <LoiBao>{loi.loi}</LoiBao>}
-      <div className="flex gap-3"><button className="nut nut-chinh min-w-32" disabled={dang}>{id ? t("Lưu") : t("Thêm phòng")}</button><NutHuy href="/viec/phong" /></div>
+      <div className="flex gap-3"><button className="nut nut-chinh min-w-32" disabled={dang}>{id ? t("Lưu") : t("Thêm phòng")}</button><NutHuy /></div>
     </form>
   );
 }
@@ -93,7 +93,7 @@ export function KhoiPhucPhong({ id, ten: goc, so }: { id: string; ten: string; s
       <h2>{t("Khôi phục {ten}?", { ten: goc })}</h2>
       <p>{t("Mọi tài liệu của phòng hiện lại như trước khi xóa. {n} thành viên trở lại phòng với vai trò cũ. Không giới hạn thời gian khôi phục.", { n: so })}</p>
       <ONhap id="ten" nhan={t("Tên phòng")} batBuoc maxLength={100} value={ten} loi={loi} phu={t("Nếu tên này đã có phòng khác dùng, hãy đặt tên mới.")} onChange={(e) => (datTen(e.target.value), datLoi(""))} />
-      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang}>{t("Khôi phục")}</button><NutHuy href="/viec/phong" /></div>
+      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang}>{t("Khôi phục")}</button><NutHuy /></div>
     </form>
   );
 }

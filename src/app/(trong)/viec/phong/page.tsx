@@ -24,7 +24,7 @@ export default async function QuanLyPhong() {
   }));
   return (
     <div className="grid gap-5">
-      <DauTrang ve="/viec" veTen={t("Việc của tôi")} ten={t("Quản lý phòng")} phu={n.quanTri ? t("Bạn xóa phòng ngay được, và khôi phục được phòng đã xóa.") : t("Xóa phòng cần trưởng phòng đó và trưởng phòng nhân sự cùng đồng ý.")} t={t}
+      <DauTrang ten={t("Quản lý phòng")} phu={n.quanTri ? t("Bạn xóa phòng ngay được, và khôi phục được phòng đã xóa.") : t("Xóa phòng cần trưởng phòng đó và trưởng phòng nhân sự cùng đồng ý.")} t={t}
         phai={<Link href="/viec/phong/moi" className="nut nut-chinh">{t("Thêm phòng")}</Link>} />
       <LocBang nhan={t("Tìm phòng")} goiY={t("Tên phòng")} hep
         dau={<thead><tr>{[t("Tên phòng"), t("Loại"), t("Trưởng phòng"), t("Thành viên|nhiều")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>}

@@ -19,7 +19,7 @@ export default async function LichSu({ params }: PageProps<"/tai-lieu/[id]/lich-
   }));
   return (
     <div className="grid gap-5">
-      <DauTrang ve={`/tai-lieu/${id}?tu=viec`} veTen={t("Tài liệu")} ten={t("Lịch sử phiên bản")} phu={d.ten} t={t} />
+      <DauTrang ten={t("Lịch sử phiên bản")} phu={d.ten} t={t} />
       <LocBang tim={false}
         dau={<thead><tr>{[t("Phiên bản"), t("Trạng thái"), t("Đổi gì"), t("Người đăng"), t("Ngày")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>}
         dong={ds.map((p) => ({ o: (

@@ -24,7 +24,7 @@ export default async function Tim({ searchParams }: PageProps<"/tim">) {
   }));
   return (
     <div className="grid gap-5">
-      <ThanhLui ve="/" veTen={t("Trang chủ")} ten={t("Tìm kiếm")} t={t} />
+      <ThanhLui ten={t("Tìm kiếm")} />
       <h1 className="max-md:sr-only">{t("Bạn cần tìm gì?")}</h1>
       <OTim q={q} loc={{ phong: kq.phong, loai: kq.loai, chonPhong: phong, chonLoai: loai }} />
       {kq.ds.length > 0 ? (

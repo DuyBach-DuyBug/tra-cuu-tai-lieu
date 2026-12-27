@@ -174,7 +174,7 @@ await nhom("Bản nháp và gửi file", async () => {
   await hop(mai).getByRole("button", { name: "Xong, đã chọn 1" }).click();
   await nut(mai, "Lưu và đăng tài liệu").click();
   await mai.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/);
-  chk("File Word Bảo mật cao xem được trong app", (await co(mai, "Phiên xem còn")) && (await mai.getByLabel("Trang 1 trên 1").textContent()).includes("nghỉ phép"));
+  chk("File Word Bảo mật cao xem được trong app", (await co(mai, "Phiên xem còn")) && (await co(mai.getByLabel("Trang 1 trên 1"), /nghỉ phép/)));
   chk("Bảo mật cao không có nút tải", (await lienKet(mai, "Tải về").count()) === 0);
   await mai.goto("/viec/nhap");
   chk("Đăng xong bản nháp tự hết", await khong(mai, "Đơn mượn dụng cụ"));
@@ -291,11 +291,13 @@ await nhom("Xóa và đăng lại", async () => {
   chk("Người viết thấy lý do", (await dong.innerText()).includes("Trùng nội dung"));
   await lienKet(dong, "Xem").click();
   await mai.waitForURL("**/kho/**");
-  chk("Người viết xem lại được tài liệu đã xóa", await co(mai, "Muốn đăng lại, bạn gửi đề nghị để Nam đồng ý."));
+  chk("Lời giải thích trạng thái ẩn sẵn", await mai.getByText("Muốn đăng lại, bạn gửi đề nghị để Nam đồng ý.").isHidden());
+  await mai.locator('summary[aria-label="Giải thích: Bị Nam xóa"]').click();
+  chk("Bấm dấu ? thì hiện lời giải thích", await co(mai, "Muốn đăng lại, bạn gửi đề nghị để Nam đồng ý."));
   chk("Trang chi tiết có nút thao tác", await nut(mai, "Đề nghị đăng lại").isVisible());
   await mai.goto("/viec/da-xoa");
   await nut(dong, "Đề nghị đăng lại").click();
-  chk("Gửi đề nghị đăng lại", await co(mai, "Đã gửi đề nghị"));
+  chk("Gửi đề nghị đăng lại", await co(mai, /^Đã gửi đề nghị$/));
   chk("Danh sách ghi rõ đang chờ ai", await co(dong, "Chờ Nam đồng ý đăng lại"));
   await nam.goto("/thong-bao");
   const the = nam.locator("section > *, li, article").filter({ hasText: "Đăng lại tài liệu Cách ghi nhật ký bơm nước?" }).last();
@@ -676,7 +678,9 @@ await nhom("Nút quay lại", async () => {
     ["quantri", ["/viec", "/viec/phong", `/viec/phong/${NUOC}`], ["/viec/phong", "/viec"]],
     ["quantri", ["/viec", "/viec/loai"], ["/viec"]],
   ];
-  const lui = (p) => p.locator('main a[aria-label^="Quay lại"]');
+  // Điện thoại là mũi tên, máy tính là mục ngay trước trong đường dẫn
+  const lui = (p) => p.locator('main a[aria-label^="Quay lại"]:visible, main nav[aria-label="Đường dẫn"]:visible li:nth-last-child(2) a');
+  const dan = (p, c) => p.locator('main nav[aria-label="Đường dẫn"] ol').filter({ hasText: new RegExp(`^${c.replaceAll(" > ", "")}$`) }).waitFor().then(() => true, () => false);
   const o = (p) => { const u = new URL(p.url()); return u.pathname + u.search; };
   for (const rong of [1280, 390]) {
     const may = { mai: await vao("mai", undefined, rong), nam: await vao("nam", undefined, rong), quantri: await vao("quantri", undefined, rong) };
@@ -691,7 +695,7 @@ await nhom("Nút quay lại", async () => {
           await p.waitForURL((u) => u.pathname + u.search === h);
         }
         for (const v of ve) {
-          const ten = await lui(p).getAttribute("aria-label");
+          const ten = await lui(p).evaluate((a) => a.ariaLabel ?? a.textContent);
           await lui(p).click();
           await p.waitForURL((u) => (u.pathname + u.search).endsWith(v)).catch(() => sai.push(`${ten} về ${o(p)}, cần ${v}`));
           if (sai.length) break;
@@ -704,17 +708,19 @@ await nhom("Nút quay lại", async () => {
   await p.goto("/viec/da-dang");
   await p.locator(`main a[href="${D}/theo-doi"]:visible`).click();
   await p.waitForURL("**/theo-doi");
-  chk("Nút ghi tên trang vừa mở", (await lui(p).innerText()).trim() === "Đã xuất bản");
+  chk("Đường dẫn đi từ tab của menu", await dan(p, "Việc của tôi > Đã xuất bản > Theo dõi xác nhận"));
   await p.reload();
-  chk("Tải lại trang vẫn nhớ", await p.locator('main a[aria-label="Quay lại: Đã xuất bản"]').waitFor().then(() => true, () => false));
+  chk("Tải lại trang vẫn nhớ", await dan(p, "Việc của tôi > Đã xuất bản > Theo dõi xác nhận"));
   await p.goto(`/phong/${NUOC}`);
   await p.locator('main a[href*="/tai-lieu/"]:visible').first().click();
   await p.waitForURL("**/tai-lieu/**");
-  chk("Đi từ trang phòng thì nút ghi tên phòng", await p.locator('main a[aria-label="Quay lại: Dự án Nước sạch"]').waitFor().then(() => true, () => false));
+  chk("Đi từ trang phòng thì đường dẫn ghi tên phòng", await dan(p, "Phòng > Dự án Nước sạch > Tài liệu"));
   const q = await vao("mai");
   await q.goto("/tat-ca");
   await q.goto(`${D}/theo-doi`);
-  chk("Gõ thẳng địa chỉ thì nút về nơi mặc định, không theo dấu đường cũ", await q.locator('main a[aria-label="Quay lại: Tài liệu"]').waitFor().then(() => true, () => false));
+  chk("Gõ thẳng địa chỉ thì có đường dẫn mặc định, không theo dấu đường cũ", await dan(q, "Việc của tôi > Đã xuất bản > Tài liệu > Theo dõi xác nhận"));
+  await q.locator('main nav[aria-label="Đường dẫn"] a').first().click();
+  chk("Bấm mục đầu của đường dẫn thì về tab", await q.waitForURL("**/viec").then(() => true, () => false));
 });
 
 await nhom("Tiếng Anh và điện thoại", async () => {

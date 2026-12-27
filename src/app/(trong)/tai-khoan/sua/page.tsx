@@ -14,7 +14,7 @@ export default async function SuaHoSo() {
   const c = await voiPhien(n.phien, layCaNhan);
   return (
     <div className="grid max-w-[560px] gap-5">
-      <DauTrang ve="/tai-khoan" veTen={t("Tài khoản")} ten={t("Sửa thông tin cá nhân")} t={t} />
+      <DauTrang ten={t("Sửa thông tin cá nhân")} t={t} />
       <FormHoSo c={c} />
     </div>
   );

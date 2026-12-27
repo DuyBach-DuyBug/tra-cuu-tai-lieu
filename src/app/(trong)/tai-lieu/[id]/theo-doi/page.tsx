@@ -23,7 +23,7 @@ export default async function TheoDoi({ params, searchParams }: PageProps<"/tai-
   const goc = `/tai-lieu/${id}/theo-doi`;
   return (
     <div className="grid gap-5">
-      <DauTrang ve={`/tai-lieu/${id}?tu=viec`} veTen={t("Tài liệu")} ten={t("Theo dõi xác nhận")} phu={`${d.ten} · ${t("Phiên bản {n}", { n: d.so })}`} t={t}
+      <DauTrang ten={t("Theo dõi xác nhận")} phu={`${d.ten} · ${t("Phiên bản {n}", { n: d.so })}`} t={t}
         phai={chua.length > 0 && <NutViec viec={nhacXacNhan.bind(null, id)} xong={t("Đã nhắc những người chưa được nhắc trong 24 giờ qua")} className="nut nut-chinh">{t("Nhắc {n} người chưa xác nhận", { n: chua.length })}</NutViec>} />
       {!ds.length ? <Trong>{t("Phiên bản này không yêu cầu ai xác nhận. Muốn có, chọn phòng ở mục Thông báo quan trọng khi sửa và xuất bản tài liệu.")}</Trong> : (
         <>

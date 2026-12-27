@@ -20,7 +20,7 @@ export default async function Loai() {
     "select l.ma,l.ten,coalesce(d.so,0)::int so,n.ten nguoi,l.luc from loai_tai_lieu l left join dem_loai() d on d.ma=l.ma left join nguoi_dung n on n.id=l.nguoi_tao order by array_position(array['quy_trinh','chinh_sach','bieu_mau','huong_dan'],l.ma),l.ten"));
   return (
     <div className="grid gap-5">
-      <DauTrang ve="/viec" veTen={t("Việc của tôi")} ten={t("Loại tài liệu")} phu={t("Ai đăng tài liệu cũng thêm được loại mới. Tên trùng thì app dùng loại đã có.")} t={t} phai={<NutLoai />} />
+      <DauTrang ten={t("Loại tài liệu")} phu={t("Ai đăng tài liệu cũng thêm được loại mới. Tên trùng thì app dùng loại đã có.")} t={t} phai={<NutLoai />} />
       <LocBang tim={false}
         dau={<thead><tr>{[t("Tên loại"), t("Số tài liệu"), t("Người thêm")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>}
         dong={ds.map((l) => ({ o: (

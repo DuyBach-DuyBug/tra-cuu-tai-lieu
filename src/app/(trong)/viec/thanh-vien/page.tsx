@@ -33,7 +33,7 @@ export default async function ThanhVien() {
      order by exists(select 1 from ho_so_sai h where h.nguoi_id=n.id) desc,n.trang_thai='da_xoa',n.trang_thai='dang_dung',n.ten`));
   return (
     <div className="grid gap-5">
-      <DauTrang ve="/viec" veTen={t("Việc của tôi")} ten={t("Thành viên|nhiều")} t={t} phai={<Link href="/viec/thanh-vien/moi" className="nut nut-chinh">{t("Thêm thành viên")}</Link>}
+      <DauTrang ten={t("Thành viên|nhiều")} t={t} phai={<Link href="/viec/thanh-vien/moi" className="nut nut-chinh">{t("Thêm thành viên")}</Link>}
         phu={n.quanTri ? t("Thêm, sửa, xóa và khôi phục thành viên.") : n.truongNhanSu ? t("Thêm, sửa và đề nghị xóa thành viên.") : t("Thêm, sửa và đề nghị xóa thành viên. Người của Phòng Nhân sự do trưởng phòng nhân sự sửa.")} />
       <LocBang nhan={t("Tìm thành viên")} goiY={t("Tìm theo tên hoặc tên đăng nhập")}
         dau={<thead><tr>{[t("Tên"), t("Tên đăng nhập"), t("Phòng|một"), t("Vai trò"), t("Trạng thái")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>}

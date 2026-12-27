@@ -46,7 +46,7 @@ export function FormTrangPhong({ id, gioiThieu, dau, ds }: { id: string; gioiThi
         <button type="button" className="nut nut-phu justify-self-start" onClick={() => (datQ(""), datMo(true))}><BieuTuong ten="them" />{t("Thêm tài liệu")}</button>
       </section>
       <LoiBao>{loi}</LoiBao>
-      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang}>{t("Lưu")}</button><NutHuy href={`/phong/${id}`} /></div>
+      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang}>{t("Lưu")}</button><NutHuy /></div>
       <HopThoai mo={mo} dong={() => datMo(false)} tieuDe={t("Thêm tài liệu vào Đọc trước")}>
         <input type="search" autoFocus className="o" aria-label={t("Tìm tài liệu")} placeholder={t("Tìm tài liệu")} value={q} onChange={(e) => datQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} />
         <ul className="grid max-h-[50dvh] overflow-y-auto">

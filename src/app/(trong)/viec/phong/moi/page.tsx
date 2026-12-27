@@ -17,7 +17,7 @@ export default async function ThemPhong() {
   const nguoi = await voiPhien(n.phien, (hoi) => dsUngVien(hoi));
   return (
     <div className="grid max-w-[720px] gap-5">
-      <DauTrang ve="/viec/phong" veTen={t("Quản lý phòng")} ten={t("Thêm phòng")} t={t} />
+      <DauTrang ten={t("Thêm phòng")} t={t} />
       <FormPhong goc={{ ten: "", loai: "du_an", mau: "xanh_la", rieng: false, truong: "" }} nguoi={nguoi} duyet={n.quanTri || n.truongNhanSu} homNay={ngay(new Date(), nn)} />
     </div>
   );

@@ -21,7 +21,7 @@ export default async function DaDang() {
   );
   return (
     <div className="grid gap-5">
-      <DauTrang ve="/viec" veTen={t("Việc của tôi")} ten={t("Đã xuất bản")} phu={t("Tài liệu bạn đang phụ trách. Bạn giữ cho nội dung luôn đúng.")} t={t} phai={<Link href="/viec/dang" className="nut nut-chinh">{t("Đăng tài liệu")}</Link>} />
+      <DauTrang ten={t("Đã xuất bản")} phu={t("Tài liệu bạn đang phụ trách. Bạn giữ cho nội dung luôn đúng.")} t={t} phai={<Link href="/viec/dang" className="nut nut-chinh">{t("Đăng tài liệu")}</Link>} />
       <LocBang nhan={t("Tìm trong Đã xuất bản")} goiY={t("Tên tài liệu hoặc từ khóa")} hep rong={t("Bạn chưa phụ trách tài liệu nào.")}
         dau={<thead><tr>{[t("Tên"), t("Trạng thái"), t("Mức xem"), t("Đã xem"), t("Sửa tài liệu"), t("Lịch sử"), t("Người xem"), t("Theo dõi")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
         dong={ds.map((d) => ({

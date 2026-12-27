@@ -7,6 +7,7 @@ import { tieuDe } from "@/lib/tieu-de";
 import { dsPhong } from "@/lib/truy-van";
 import { DauTrang } from "@/thanh-phan/chung";
 import { FormTrangPhong } from "./form";
+import { TenTrang } from "@/thanh-phan/duong-ve";
 
 export const generateMetadata = () => tieuDe("Sửa trang phòng");
 
@@ -25,7 +26,8 @@ export default async function SuaTrangPhong({ params }: PageProps<"/phong/[id]/s
   if (!kq) notFound();
   return (
     <div className="grid max-w-[720px] gap-5">
-      <DauTrang ve={`/phong/${id}`} veTen={t("Trang phòng")} ten={t("Sửa trang phòng")} phu={kq.g.ten} t={t} />
+      <TenTrang duong={`/phong/${id}`} ten={kq.g.ten} />
+      <DauTrang ten={t("Sửa trang phòng")} phu={kq.g.ten} t={t} />
       <FormTrangPhong id={id} gioiThieu={kq.g.gioi_thieu} dau={kq.chon} ds={kq.ds} />
     </div>
   );

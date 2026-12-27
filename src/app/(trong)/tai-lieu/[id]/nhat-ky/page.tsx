@@ -23,7 +23,7 @@ export default async function NhatKyMo({ params }: PageProps<"/tai-lieu/[id]/nha
   if (!coMo && !coTai) notFound();
   return (
     <div className="grid gap-5">
-      <DauTrang ve={`/tai-lieu/${id}?tu=viec`} veTen={t("Tài liệu")} ten={mat || !coTai ? t("Nhật ký mở") : t("Nhật ký tải")} phu={d.ten} phai={mat && <div><NhanBaoMat t={t} /></div>} t={t} />
+      <DauTrang ten={mat || !coTai ? t("Nhật ký mở") : t("Nhật ký tải")} phu={d.ten} phai={mat && <div><NhanBaoMat t={t} /></div>} t={t} />
       {coTai && (
         <section className="grid gap-3">
           <TieuDeMuc t={t} ten={t("Lượt tải ({n})", { n: tai.length })} giai={t("Mỗi lần có người tải file khi tài liệu ở mức Giới hạn.")} />

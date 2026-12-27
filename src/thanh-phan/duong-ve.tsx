@@ -50,26 +50,35 @@ export function TenTrang({ duong, ten }: { duong: string; ten: string }) {
   }, [duong, ten]);
   return null;
 }
-/** Trang vừa đi qua. Mở thẳng bằng link thì chưa có, dùng trang mặc định. */
-export function useVe(ve: string, ten = "") {
+/** Các trang từ tab của menu đến trang ngay trước trang đang mở. */
+function useTruoc() {
   const t = useT(), day = useDay();
-  const s = useSyncExternalStore(theoDoi, doc, () => TRONG);
-  const k: Kho = JSON.parse(s), truoc = diToi(k.dau, day).at(-2);
-  if (!truoc) return { ve, ten };
-  const rieng = k.ten[khoaTrang(truoc)], chung = tenTrang(truoc);
-  return { ve: truoc, ten: rieng ? tenLoai(t, rieng) : chung ? t(chung) : ten };
+  const k: Kho = JSON.parse(useSyncExternalStore(theoDoi, doc, () => TRONG));
+  return diToi(k.dau, day).slice(0, -1).map((ve) => {
+    const rieng = k.ten[khoaTrang(ve)];
+    return { ve, ten: rieng ? tenLoai(t, rieng) : t(tenTrang(ve) ?? "Quay lại") };
+  });
 }
-export function Lui(p: { ve: string; ten: string }) {
-  const t = useT(), { ve, ten } = useVe(p.ve, p.ten);
+/** Trang vừa đi qua. */
+export const useVe = () => useTruoc().at(-1)?.ve ?? "/";
+/** Máy tính: đường dẫn từ tab của menu đến trang đang mở. Điện thoại: mũi tên về trang ngay trước. */
+export function DuongDan({ ten }: { ten: string }) {
+  const t = useT(), truoc = useTruoc(), cuoi = truoc.at(-1);
+  if (!cuoi) return null;
   return (
-    <Link href={ve} aria-label={`${t("Quay lại")}: ${ten}`} className="-ml-3 flex h-11 min-w-11 items-center justify-center text-muc max-md:no-underline md:ml-0 md:inline-flex md:justify-start md:gap-1 md:text-[15px] md:font-semibold md:text-nhan">
-      <BieuTuong ten="lui" co={20} />
-      <span className="hidden md:inline">{ten}</span>
-    </Link>
+    <>
+      <Link href={cuoi.ve} aria-label={`${t("Quay lại")}: ${cuoi.ten}`} className="-ml-3 flex size-11 items-center justify-center text-muc no-underline md:hidden"><BieuTuong ten="lui" co={20} /></Link>
+      <nav aria-label={t("Đường dẫn")} className="max-md:hidden">
+        <ol className="flex flex-wrap items-center gap-x-1.5 text-[15px]">
+          {truoc.map((x) => <li key={x.ve} className="flex items-center gap-1.5"><Link href={x.ve} className="flex min-h-11 items-center font-semibold">{x.ten}</Link><span className="text-phu"><BieuTuong ten="toi" co={14} /></span></li>)}
+          <li aria-current="page" className="text-phu">{ten}</li>
+        </ol>
+      </nav>
+    </>
   );
 }
-/** Nút Hủy: về cùng nơi với nút quay lại. */
-export function NutHuy({ href, ...p }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
+/** Nút Hủy: về trang vừa đi qua. */
+export function NutHuy(p: Omit<ComponentProps<typeof Link>, "href">) {
   const t = useT();
-  return <Link href={useVe(href).ve} className="nut nut-phu" {...p}>{t("Hủy")}</Link>;
+  return <Link href={useVe()} className="nut nut-phu" {...p}>{t("Hủy")}</Link>;
 }

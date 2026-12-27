@@ -1,7 +1,7 @@
 import type { PhamVi } from "@/lib/kieu";
 import type { T } from "@/lib/ngon-ngu";
 import { dangLai, huyDangLai } from "@/lib/thao-tac";
-import { Nhan } from "./chung";
+import { GiaiThich, Nhan } from "./chung";
 import { NutViec } from "./nut-viec";
 
 /** Một tài liệu trong mục Đã xóa. dang_lai: tự xóa thì đăng lại ngay; người khác xóa thì phải gửi đề nghị; dang_cho là đã gửi, chờ người đó trả lời. */
@@ -14,7 +14,7 @@ export function TrangThaiKho({ k, t }: { k: Kho; t: T }) {
     can_xac_nhan: [t("Bị {ten} xóa", { ten }), t("Muốn đăng lại, bạn gửi đề nghị để {ten} đồng ý.", { ten })],
     dang_cho: [t("Chờ {ten} đồng ý đăng lại", { ten }), t("Bạn đã gửi đề nghị cho {ten}. {ten} đồng ý thì tài liệu hiện lại như cũ.", { ten })],
   }[k.dang_lai];
-  return <span className="grid justify-items-start gap-1"><Nhan kieu={k.dang_lai === "dang_cho" ? "cho" : "cu"}>{nhan}</Nhan><span className="text-[14px] text-phu">{y}</span></span>;
+  return <div className="tieu-de-muc flex items-center"><Nhan kieu={k.dang_lai === "dang_cho" ? "cho" : "cu"}>{nhan}</Nhan><GiaiThich ten={nhan} giai={y} t={t} /></div>;
 }
 /** `ve`: đăng lại xong thì sang trang này. */
 export function NutKho({ k, t, chu, ve }: { k: Kho; t: T; chu?: boolean; ve?: string }) {

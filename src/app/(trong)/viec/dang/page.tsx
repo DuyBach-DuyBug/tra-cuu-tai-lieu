@@ -32,7 +32,7 @@ export default async function Dang({ searchParams }: PageProps<"/viec/dang">) {
   };
   return (
     <div className="grid gap-5">
-      <DauTrang ve={b ? "/viec/nhap" : "/viec"} veTen={b ? t("Bản nháp") : t("Việc của tôi")} ten={t("Đăng tài liệu")} t={t} />
+      <DauTrang ten={t("Đăng tài liệu")} t={t} />
       {chon.size ? <FormTaiLieu goc={goc} ds={kq.ds} loai={kq.loai} nguoi={n.ten} nhap={{ id: b ? String(nhap) : null }} /> : <Trong>{t("Bạn chưa đăng được tài liệu vào phòng nào.")}</Trong>}
     </div>
   );

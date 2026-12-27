@@ -37,15 +37,13 @@ export default async function TaiLieu({ params, searchParams }: PageProps<"/tai-
   if (!kq) notFound();
   const { d, b } = kq;
   const conDung = b.id === d.ban_id, mat = d.pham_vi === "bao_mat";
-  const ve = { phong: d.phong_id ? [`/phong/${d.phong_id}`, d.phong!] : ["/phong", t("Phòng")], "thong-bao": ["/thong-bao", t("Thông báo")], viec: ["/viec/da-dang", t("Đã xuất bản")], "tat-ca": ["/tat-ca", t("Tất cả tài liệu")] }[String(tu)] ?? ["/", t("Trang chủ")];
-  const [veDau, veTen] = conDung ? ve : [`/tai-lieu/${d.id}/lich-su`, t("Lịch sử phiên bản")];
   // Mở từ thông báo hoặc xem bản cũ thì ghi rõ phiên bản nào và đổi gì
   const roBan = !conDung || (b.so > 1 && (tu === "thong-bao" || b.can));
   const link = (m: string, c: string, kieu = "nut-phu") => <Link href={`/tai-lieu/${d.id}/${m}`} className={`nut ${kieu}`}>{c}</Link>;
   const quanLy = conDung && (d.sua || d.xoa);
   return (
     <div className="grid gap-4 md:gap-5">
-      <ThanhLui ve={veDau} veTen={veTen} ten={t("Tài liệu")} t={t} />
+      <ThanhLui ten={t("Tài liệu")} />
       <div className="grid gap-1 border-l-8 pl-4 text-[15px] text-phu md:-mt-3 md:text-[16px]" style={{ borderColor: mauPhong(d.mau) }}>
         <h1 className="text-muc max-md:text-[22px]">{d.ten}</h1>
         <p>{nguoiViet(d)} · {roBan ? `${t("Đăng")} ${ngay(b.dang, nn)}` : ngayBan(d, t, nn)}</p>

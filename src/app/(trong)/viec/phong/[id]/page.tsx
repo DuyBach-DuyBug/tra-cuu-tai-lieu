@@ -30,14 +30,14 @@ export default async function SuaPhong({ params }: PageProps<"/viec/phong/[id]">
   if (g.xoa_luc)
     return (
       <div className="grid max-w-[720px] gap-5">
-        <DauTrang ve="/viec/phong" veTen={t("Quản lý phòng")} ten={g.ten} phu={x.xoa && t("{ten} xóa ngày {ngay}", { ten: x.xoa, ngay: ngay(g.xoa_luc, nn) })} t={t} />
+        <DauTrang ten={g.ten} phu={x.xoa && t("{ten} xóa ngày {ngay}", { ten: x.xoa, ngay: ngay(g.xoa_luc, nn) })} t={t} />
         <div><Nhan kieu="den">{t("Đã xóa")}</Nhan></div>
         <KhoiPhucPhong id={id} ten={g.ten} so={g.so_nguoi} />
       </div>
     );
   return (
     <div className="grid max-w-[720px] gap-5">
-      <DauTrang ve="/viec/phong" veTen={t("Quản lý phòng")} ten={t("Sửa phòng")} t={t} />
+      <DauTrang ten={t("Sửa phòng")} t={t} />
       <FormPhong id={id} goc={{ ten: g.ten, loai: g.loai, mau: g.mau as MauPhong, rieng: g.rieng_tu, truong: x.truong ?? "" }} nguoi={kq.nguoi} duyet={n.quanTri || n.truongNhanSu} homNay={ngay(new Date(), nn)}
         them={x.them ? t("{ten} thêm phòng này ngày {ngay}.", { ten: x.them, ngay: ngay(x.luc, nn) }) : undefined} />
       {x.cho ? <p className="rounded-xl bg-can-nhat p-4">{t("Đang chờ đồng ý xóa phòng này. Hủy đề nghị ở trang Quản lý phòng.")}</p>

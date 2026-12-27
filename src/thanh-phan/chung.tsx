@@ -4,16 +4,16 @@ import { ngay } from "@/lib/ngay";
 import { type NgonNgu, type T, tenLoai } from "@/lib/ngon-ngu";
 import type { DongTaiLieu } from "@/lib/truy-van";
 import { BieuTuong, type TenBieuTuong } from "./bieu-tuong";
-import { Lui } from "./duong-ve";
+import { DuongDan } from "./duong-ve";
 
-/** Đầu trang: điện thoại là dải trắng có nút lui, máy tính là link lui ở trên và tiêu đề lớn. Mỗi trang chỉ có một tiêu đề chính. */
-export function DauTrang({ ten, ve, veTen, phu, phai, t }: { ten: string; ve?: string; veTen?: string; phu?: React.ReactNode; phai?: React.ReactNode; t: T }) {
+/** Đầu trang: điện thoại là dải trắng có nút lui, máy tính là đường dẫn ở trên và tiêu đề lớn. Mỗi trang chỉ có một tiêu đề chính. */
+export function DauTrang({ ten, giai, phu, phai, t }: { ten: string; giai?: string; phu?: React.ReactNode; phai?: React.ReactNode; t: T }) {
   return (
     <div className="grid gap-4 md:gap-1">
-      <div className="dau-dt -mx-5 -mt-5 flex min-h-[60px] items-center gap-1 border-b border-vien bg-white px-5 md:m-0 md:block md:min-h-0 md:border-0 md:bg-transparent md:p-0">
-        {ve && <Lui ve={ve} ten={veTen ?? ""} />}
+      <div className="dau-dt relative -mx-5 -mt-5 flex min-h-[60px] items-center gap-1 border-b border-vien bg-white px-5 md:m-0 md:block md:min-h-0 md:border-0 md:bg-transparent md:p-0">
+        <DuongDan ten={ten} />
         <div className="flex flex-wrap items-center justify-between gap-4 max-md:contents">
-          <h1 className="max-md:text-[17px] max-md:font-semibold">{ten}</h1>
+          <div className="flex items-center"><h1 className="max-md:text-[17px] max-md:font-semibold">{ten}</h1>{giai && <GiaiThich ten={ten} giai={giai} t={t} />}</div>
           <div className="max-md:hidden">{phai}</div>
         </div>
       </div>
@@ -22,30 +22,26 @@ export function DauTrang({ ten, ve, veTen, phu, phai, t }: { ten: string; ve?: s
     </div>
   );
 }
-/** Trang mở một tài liệu: dải trên ghi loại trang, còn tiêu đề chính là tên tài liệu ở dưới. */
-export function ThanhLui({ ten, ve, veTen, t }: { ten: string; ve: string; veTen: string; t: T }) {
+/** Trang mở một tài liệu: dải trên ghi loại trang, còn tiêu đề chính là tên tài liệu ở dưới. `day`: tên trang này trên đường dẫn. */
+export function ThanhLui({ ten, day = ten }: { ten: string; day?: string }) {
   return (
     <div className="dau-dt -mx-5 -mt-5 flex min-h-[60px] items-center gap-1 border-b border-vien bg-white px-5 md:m-0 md:min-h-0 md:border-0 md:bg-transparent md:p-0">
-      <Lui ve={ve} ten={veTen} />
+      <DuongDan ten={day} />
       <span className="text-[17px] font-semibold md:hidden">{ten}</span>
     </div>
   );
 }
 
-/** Tiêu đề mục kèm dấu ? bấm vào mới hiện lời giải thích. */
-export function TieuDeMuc({ ten, giai, t }: { ten: string; giai?: string; t: T }) {
-  return (
-    <div className="tieu-de-muc flex items-center">
-      <h2>{ten}</h2>
-      {giai && (
-        <details className="giai-thich" name="giai-thich">
-          <summary aria-label={`${t("Giải thích")}: ${ten}`}><span aria-hidden="true">?</span></summary>
-          <p>{giai}</p>
-        </details>
-      )}
-    </div>
-  );
-}
+/** Dấu ? bấm vào mới hiện lời giải thích. */
+export const GiaiThich = ({ ten, giai, t }: { ten: string; giai: string; t: T }) => (
+  <details className="giai-thich" name="giai-thich">
+    <summary aria-label={`${t("Giải thích")}: ${ten}`}><span aria-hidden="true">?</span></summary>
+    <p>{giai}</p>
+  </details>
+);
+export const TieuDeMuc = ({ ten, giai, t }: { ten: string; giai?: string; t: T }) => (
+  <div className="tieu-de-muc flex items-center"><h2>{ten}</h2>{giai && <GiaiThich ten={ten} giai={giai} t={t} />}</div>
+);
 
 export const NhanPhong = ({ ten, mau, rieng, t }: { ten: string; mau: string; rieng?: boolean; t: T }) => (
   <span className="nhan text-muc" style={{ background: mauPhong(mau) }}>
