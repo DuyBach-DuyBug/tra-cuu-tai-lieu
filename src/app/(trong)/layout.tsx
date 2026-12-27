@@ -22,7 +22,7 @@ export default async function KhungTrong({ children }: { children: React.ReactNo
     <div className="cao-het md:grid md:grid-cols-[250px_minmax(0,1fr)]">
       <GiuPhien />
       <GhiDuong />
-      <a href="#noi-dung" className="nut nut-chinh fixed top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">{t("Đến nội dung chính")}</a>
+      <a href="#trang" className="nut nut-chinh fixed top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">{t("Đến nội dung chính")}</a>
       <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto bg-khung px-3.5 py-6 text-white md:flex print:hidden">
         <p className="px-4 text-[18px] font-bold">{t("Tài liệu nội bộ")}</p>
         <Menu tab={tab} doc />
@@ -34,7 +34,7 @@ export default async function KhungTrong({ children }: { children: React.ReactNo
           {n.phong.map((g) => <Link key={g.id} href={`/phong/${g.id}`} className="no-underline"><NhanPhong ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} /></Link>)}
           <form action="/dang-xuat" method="post"><button className="nut-chu">{t("Đăng xuất")}</button></form>
         </header>
-        <main id="noi-dung" tabIndex={-1} className="p-5 pb-[calc(112px+var(--day))] outline-none md:px-10 md:pt-3 md:pb-12">{children}</main>
+        <main id="trang" tabIndex={-1} className="p-5 pb-[calc(112px+var(--day))] outline-none md:px-10 md:pt-3 md:pb-12">{children}</main>
       </div>
       <BaoXong />
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-vien bg-white pb-[var(--day)] md:hidden print:hidden"><Menu tab={tab} /></div>

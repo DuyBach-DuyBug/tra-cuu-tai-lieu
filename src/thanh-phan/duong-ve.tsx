@@ -50,11 +50,16 @@ export function TenTrang({ duong, ten }: { duong: string; ten: string }) {
   }, [duong, ten]);
   return null;
 }
-/** Các trang từ tab của menu đến trang ngay trước trang đang mở. */
+/** Các trang từ tab của menu đến trang đang mở. */
+function useDau() {
+  const day = useDay(), k: Kho = JSON.parse(useSyncExternalStore(theoDoi, doc, () => TRONG));
+  return { dau: diToi(k.dau, day), ten: k.ten };
+}
+/** Tab của menu mà người dùng đã đi từ đó vào. */
+export const useTab = () => useDau().dau[0].split("?")[0];
 function useTruoc() {
-  const t = useT(), day = useDay();
-  const k: Kho = JSON.parse(useSyncExternalStore(theoDoi, doc, () => TRONG));
-  return diToi(k.dau, day).slice(0, -1).map((ve) => {
+  const t = useT(), k = useDau();
+  return k.dau.slice(0, -1).map((ve) => {
     const rieng = k.ten[khoaTrang(ve)];
     return { ve, ten: rieng ? tenLoai(t, rieng) : t(tenTrang(ve) ?? "Quay lại") };
   });

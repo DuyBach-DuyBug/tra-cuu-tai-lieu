@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme {
+  /* Dưới 1152px dùng giao diện điện thoại: máy tính bảng không đủ chỗ cho cả cột menu lẫn bảng nhiều cột */
+  --breakpoint-md: 72rem;
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
   --color-nen: #f2f6f4;
   --color-muc: #12261f;
@@ -35,7 +37,7 @@
   /* Đang mở hộp thoại thì trang phía sau không cuộn theo ngón tay */
   html:has(dialog[open]) { overflow: hidden; }
   dialog::backdrop { background: rgb(18 38 31 / 0.55); }
-  @media (min-width: 768px) { h1 { font-size: 32px; } h2 { font-size: 20px; } }
+  @media (min-width: 1152px) { h1 { font-size: 32px; } h2 { font-size: 20px; } }
 }
 
 @layer components {
@@ -64,15 +66,16 @@
   .nhan { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; font-size: 14px; font-weight: 600; line-height: 1.5; }
   .phu { color: var(--color-phu); font-size: 15px; }
   .luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }
-  @media (min-width: 768px) { .luoi { gap: 20px; } }
+  @media (min-width: 1152px) { .luoi { gap: 20px; } }
 
   /* Bảng trên máy tính, thành từng thẻ trên điện thoại để không phải kéo ngang */
   .bang { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--color-vien); border-radius: 12px; overflow: clip; font-size: 15px; }
   .bang thead th { text-align: left; font-size: 14px; font-weight: 600; color: var(--color-phu); padding: 12px 16px; background: var(--color-nhat); }
   .bang tbody th { text-align: left; font-weight: 600; overflow-wrap: anywhere; }
   .bang tbody :is(td, th) { padding: 10px 16px; border-top: 1px solid var(--color-vien); vertical-align: middle; overflow-wrap: break-word; }
-  @media (min-width: 768px) { .bang tbody tr:hover > * { background: #f7faf8; } .bang tbody tr { height: 64px; } }
-  @media (max-width: 767px) {
+  @media (min-width: 1152px) { .bang tbody tr:hover > * { background: #f7faf8; } .bang tbody tr { height: 64px; } }
+  @media (min-width: 1152px) and (max-width: 1439px) { .bang :is(thead, tbody) :is(td, th) { padding-inline: 9px; } }
+  @media (max-width: 1151px) {
     .bang thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .bang, .bang tbody, .bang tr, .bang :is(td, tbody th) { display: block; }
     .bang { background: none; border: 0; border-radius: 0; overflow: visible; }
@@ -113,14 +116,14 @@
 .giai-thich summary span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid var(--color-phu); border-radius: 50%; font-size: 14px; font-weight: 700; color: var(--color-phu); }
 .giai-thich[open] summary span { background: var(--color-muc); border-color: var(--color-muc); color: #fff; }
 .giai-thich p { white-space: normal; position: absolute; z-index: 20; top: 100%; left: 0; right: 0; max-width: 420px; padding: 12px 16px; border-radius: 10px; background: var(--color-muc); color: #fff; font-size: 15px; font-weight: 400; line-height: 1.5; }
-@media (min-width: 768px) { .giai-thich { position: relative; } .giai-thich p { right: auto; width: 300px; } }
+@media (min-width: 1152px) { .giai-thich { position: relative; } .giai-thich p { right: auto; width: 300px; } }
 
 /* Tài liệu Bảo mật cao: không bôi đen, và để trống trang khi in từ trình duyệt */
 /* iOS 26 phủ một lớp mờ lên chữ cuộn ở mép trên. Lớp này chỉ mất khi có một dải màu đặc, rộng hết màn hình, cao hơn 10px nằm cố định ở đó. */
 :root { --dinh: 0px; --day: env(safe-area-inset-bottom, 0px); }
 .dai-dinh { display: none; }
 @supports (-webkit-touch-callout: none) {
-  @media (max-width: 767px) {
+  @media (max-width: 1151px) {
     :root { --dinh: calc(env(safe-area-inset-top, 0px) + 12px); }
     body { padding-top: var(--dinh); }
     .dai-dinh { display: block; position: fixed; inset: 0 0 auto; z-index: 45; height: var(--dinh); background-color: var(--color-nen); }

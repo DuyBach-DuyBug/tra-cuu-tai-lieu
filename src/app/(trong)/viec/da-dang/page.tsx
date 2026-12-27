@@ -35,7 +35,7 @@ export default async function DaDang() {
               <td className="max-md:hidden">{d.xem}</td>
               {nut(d, "sua", t("Sửa tài liệu"), "but")}{nut(d, "lich-su", t("Lịch sử phiên bản"), "dongHo")}{nut(d, "nguoi-xem", t("Người xem"), "mat")}
               {d.pham_vi === "bao_mat" ? nut(d, "nhat-ky", t("Nhật ký mở"), "theoDoi") : nut(d, "theo-doi", t("Theo dõi xác nhận"), "theoDoi")}
-              <td className="md:hidden"><span className="mt-2 flex justify-between gap-3 border-t border-vien pt-3"><Link href={`/tai-lieu/${d.id}/sua`} className="nut nut-chinh">{d.cho ? t("Sửa tiếp") : t("Sửa tài liệu")}</Link><Link href={`/tai-lieu/${d.id}/xoa`} className="nut nut-xoa-vien">{t("Xóa tài liệu")}</Link></span></td>
+              <td className="md:hidden"><span className="mt-2 flex flex-wrap justify-between gap-3 border-t border-vien pt-3"><Link href={`/tai-lieu/${d.id}/sua`} className="nut nut-chinh">{d.cho ? t("Sửa tiếp") : t("Sửa tài liệu")}</Link><Link href={`/tai-lieu/${d.id}/xoa`} className="nut nut-xoa-vien">{t("Xóa tài liệu")}</Link></span></td>
             </tr>
           ),
         }))} />

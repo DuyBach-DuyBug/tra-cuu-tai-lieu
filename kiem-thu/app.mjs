@@ -744,6 +744,36 @@ await nhom("Nút quay lại", async () => {
   chk("Bấm mục đầu của đường dẫn thì về tab", await q.waitForURL("**/viec").then(() => true, () => false));
 });
 
+await nhom("Vừa mọi cỡ màn hình", async () => {
+  for (const rong of [320, 768, 1024, 1152]) {
+    for (const [ai, ds] of [["mai", ["/viec/da-dang", "/viec/da-xoa", `/tai-lieu/${CHUPANH}/lich-su`, "/tat-ca"]], ["quantri", ["/viec/thanh-vien", "/viec/phong"]]]) {
+      const p = await vao(ai, undefined, rong);
+      for (const d of ds) {
+        await p.goto(d);
+        await p.locator("main h1").waitFor();
+        const thua = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        chk(`Không phải kéo ngang (${rong}): ${d.replace(CHUPANH, "…")}`, thua <= 0, `thừa ${thua}px`);
+      }
+    }
+  }
+  const p = await vao("mai");
+  await p.goto("/viec/dang");
+  await p.getByLabel("Tên tài liệu").fill("Thiếu nội dung");
+  await p.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
+  await p.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
+  await p.getByLabel("Chung").check();
+  await nut(p, "Lưu và đăng tài liệu").click();
+  await co(p, "Bạn chưa viết nội dung");
+  chk("Thiếu nội dung thì con trỏ về đúng ô soạn", await p.evaluate(() => document.activeElement?.isContentEditable === true));
+  await p.goto("/thong-bao");
+  await p.locator(`main a[href*="${ANTOAN}"]:visible`).first().click();
+  await p.waitForURL("**/tai-lieu/**");
+  await p.locator("header a[href^='/phong/']").first().click();
+  await p.waitForURL("**/phong/**");
+  const sang = p.locator('nav[aria-label="Menu chính"]:visible [aria-current="page"]'), dau = p.locator('main nav[aria-label="Đường dẫn"] a').first();
+  chk("Tab đang sáng là tab đầu của đường dẫn", (await sang.innerText()).startsWith((await dau.innerText()).trim()));
+});
+
 await nhom("Tiếng Anh và điện thoại", async () => {
   await mai.goto("/");
   await mai.getByLabel("Ngôn ngữ").first().selectOption("en");

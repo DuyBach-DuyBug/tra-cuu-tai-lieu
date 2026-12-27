@@ -32,7 +32,7 @@ export default async function DaXoa() {
               <td data-ten={t("Lý do")}>{k.ly_do || t("Không ghi")}</td>
               <td className="max-md:hidden"><Link href={`/kho/${k.id}`} title={t("Xem")} aria-label={`${t("Xem")}: ${k.ten}`} className={`${O_BAM} w-11`}><BieuTuong ten="mat" /></Link></td>
               <td className="max-md:hidden"><NutKho k={k} t={t} o /></td>
-              <td className="mt-2 md:hidden"><div className="grid grid-cols-[1fr_1.5fr] gap-3"><Link href={`/kho/${k.id}`} className={O_BAM}><BieuTuong ten="mat" co={18} />{t("Xem")}</Link><NutKho k={k} t={t} o /></div></td>
+              <td className="mt-2 md:hidden"><div className="flex flex-wrap gap-3"><Link href={`/kho/${k.id}`} className={`${O_BAM} grow-2 px-2.5`}><BieuTuong ten="mat" co={18} />{t("Xem")}</Link><div className="grow-3"><NutKho k={k} t={t} o /></div></div></td>
             </tr>
           ),
         }))} />
