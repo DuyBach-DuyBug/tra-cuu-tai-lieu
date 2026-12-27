@@ -4,11 +4,13 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import type { KetQua } from "@/lib/kieu";
 import { BieuTuong } from "./bieu-tuong";
 import { useT } from "./ngon-ngu";
+import { useCho } from "./thanh-cho";
 
 /** Gọi một thao tác ở máy chủ. Mất mạng thì trả về một câu lỗi, không làm mất những gì đang viết trên trang. */
 export function useLam() {
   const t = useT();
   const [dang, batDau] = useTransition();
+  useCho(dang);
   const goi = useCallback(async <X,>(viec: () => Promise<KetQua<X>>): Promise<KetQua<X>> => {
     try {
       return await viec();

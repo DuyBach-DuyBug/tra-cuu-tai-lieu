@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { nhoDaCai } from "@/lib/thao-tac-tai-khoan";
 import { BieuTuong } from "./bieu-tuong";
 import { HopThoai } from "./hop-thoai";
 import { useT } from "./ngon-ngu";
@@ -15,12 +14,11 @@ if (typeof window !== "undefined") {
   addEventListener("appinstalled", () => ((loiMoi = null), bao()));
 }
 
-const DA_CAI = /(?:^|; )da_cai=1/;
 const hinh = (d: string) => <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 
 /**
  * Nút cài app ra màn hình chính. Android hiện khung cài của máy, iPhone hiện chỉ dẫn vì Apple không cho trang web tự cài.
- * Đã cài thì không hiện: Android tự báo. iPhone chỉ biết khi đang mở từ app, còn trong trình duyệt thì dựa vào việc người dùng bấm "Tôi đã cài xong".
+ * Mở từ app đã cài thì không hiện. Mở bằng trình duyệt trên iPhone thì luôn hiện, vì Apple không cho trang web biết app đã cài hay chưa.
  */
 export function NutCaiApp({ ghiChu }: { ghiChu?: boolean }) {
   const t = useT();
@@ -30,7 +28,7 @@ export function NutCaiApp({ ghiChu }: { ghiChu?: boolean }) {
     const xem = () => {
       const tuApp = matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone;
       const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-      datKieu(tuApp ? "" : loiMoi ? "ngay" : iphone && !DA_CAI.test(document.cookie) ? "iphone" : "");
+      datKieu(tuApp ? "" : loiMoi ? "ngay" : iphone ? "iphone" : "");
     };
     xem();
     nghe.add(xem);
@@ -42,11 +40,6 @@ export function NutCaiApp({ ghiChu }: { ghiChu?: boolean }) {
     const l = loiMoi;
     loiMoi = null;
     await l?.prompt().catch(() => {});
-    bao();
-  };
-  const xong = async () => {
-    datMo(false);
-    await nhoDaCai();
     bao();
   };
   const buoc = [
@@ -67,10 +60,7 @@ export function NutCaiApp({ ghiChu }: { ghiChu?: boolean }) {
         </ol>
         <p className="phu">{t("Không thấy Thêm vào MH chính, ví dụ khi mở link trong Zalo? Hãy mở trang bằng trình duyệt rồi làm lại.")}</p>
         <p className="phu">{t("Lần đầu mở app từ màn hình chính, bạn đăng nhập lại một lần.")}</p>
-        <div className="grid grid-cols-[auto_1fr] gap-3">
-          <button type="button" className="nut nut-phu" onClick={() => datMo(false)}>{t("Đóng")}</button>
-          <button type="button" className="nut nut-chinh" onClick={() => void xong()}>{t("Tôi đã cài xong")}</button>
-        </div>
+        <button type="button" className="nut nut-chinh" onClick={() => datMo(false)}>{t("Đã hiểu")}</button>
       </HopThoai>
     </div>
   );

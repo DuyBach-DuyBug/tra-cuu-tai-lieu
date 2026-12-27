@@ -4,10 +4,12 @@ import { dangNhap } from "@/lib/thao-tac-tai-khoan";
 import { LoiBao } from "@/thanh-phan/chung";
 import { useT } from "@/thanh-phan/ngon-ngu";
 import { OMatKhau } from "@/thanh-phan/o-mat-khau";
+import { useCho } from "@/thanh-phan/thanh-cho";
 
 export function FormDangNhap({ tiep }: { tiep: string }) {
   const t = useT();
   const [kq, gui, dang] = useActionState(dangNhap, { loi: "", ten: "" });
+  useCho(dang);
   return (
     <form action={gui} className="grid gap-4">
       <input type="hidden" name="tiep" value={tiep} />

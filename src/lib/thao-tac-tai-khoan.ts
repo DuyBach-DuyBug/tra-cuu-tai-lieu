@@ -78,11 +78,6 @@ export async function datNgonNgu(nn: NgonNgu) {
   revalidatePath("/", "layout");
 }
 
-/** Máy này đã cài app, đừng mời cài nữa. Máy chủ ghi cookie vì cookie do trang tự ghi bị Safari xoá sau 7 ngày. */
-export async function nhoDaCai() {
-  (await cookies()).set("da_cai", "1", { sameSite: "lax", path: "/", maxAge: 365 * 86_400 });
-}
-
 export async function baoHoSoSai(noiDung: string): Promise<KetQua> {
   const phien = await canNguoiCho();
   const t = await layT();

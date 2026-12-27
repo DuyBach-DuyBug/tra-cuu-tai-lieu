@@ -111,6 +111,28 @@
 @keyframes hien { from { opacity: 0; transform: translateY(8px); } }
 .xuong-song { animation: nhip 1.4s ease-in-out infinite; }
 @keyframes nhip { 50% { opacity: 0.5; } }
+
+/* Báo cho người dùng biết app đã nhận: thanh chạy ở đầu màn hình, và dấu trên đúng thứ vừa bấm */
+.thanh-cho { position: fixed; inset: 0 0 auto; z-index: 60; height: 4px; background: var(--color-can); box-shadow: 0 1px 3px rgb(18 38 31 / 0.35); transform: scaleX(0); transform-origin: left; opacity: 0; pointer-events: none; transition: opacity 0.3s ease 0.15s; }
+.thanh-cho[data-chay] { opacity: 1; transition: none; animation: chay-cho 12s cubic-bezier(0.05, 0.8, 0.2, 1) forwards; }
+.thanh-cho:not([data-chay]) { transform: scaleX(1); }
+@keyframes chay-cho { from { transform: scaleX(0.08); } to { transform: scaleX(0.95); } }
+.vong-quay, .nut[data-cho]::after, a:is(.the, .khoi)[data-cho]::after, nav a[data-cho]::after { content: ""; display: inline-block; width: 1em; height: 1em; border: 0.14em solid currentColor; border-right-color: transparent; border-radius: 50%; animation: quay 0.8s linear infinite; }
+@keyframes quay { to { transform: rotate(1turn); } }
+[data-cho] { cursor: progress; }
+button[data-cho]:disabled { opacity: 1; }
+.nut[data-cho], a:is(.the, .khoi)[data-cho] { position: relative; }
+.nut[data-cho]::after { position: absolute; inset: 0; margin: auto; font-size: 22px; color: var(--mau-quay, var(--color-nhan)); }
+.nut[data-cho] { color: transparent !important; }
+.nut:is(.nut-chinh, .nut-xoa, .nut-den)[data-cho] { --mau-quay: #fff; }
+.nut-xoa-vien[data-cho] { --mau-quay: var(--color-loi); }
+.nut[data-cho] > * { visibility: hidden; }
+a:is(.the, .khoi)[data-cho] > * { opacity: 0.45; }
+a:is(.the, .khoi)[data-cho]::after { position: absolute; inset: 0; margin: auto; font-size: 28px; color: var(--color-nhan); }
+nav a[data-cho]:not(.nut)::after { font-size: 16px; }
+.nut-chu[data-cho], select[data-cho], a[data-cho]:not(.nut, .the, .khoi, nav a) { animation: nhip 0.9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  /* Vẫn phải thấy là đang chờ, nên đổi vòng quay thành nhấp nháy chậm */
+  .vong-quay, [data-cho]::after { animation: nhip 1.6s ease-in-out infinite !important; }
 }

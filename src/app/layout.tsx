@@ -4,8 +4,10 @@ import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { KhungNgonNgu } from "@/thanh-phan/ngon-ngu";
+import { ThanhCho } from "@/thanh-phan/thanh-cho";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await layT();
@@ -23,7 +25,7 @@ export default async function KhungGoc({ children }: { children: React.ReactNode
   const nn = await layNgonNgu();
   return (
     <html lang={nn}>
-      <body><KhungNgonNgu nn={nn}>{children}</KhungNgonNgu></body>
+      <body><KhungNgonNgu nn={nn}><Suspense><ThanhCho /></Suspense>{children}</KhungNgonNgu></body>
     </html>
   );
 }

@@ -1,12 +1,14 @@
 "use client";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useRef, useState } from "react";
+import { batDauCho } from "@/lib/cho";
 import { ngay, gio } from "@/lib/ngay";
 import { dongXem, moTaiLieu, xacNhanDaDoc } from "@/lib/thao-tac";
 import { BieuTuong } from "./bieu-tuong";
 import { LoiBao } from "./chung";
 import { baoXong, useLam } from "./lam";
 import { useNn, useT } from "./ngon-ngu";
+import { VongQuay } from "./thanh-cho";
 
 const PHONG = [1, 1.5, 2, 3];
 const HET = 15 * 60_000;
@@ -90,7 +92,7 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
         <>
           <div data-trinh-xem={pdf ? "xong" : "cho"} tabIndex={0} role="region" aria-label={t("Nội dung tài liệu")} className={`overflow-x-auto ${mat ? "bao-mat" : ""}`} onContextMenu={mat ? (e) => e.preventDefault() : undefined}>
             <div className="grid gap-3" style={{ width: `${PHONG[phong] * 100}%` }}>
-              {pdf ? Array.from({ length: pdf.numPages }, (_, i) => <Trang key={i} pdf={pdf} so={i + 1} dau={phien?.dau ?? ""} phong={PHONG[phong]} />) : <p className="grid h-96 place-items-center border border-vien bg-white text-phu" role="status">{t("Đang mở tài liệu…")}</p>}
+              {pdf ? Array.from({ length: pdf.numPages }, (_, i) => <Trang key={i} pdf={pdf} so={i + 1} dau={phien?.dau ?? ""} phong={PHONG[phong]} />) : <p className="flex h-96 flex-col items-center justify-center gap-3 border border-vien bg-white text-phu" role="status"><VongQuay className="text-[32px] text-nhan" />{t("Đang mở tài liệu…")}</p>}
             </div>
           </div>
           {mat && <p className="chi-khi-in">{t("Tài liệu Bảo mật cao không in được từ app.")}</p>}
@@ -127,6 +129,7 @@ function Trang({ pdf, so, dau, phong }: { pdf: PDFDocumentProxy; so: number; dau
   const [tiLe, datTiLe] = useState(1.414);
   const [chu, datChu] = useState("");
   const [loi, datLoi] = useState(false);
+  const [daVe, datDaVe] = useState(false);
   useEffect(() => {
     if (gan || !o.current) return;
     const nhin = new IntersectionObserver(([e]) => e.isIntersecting && datGan(true), { rootMargin: "600px" });
@@ -157,6 +160,7 @@ function Trang({ pdf, so, dau, phong }: { pdf: PDFDocumentProxy; so: number; dau
       tranh.current.width = nen.width;
       tranh.current.height = nen.height;
       tranh.current.getContext("2d")?.drawImage(nen, 0, 0);
+      datDaVe(true);
       // Chữ của trang cho trình đọc màn hình. Tài liệu Bảo mật cao cũng có, nhưng không bôi đen hay chép được từ màn hình
       const c = await trang.getTextContent();
       if (!bo) datChu(c.items.map((x) => ("str" in x ? x.str + (x.hasEOL ? "\n" : "") : "")).join(""));
@@ -169,6 +173,7 @@ function Trang({ pdf, so, dau, phong }: { pdf: PDFDocumentProxy; so: number; dau
   return (
     <div ref={o} className="relative border border-vien bg-white" style={{ aspectRatio: `1 / ${tiLe}` }}>
       <canvas ref={tranh} aria-hidden="true" className="absolute inset-0 size-full" />
+      {!daVe && !loi && <span className="absolute inset-0 grid place-items-center text-[28px] text-nhan"><VongQuay /></span>}
       <section aria-label={t("Trang {a} trên {b}", { a: so, b: pdf.numPages })} className="sr-only">{chu}</section>
       {loi && <p className="p-4 text-loi">{t("Không hiện được trang {n}.", { n: so })}</p>}
     </div>
@@ -199,7 +204,7 @@ function XacNhan({ ban, so }: { ban: string; so: number }) {
   return (
     <div className="sticky bottom-[80px] z-10 grid gap-3 rounded-xl border border-vien bg-white p-3 shadow-lg md:bottom-4">
       {loi && <LoiBao>{cu ? t("Tài liệu đã có bản mới hơn, nên bản {n} không cần xác nhận nữa.", { n: so }) : loi.loi}</LoiBao>}
-      {cu ? <button type="button" className="nut nut-chinh" onClick={() => location.reload()}>{t("Mở bản mới")}</button> : (
+      {cu ? <button type="button" className="nut nut-chinh" onClick={() => (batDauCho(), location.reload())}>{t("Mở bản mới")}</button> : (
         <button type="button" className="nut nut-chinh" disabled={dang} onClick={() => lam(() => xacNhanDaDoc(ban), (kq) => (datLoi(kq.ok ? null : kq), kq.ok && baoXong(t("Đã xác nhận"))))}>
           <BieuTuong ten="dau" />{t("Tôi đã đọc phiên bản {n}", { n: so })}
         </button>

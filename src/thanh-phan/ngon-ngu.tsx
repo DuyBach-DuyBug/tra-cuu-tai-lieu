@@ -3,6 +3,7 @@ import { createContext, useContext, useMemo, useOptimistic, useTransition } from
 import { type NgonNgu, taoT } from "@/lib/ngon-ngu";
 import { datNgonNgu } from "@/lib/thao-tac-tai-khoan";
 import { BieuTuong } from "./bieu-tuong";
+import { useCho } from "./thanh-cho";
 
 const Khung = createContext<NgonNgu>("vi");
 export const KhungNgonNgu = ({ nn, children }: { nn: NgonNgu; children: React.ReactNode }) => <Khung value={nn}>{children}</Khung>;
@@ -17,6 +18,7 @@ export function ChonNgonNgu({ kieu = "o" }: { kieu?: "o" | "gon" | "menu" }) {
   const nn = useNn(), t = useT();
   const [chon, datChon] = useOptimistic(nn);
   const [dang, chay] = useTransition();
+  useCho(dang);
   const doi = (x: NgonNgu) => chay(async () => {
     datChon(x);
     await datNgonNgu(x);

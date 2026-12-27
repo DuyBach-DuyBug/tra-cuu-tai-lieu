@@ -38,8 +38,8 @@ export function ChonFile({ id, file, chon, loi, dangGui }: { id: string; file: F
         className={`grid min-h-[200px] content-center justify-items-center gap-2 rounded-[10px] border-2 border-dashed p-6 text-center ${keo ? "border-nhan bg-nhat" : loi ? "border-loi bg-white" : "border-vien-o bg-white"}`}>
         {gui ? (
           <div role="status" className="grid w-full max-w-[320px] gap-2">
-            <p className="[overflow-wrap:anywhere]">{t("Đang gửi {ten}", { ten: gui.ten })}</p>
-            <div role="progressbar" aria-valuenow={gui.pt} aria-valuemin={0} aria-valuemax={100} aria-label={t("Đang gửi file")} className="h-2 overflow-hidden rounded bg-vien"><div className="h-full bg-nhan" style={{ width: `${gui.pt}%` }} /></div>
+            <p className="[overflow-wrap:anywhere]">{gui.pt < 100 ? t("Đang gửi {ten}", { ten: gui.ten }) : t("Đang xử lý file…")}</p>
+            <div role="progressbar" aria-valuenow={gui.pt} aria-valuemin={0} aria-valuemax={100} aria-label={t("Đang gửi file")} className="h-2 overflow-hidden rounded bg-vien"><div className={`h-full bg-nhan ${gui.pt < 100 ? "" : "xuong-song"}`} style={{ width: `${gui.pt}%` }} /></div>
           </div>
         ) : (
           <>

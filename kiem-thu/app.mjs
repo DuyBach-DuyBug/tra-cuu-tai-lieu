@@ -417,15 +417,13 @@ await nhom("Cài app", async () => {
   await i.goto("/dang-nhap");
   await nut(i, "Cài app vào điện thoại").click();
   chk("iPhone hiện chỉ dẫn", await co(i, "Kéo xuống, chọn Thêm vào MH chính."));
-  await nut(i, "Đóng").last().click();
+  await nut(i, "Đã hiểu").click();
   await i.reload();
-  chk("Chỉ đóng thì lần sau vẫn còn nút", await co(i, "Cài app vào điện thoại"));
-  await nut(i, "Cài app vào điện thoại").click();
-  await nut(i, "Tôi đã cài xong").click();
-  await nut(i, "Cài app vào điện thoại").waitFor({ state: "detached" });
+  chk("Mở bằng trình duyệt thì lần sau vẫn còn nút", await co(i, "Cài app vào điện thoại"));
+  await i.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
   await i.reload();
   await i.waitForLoadState("networkidle");
-  chk("Báo đã cài thì tải lại trang không còn nút", await khong(i, "Cài app vào điện thoại"));
+  chk("Mở từ app đã cài thì không có nút", await khong(i, "Cài app vào điện thoại"));
   const a = await may(390);
   await a.goto("/dang-nhap");
   await a.waitForLoadState("networkidle");
@@ -436,9 +434,60 @@ await nhom("Cài app", async () => {
   chk("Android bấm một lần là gọi khung cài của máy, xong thì ẩn nút", await a.evaluate(() => window.daGoi));
 });
 
+await nhom("Hiệu ứng khi chờ", async () => {
+  const p = await vao("mai"), thanh = p.locator(".thanh-cho");
+  // Giữ mọi câu trả lời của máy chủ lại cho đến khi mở, để thấy đúng lúc đang chờ
+  let mo = () => {};
+  const giu = async () => {
+    const cho = new Promise((r) => (mo = r));
+    await p.unroute("**/*");
+    await p.route("**/*", async (r) => (r.request().resourceType() === "fetch" || r.request().method() === "POST" || r.request().isNavigationRequest() ? (await cho, r.continue()) : r.continue()));
+  };
+  const xem = async (ten, bam, dau) => {
+    await giu();
+    await bam();
+    const chay = await thanh.and(p.locator("[data-chay]")).waitFor({ state: "attached" }).then(() => true, () => false);
+    chk(`${ten}: thanh chờ chạy`, chay);
+    if (dau) chk(`${ten}: đúng chỗ vừa bấm có dấu`, await dau.evaluate((e) => e.hasAttribute("data-cho")).catch(() => false));
+    mo();
+    await p.waitForFunction(() => !document.querySelector(".thanh-cho[data-chay], [data-cho]"));
+    chk(`${ten}: xong thì hết`, true);
+  };
+  await p.goto("/viec");
+  const muc = p.locator('main a[href="/viec/da-dang"]').first();
+  await xem("Mở một mục", () => muc.click(), muc);
+  await p.waitForURL((u) => u.pathname === "/viec/da-dang");
+  await giu();
+  await p.evaluate(() => history.back());
+  chk("Nút quay lại: trang cũ hiện ngay, không phải chờ máy chủ", await muc.waitFor().then(() => true, () => false));
+  mo();
+  chk("Nút quay lại: thanh chờ không kẹt", await p.waitForFunction(() => !document.querySelector("[data-chay], [data-cho]")).then(() => true, () => false));
+  await p.goto("/tat-ca");
+  await xem("Lọc danh sách", () => p.getByLabel("Lọc theo loại").selectOption({ index: 1 }), p.getByLabel("Lọc theo loại"));
+  await xem("Gõ ô tìm", () => p.getByLabel("Tìm tài liệu").fill("quy"));
+  await p.goto("/tai-khoan");
+  await xem("Đổi ngôn ngữ", () => p.getByLabel("Ngôn ngữ").last().selectOption("en"), p.getByLabel("Ngôn ngữ").last());
+  await p.getByLabel("Language").last().selectOption("vi");
+  await p.getByRole("heading", { name: "Tài khoản" }).waitFor();
+  await p.goto("/tai-khoan/sua");
+  await xem("Lưu", () => nut(p, "Lưu").click(), nut(p, "Lưu"));
+  await p.goto("/tai-khoan");
+  const tab = p.getByRole("link", { name: "Tài khoản", exact: true }).first();
+  await tab.click();
+  await p.waitForTimeout(200);
+  chk("Bấm lại trang đang mở thì không chờ mãi", (await p.locator("[data-chay], [data-cho]").count()) === 0);
+  // Trang đang rời đi thì không hỏi được từ ngoài, nên để trang tự ghi lại điều đã thấy
+  await p.evaluate(() => new MutationObserver(() => document.querySelector(".thanh-cho[data-chay]") && document.querySelector("button[data-cho]") && sessionStorage.setItem("thay", "1")).observe(document.body, { subtree: true, attributes: true }));
+  mo();
+  await nut(p, "Đăng xuất").last().click();
+  await p.waitForURL((u) => u.pathname === "/dang-nhap");
+  chk("Đăng xuất: thanh chờ chạy và nút có dấu", await p.evaluate(() => sessionStorage.getItem("thay") === "1"));
+  await xem("Đăng nhập", () => nhap(p, "mai"), p.locator("form button.nut-chinh"));
+});
+
 await nhom("Tiếng Anh và điện thoại", async () => {
   await mai.goto("/");
-  await mai.getByLabel("Ngôn ngữ").selectOption("en");
+  await mai.getByLabel("Ngôn ngữ").first().selectOption("en");
   chk("Đổi sang tiếng Anh", await co(mai, "What are you looking for?"));
   await mai.goto(`/tai-lieu/${KIEMKE}`);
   chk("Tên tài liệu giữ nguyên, nút đã dịch", (await co(mai, "Quy trình kiểm kê sách")) && (await co(mai, "Download")));
