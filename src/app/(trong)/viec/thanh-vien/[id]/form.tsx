@@ -1,5 +1,4 @@
 "use client";
-import Link from "@/thanh-phan/lien-ket";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { banGiao, type CanBanGiao, capLaiMatKhau, khoiPhucThanhVien, luuTaiKhoan, type VaiPhong, xoaThanhVien } from "@/lib/thao-tac-tai-khoan";
@@ -11,6 +10,7 @@ import { useT } from "@/thanh-phan/ngon-ngu";
 import { NutXacNhan } from "@/thanh-phan/nut-viec";
 import { ONhap, veO } from "@/thanh-phan/o-nhap";
 import { ChonVai, MatKhauTam, type PhongChon } from "../chon-vai";
+import { NutHuy } from "@/thanh-phan/duong-ve";
 
 type U = { id: string; ten: string; mau: boolean; qt: boolean; sai: string | null; cho: boolean; vai: VaiPhong[]; nguoiDuyet: string };
 const DONG = "flex w-full items-center gap-4 rounded-xl border bg-white p-4 text-left hover:shadow-md";
@@ -60,7 +60,7 @@ function FormSua({ u, phong, giao, quanTri, duyet, datMk }: P & { datMk: (mk: st
           </fieldset>
         )}
         {loi && !["ten", "phong"].includes(loi.ma) && <LoiBao>{loi.loi}</LoiBao>}
-        <div className="flex gap-3"><button className="nut nut-chinh min-w-32" disabled={dang}>{t("Lưu")}</button><Link href="/viec/thanh-vien" className="nut nut-phu">{t("Hủy")}</Link></div>
+        <div className="flex gap-3"><button className="nut nut-chinh min-w-32" disabled={dang}>{t("Lưu")}</button><NutHuy href="/viec/thanh-vien" /></div>
       </form>
       {giao.length > 0 && (
         <section className="grid gap-3 border-t border-vien pt-5">
@@ -136,7 +136,7 @@ function KhoiPhuc({ id, ten, xong }: { id: string; ten: string; xong: (mk: strin
       <h2>{t("Khôi phục {ten}?", { ten })}</h2>
       <p>{t("Người này trở lại phòng với vai trò cũ và phải đổi mật khẩu khi đăng nhập. App cấp mật khẩu tạm, dùng được 7 ngày.")}</p>
       <LoiBao>{loi}</LoiBao>
-      <div className="flex gap-3"><button type="button" className="nut nut-chinh" disabled={dang} onClick={() => lam(() => khoiPhucThanhVien(id), (kq) => (kq.ok ? xong(kq.mk) : datLoi(kq.loi)))}>{t("Khôi phục")}</button><Link href="/viec/thanh-vien" className="nut nut-phu">{t("Hủy")}</Link></div>
+      <div className="flex gap-3"><button type="button" className="nut nut-chinh" disabled={dang} onClick={() => lam(() => khoiPhucThanhVien(id), (kq) => (kq.ok ? xong(kq.mk) : datLoi(kq.loi)))}>{t("Khôi phục")}</button><NutHuy href="/viec/thanh-vien" /></div>
     </section>
   );
 }

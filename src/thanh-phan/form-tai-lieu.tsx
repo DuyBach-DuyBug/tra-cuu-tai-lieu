@@ -10,6 +10,7 @@ import type { MucChon } from "@/lib/truy-van";
 import { ChonFile, type FileGui } from "./chon-file";
 import { ChonXem, DaChon, HopChon, RONG } from "./chon-xem";
 import { LoiBao, LoiODuoi, Nhan, TieuDeMuc } from "./chung";
+import { NutHuy } from "./duong-ve";
 import { HopThoai } from "./hop-thoai";
 import { baoXong, useLam } from "./lam";
 import { useNn, useT } from "./ngon-ngu";
@@ -241,7 +242,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
       {!sua && luu.luc && <p role="status" className="phu lg:text-right">{t("Đã lưu bản nháp lúc {gio}. Mở lại ở Việc của tôi. Chỉ bạn thấy.", { gio: gio(luu.luc) })}</p>}
       <div className="grid grid-cols-2 gap-3 border-t border-vien pt-5 md:flex md:justify-end">
         <button className="nut nut-chinh col-span-2 md:order-last" disabled={dang || dangGui || (!!sua && !doi && !coCho)}>{dangGui ? t("Đang gửi file") : dang ? t("Đang lưu") : doi || (!sua && !luu.luc) ? t(sua ? "Lưu và xuất bản" : "Lưu và đăng tài liệu") : t(sua ? "Xuất bản" : "Đăng tài liệu")}</button>
-        <Link href={sua ? `/tai-lieu/${sua.id}?tu=viec` : "/viec"} className="nut nut-phu" onClick={(e) => doi && !confirm(t("Bạn có thay đổi chưa lưu. Rời trang này?")) && e.preventDefault()}>{t("Hủy")}</Link>
+        <NutHuy href={sua ? "/viec/da-dang" : "/viec"} onClick={(e) => doi && !confirm(t("Bạn có thay đổi chưa lưu. Rời trang này?")) && e.preventDefault()} />
         <button type="button" className="nut nut-phu" disabled={dang || dangGui || (!doi && (!!sua || !!luu.luc))} onClick={luuTam}>{sua ? (doi ? t("Lưu thay đổi") : t("Đã lưu")) : t("Lưu bản nháp")}</button>
       </div>
     </form>

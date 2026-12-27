@@ -4,13 +4,14 @@ import { ngay } from "@/lib/ngay";
 import { type NgonNgu, type T, tenLoai } from "@/lib/ngon-ngu";
 import type { DongTaiLieu } from "@/lib/truy-van";
 import { BieuTuong, type TenBieuTuong } from "./bieu-tuong";
+import { Lui } from "./duong-ve";
 
 /** Đầu trang: điện thoại là dải trắng có nút lui, máy tính là link lui ở trên và tiêu đề lớn. Mỗi trang chỉ có một tiêu đề chính. */
 export function DauTrang({ ten, ve, veTen, phu, phai, t }: { ten: string; ve?: string; veTen?: string; phu?: React.ReactNode; phai?: React.ReactNode; t: T }) {
   return (
     <div className="grid gap-4 md:gap-1">
       <div className="dau-dt -mx-5 -mt-5 flex min-h-[60px] items-center gap-1 border-b border-vien bg-white px-5 md:m-0 md:block md:min-h-0 md:border-0 md:bg-transparent md:p-0">
-        {ve && <Lui ve={ve} ten={veTen ?? ""} t={t} />}
+        {ve && <Lui ve={ve} ten={veTen ?? ""} />}
         <div className="flex flex-wrap items-center justify-between gap-4 max-md:contents">
           <h1 className="max-md:text-[17px] max-md:font-semibold">{ten}</h1>
           <div className="max-md:hidden">{phai}</div>
@@ -21,19 +22,11 @@ export function DauTrang({ ten, ve, veTen, phu, phai, t }: { ten: string; ve?: s
     </div>
   );
 }
-function Lui({ ve, ten, t }: { ve: string; ten: string; t: T }) {
-  return (
-    <Link href={ve} aria-label={`${t("Quay lại")}: ${ten}`} className="-ml-3 flex h-11 min-w-11 items-center justify-center text-muc max-md:no-underline md:ml-0 md:inline-flex md:justify-start md:gap-1 md:text-[15px] md:font-semibold md:text-nhan">
-      <BieuTuong ten="lui" co={20} />
-      <span className="hidden md:inline">{ten}</span>
-    </Link>
-  );
-}
 /** Trang mở một tài liệu: dải trên ghi loại trang, còn tiêu đề chính là tên tài liệu ở dưới. */
 export function ThanhLui({ ten, ve, veTen, t }: { ten: string; ve: string; veTen: string; t: T }) {
   return (
     <div className="dau-dt -mx-5 -mt-5 flex min-h-[60px] items-center gap-1 border-b border-vien bg-white px-5 md:m-0 md:min-h-0 md:border-0 md:bg-transparent md:p-0">
-      <Lui ve={ve} ten={veTen} t={t} />
+      <Lui ve={ve} ten={veTen} />
       <span className="text-[17px] font-semibold md:hidden">{ten}</span>
     </div>
   );

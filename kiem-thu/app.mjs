@@ -651,6 +651,72 @@ await nhom("Thông báo và phân trang", async () => {
   chk("Tìm thì tìm trong mọi trang", await co(ha.locator("tbody"), /^Mai$/));
 });
 
+await nhom("Nút quay lại", async () => {
+  // Mỗi dòng: người, các bước đi (địa chỉ mở đầu rồi đuôi của link cần bấm), các trang nút quay lại phải dẫn về, và cỡ màn hình nếu link chỉ có ở một cỡ
+  const D = `/tai-lieu/${CHUPANH}`;
+  const DUONG = [
+    ["mai", ["/viec/da-dang", `${D}/theo-doi`], ["/viec/da-dang", "/viec"], 1280],
+    ["mai", ["/viec/da-dang", `${D}/lich-su`], ["/viec/da-dang"], 1280],
+    ["mai", ["/viec/da-dang", `${D}/nguoi-xem`], ["/viec/da-dang"], 1280],
+    ["mai", ["/viec/da-dang", `${D}/sua`], ["/viec/da-dang"]],
+    ["mai", ["/viec/da-dang", `/tai-lieu/${KHAOSAT}/nhat-ky`], ["/viec/da-dang"], 1280],
+    ["mai", ["/viec/da-dang", `${D}?tu=viec`, `${D}/xoa`], [`${D}?tu=viec`, "/viec/da-dang", "/viec"]],
+    ["mai", ["/viec/da-dang", `${D}?tu=viec`, `${D}/lich-su`, `${D}?ban=2`], [`${D}/lich-su`, `${D}?tu=viec`, "/viec/da-dang"], 1280],
+    ["mai", ["/thong-bao", `/tai-lieu/${ANTOAN}?tu=thong-bao`], ["/thong-bao"]],
+    ["mai", ["/tat-ca?trang=2", "/tai-lieu/"], ["/tat-ca?trang=2", "/"]],
+    ["mai", ["/tim?q=tam+ung", "/tai-lieu/"], ["/tim?q=tam+ung", "/"]],
+    ["mai", ["/phong", `/phong/${NUOC}`, "/loai/huong_dan", "/tai-lieu/"], ["/loai/huong_dan", `/phong/${NUOC}`, "/phong"], 390],
+    ["mai", ["/viec", "/viec/nhap", "/viec/dang?nhap="], ["/viec/nhap", "/viec"]],
+    ["mai", ["/viec", "/viec/dang"], ["/viec"]],
+    ["mai", ["/tai-khoan", "/tai-khoan/sua"], ["/tai-khoan"]],
+    ["nam", ["/phong", `/phong/${NUOC}`, `/phong/${NUOC}/thanh-vien`], [`/phong/${NUOC}`, "/phong"]],
+    ["nam", ["/phong", `/phong/${NUOC}`, `/phong/${NUOC}/sua`], [`/phong/${NUOC}`]],
+    ["quantri", ["/viec/thanh-vien?trang=2", "/viec/thanh-vien/0"], ["/viec/thanh-vien?trang=2", "/viec"]],
+    ["quantri", ["/viec/thanh-vien", "/viec/thanh-vien/nhat-ky"], ["/viec/thanh-vien", "/viec"]],
+    ["quantri", ["/viec", "/viec/phong", `/viec/phong/${NUOC}`], ["/viec/phong", "/viec"]],
+    ["quantri", ["/viec", "/viec/loai"], ["/viec"]],
+  ];
+  const lui = (p) => p.locator('main a[aria-label^="Quay lại"]');
+  const o = (p) => { const u = new URL(p.url()); return u.pathname + u.search; };
+  for (const rong of [1280, 390]) {
+    const may = { mai: await vao("mai", undefined, rong), nam: await vao("nam", undefined, rong), quantri: await vao("quantri", undefined, rong) };
+    for (const [ai, di, ve, chi] of DUONG) {
+      if (chi && chi !== rong) continue;
+      const p = may[ai], sai = [];
+      await p.goto(di[0]);
+      try {
+        for (const d of di.slice(1)) {
+          const l = p.locator(`main a[href*="${d}"]:visible`).first(), h = await l.getAttribute("href");
+          await l.click();
+          await p.waitForURL((u) => u.pathname + u.search === h);
+        }
+        for (const v of ve) {
+          const ten = await lui(p).getAttribute("aria-label");
+          await lui(p).click();
+          await p.waitForURL((u) => (u.pathname + u.search).endsWith(v)).catch(() => sai.push(`${ten} về ${o(p)}, cần ${v}`));
+          if (sai.length) break;
+        }
+      } catch (e) { sai.push(`kẹt ở ${o(p)}: ${String(e).slice(0, 160)}`); }
+      chk(`Quay lại đúng (${ai}, ${rong}): ${di.map((x) => x.replace(/0000000\d-[0-9a-f-]+/, "…")).join(" → ")}`, !sai.length, sai.join("; "));
+    }
+  }
+  const p = await vao("mai");
+  await p.goto("/viec/da-dang");
+  await p.locator(`main a[href="${D}/theo-doi"]:visible`).click();
+  await p.waitForURL("**/theo-doi");
+  chk("Nút ghi tên trang vừa mở", (await lui(p).innerText()).trim() === "Đã xuất bản");
+  await p.reload();
+  chk("Tải lại trang vẫn nhớ", await p.locator('main a[aria-label="Quay lại: Đã xuất bản"]').waitFor().then(() => true, () => false));
+  await p.goto(`/phong/${NUOC}`);
+  await p.locator('main a[href*="/tai-lieu/"]:visible').first().click();
+  await p.waitForURL("**/tai-lieu/**");
+  chk("Đi từ trang phòng thì nút ghi tên phòng", await p.locator('main a[aria-label="Quay lại: Dự án Nước sạch"]').waitFor().then(() => true, () => false));
+  const q = await vao("mai");
+  await q.goto("/tat-ca");
+  await q.goto(`${D}/theo-doi`);
+  chk("Gõ thẳng địa chỉ thì nút về nơi mặc định, không theo dấu đường cũ", await q.locator('main a[aria-label="Quay lại: Tài liệu"]').waitFor().then(() => true, () => false));
+});
+
 await nhom("Tiếng Anh và điện thoại", async () => {
   await mai.goto("/");
   await mai.getByLabel("Ngôn ngữ").first().selectOption("en");

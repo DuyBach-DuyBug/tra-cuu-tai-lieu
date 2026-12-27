@@ -1,5 +1,4 @@
 "use client";
-import Link from "@/thanh-phan/lien-ket";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Chon, PhamVi } from "@/lib/kieu";
@@ -10,11 +9,13 @@ import { LoiBao, LoiODuoi } from "@/thanh-phan/chung";
 import { baoXong, useLam } from "@/thanh-phan/lam";
 import { useT } from "@/thanh-phan/ngon-ngu";
 import { veO } from "@/thanh-phan/o-nhap";
+import { NutHuy, useVe } from "@/thanh-phan/duong-ve";
 
 export function FormNguoiXem({ id, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { id: string; pvGoc: PhamVi; xemGoc: Chon; ds: MucChon[]; phong: string; rieng: boolean; nguoi: string }) {
   const t = useT();
   const duong = useRouter();
   const { dang, lam } = useLam();
+  const { ve } = useVe(`/tai-lieu/${id}?tu=viec`);
   const [pv, datPv] = useState<PhamVi | null>(pvGoc);
   const [xem, datXem] = useState(xemGoc);
   const [hieu, datHieu] = useState(false);
@@ -29,7 +30,7 @@ export function FormNguoiXem({ id, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { i
       lam(() => doiNguoiXem(id, pv!, xem), (kq) => {
         if (!kq.ok) return datLoi(kq), veO(kq.ma);
         baoXong(t("Đã lưu người được xem"));
-        duong.push(`/tai-lieu/${id}?tu=viec`);
+        duong.push(ve);
       });
     }}>
       <ChonXem pv={pv} doiPv={(x) => (datPv(x), datLoi(null))} xem={xem} doiXem={(x) => (datXem(x), datLoi(null))} ds={ds} loiXem={loi?.ma === "xem" ? loi.loi : undefined} phongRieng={rieng ? phong : undefined}
@@ -43,7 +44,7 @@ export function FormNguoiXem({ id, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { i
       )}
       <p className="phu">{t("Có hiệu lực ngay khi lưu. Người bị bỏ ra sẽ không tìm thấy tài liệu này nữa.")}</p>
       {loi && loi.ma !== "xem" && loi.ma !== "hieu" && <LoiBao>{loi.loi}</LoiBao>}
-      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang || !doi}>{t("Lưu")}</button><Link href={`/tai-lieu/${id}?tu=viec`} className="nut nut-phu">{t("Hủy")}</Link></div>
+      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang || !doi}>{t("Lưu")}</button><NutHuy href={`/tai-lieu/${id}?tu=viec`} /></div>
     </form>
   );
 }

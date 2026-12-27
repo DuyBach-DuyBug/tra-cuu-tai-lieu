@@ -2,6 +2,7 @@ import Link from "@/thanh-phan/lien-ket";
 import { layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { NhanPhong } from "@/thanh-phan/chung";
+import { GhiDuong } from "@/thanh-phan/duong-ve";
 import { GiuPhien } from "@/thanh-phan/giu-phien";
 import { BaoXong } from "@/thanh-phan/lam";
 import { Menu, type Tab } from "@/thanh-phan/menu";
@@ -20,6 +21,7 @@ export default async function KhungTrong({ children }: { children: React.ReactNo
   return (
     <div className="cao-het md:grid md:grid-cols-[250px_minmax(0,1fr)]">
       <GiuPhien />
+      <GhiDuong />
       <a href="#noi-dung" className="nut nut-chinh fixed top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">{t("Đến nội dung chính")}</a>
       <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto bg-khung px-3.5 py-6 text-white md:flex print:hidden">
         <p className="px-4 text-[18px] font-bold">{t("Tài liệu nội bộ")}</p>

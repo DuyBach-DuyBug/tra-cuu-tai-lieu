@@ -1,5 +1,4 @@
 "use client";
-import Link from "@/thanh-phan/lien-ket";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { xoaTaiLieu } from "@/lib/thao-tac";
@@ -7,6 +6,7 @@ import { LoiBao } from "@/thanh-phan/chung";
 import { baoXong, useLam } from "@/thanh-phan/lam";
 import { useT } from "@/thanh-phan/ngon-ngu";
 import { ONhap, veO } from "@/thanh-phan/o-nhap";
+import { NutHuy } from "@/thanh-phan/duong-ve";
 
 export function FormXoa({ id, batBuoc }: { id: string; batBuoc: boolean }) {
   const t = useT();
@@ -26,7 +26,7 @@ export function FormXoa({ id, batBuoc }: { id: string; batBuoc: boolean }) {
     }}>
       <ONhap id="ly-do" nhan={batBuoc ? t("Lý do") : t("Lý do (không bắt buộc)")} batBuoc={batBuoc} maxLength={300} placeholder={t("Ví dụ: đã gộp vào tài liệu khác")} value={lyDo} loi={loi.o} onChange={(e) => (datLyDo(e.target.value), datLoi({ o: "", chung: "" }))} />
       <LoiBao>{loi.chung}</LoiBao>
-      <div className="flex flex-wrap justify-between gap-3 md:justify-end"><Link href={`/tai-lieu/${id}?tu=viec`} className="nut nut-phu">{t("Hủy")}</Link><button className="nut nut-xoa" disabled={dang}>{t("Xóa tài liệu")}</button></div>
+      <div className="flex flex-wrap justify-between gap-3 md:justify-end"><NutHuy href={`/tai-lieu/${id}?tu=viec`} /><button className="nut nut-xoa" disabled={dang}>{t("Xóa tài liệu")}</button></div>
     </form>
   );
 }

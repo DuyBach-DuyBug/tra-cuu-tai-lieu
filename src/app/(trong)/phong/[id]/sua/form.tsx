@@ -1,5 +1,4 @@
 "use client";
-import Link from "@/thanh-phan/lien-ket";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { luuTrangPhong } from "@/lib/thao-tac";
@@ -8,6 +7,7 @@ import { LoiBao } from "@/thanh-phan/chung";
 import { HopThoai } from "@/thanh-phan/hop-thoai";
 import { baoXong, useLam } from "@/thanh-phan/lam";
 import { useT } from "@/thanh-phan/ngon-ngu";
+import { NutHuy } from "@/thanh-phan/duong-ve";
 
 const kd = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 export function FormTrangPhong({ id, gioiThieu, dau, ds }: { id: string; gioiThieu: string; dau: string[]; ds: { id: string; ten: string; phong: string | null }[] }) {
@@ -46,7 +46,7 @@ export function FormTrangPhong({ id, gioiThieu, dau, ds }: { id: string; gioiThi
         <button type="button" className="nut nut-phu justify-self-start" onClick={() => (datQ(""), datMo(true))}><BieuTuong ten="them" />{t("Thêm tài liệu")}</button>
       </section>
       <LoiBao>{loi}</LoiBao>
-      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang}>{t("Lưu")}</button><Link href={`/phong/${id}`} className="nut nut-phu">{t("Hủy")}</Link></div>
+      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang}>{t("Lưu")}</button><NutHuy href={`/phong/${id}`} /></div>
       <HopThoai mo={mo} dong={() => datMo(false)} tieuDe={t("Thêm tài liệu vào Đọc trước")}>
         <input type="search" autoFocus className="o" aria-label={t("Tìm tài liệu")} placeholder={t("Tìm tài liệu")} value={q} onChange={(e) => datQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} />
         <ul className="grid max-h-[50dvh] overflow-y-auto">

@@ -7,6 +7,7 @@ import { useLam } from "@/thanh-phan/lam";
 import { useT } from "@/thanh-phan/ngon-ngu";
 import { ONhap, veO } from "@/thanh-phan/o-nhap";
 import { ChonVai, MatKhauTam, type PhongChon } from "../chon-vai";
+import { NutHuy } from "@/thanh-phan/duong-ve";
 
 const O = ["ten", "dn", "phong"];
 export function FormThem({ phong, duyet }: { phong: PhongChon[]; duyet: boolean }) {
@@ -41,7 +42,7 @@ export function FormThem({ phong, duyet }: { phong: PhongChon[]; duyet: boolean 
       <ONhap id="dn" nhan={t("Tên đăng nhập")} batBuoc maxLength={50} value={dn} loi={cua("dn")} placeholder={t("Ví dụ: chau.ngo")} phu={t("Không đổi được sau khi tạo.")} onChange={(e) => (datDn(e.target.value), datLoi(null))} autoCapitalize="none" autoComplete="off" spellCheck={false} />
       <ChonVai phong={phong} vai={vai} goc={[]} doi={(v) => (datVai(v), datLoi(null))} duyet={duyet} loi={cua("phong")} batBuoc />
       {loi && !O.includes(ma!) && <LoiBao>{loi.loi}</LoiBao>}
-      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang}>{t("Tạo tài khoản")}</button><Link href="/viec/thanh-vien" className="nut nut-phu">{t("Hủy")}</Link></div>
+      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang}>{t("Tạo tài khoản")}</button><NutHuy href="/viec/thanh-vien" /></div>
     </form>
   );
 }

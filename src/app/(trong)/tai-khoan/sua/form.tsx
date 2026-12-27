@@ -1,5 +1,4 @@
 "use client";
-import Link from "@/thanh-phan/lien-ket";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { TEN_GIOI_TINH } from "@/lib/kieu";
@@ -9,6 +8,7 @@ import { LoiBao } from "@/thanh-phan/chung";
 import { baoXong, useLam } from "@/thanh-phan/lam";
 import { useT } from "@/thanh-phan/ngon-ngu";
 import { OChon, ONgay, ONhap, veO } from "@/thanh-phan/o-nhap";
+import { NutHuy } from "@/thanh-phan/duong-ve";
 
 const O = ["ngay-sinh", "sdt", "email"];
 export function FormHoSo({ c }: { c: CaNhan }) {
@@ -39,7 +39,7 @@ export function FormHoSo({ c }: { c: CaNhan }) {
       {loi && !O.includes(loi.ma) && <LoiBao>{loi.loi}</LoiBao>}
       <div className="flex gap-3">
         <button className="nut nut-chinh" disabled={dang}>{t("Lưu")}</button>
-        <Link href="/tai-khoan" className="nut nut-phu">{t("Hủy")}</Link>
+        <NutHuy href="/tai-khoan" />
       </div>
     </form>
   );

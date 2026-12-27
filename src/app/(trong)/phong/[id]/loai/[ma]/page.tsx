@@ -7,6 +7,7 @@ import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { danhSach, docLoc, dsLoai, dsPhong } from "@/lib/truy-van";
 import { DauTrang, NhanPhong } from "@/thanh-phan/chung";
+import { TenTrang } from "@/thanh-phan/duong-ve";
 import { DanhSachTaiLieu } from "@/thanh-phan/phan-trang";
 
 export const generateMetadata = () => tieuDe("Phòng");
@@ -26,6 +27,7 @@ export default async function TheoLoai({ params, searchParams }: PageProps<"/pho
   if (!kq) notFound();
   return (
     <div className="grid gap-4">
+      <TenTrang duong={`/phong/${id}/loai/${kq.l.ma}`} ten={kq.l.ten} />
       <DauTrang ve={`/phong/${id}`} veTen={kq.g.ten} ten={tenLoai(t, kq.l.ten)} t={t} />
       <div><NhanPhong ten={kq.g.ten} mau={kq.g.mau} rieng={kq.g.rieng_tu} t={t} /></div>
       <DanhSachTaiLieu ds={kq.ds} tong={kq.tong} loc={loc} goc={`/phong/${id}/loai/${ma}`} tu="phong" t={t} nn={nn} />
