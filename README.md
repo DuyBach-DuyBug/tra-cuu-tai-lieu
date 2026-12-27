@@ -66,5 +66,5 @@ Muốn làm lại từ đầu: vào `quantri`, Việc của tôi, Thành viên, 
 
 - `npm run kieu`: kiểm tra kiểu dữ liệu.
 - `npm run kiem-chu`: mọi câu tiếng Việt trên giao diện đều có bản tiếng Anh.
-- `npm run test:du-lieu`: 341 phép thử về quyền và quy tắc trong database.
+- `npm run test:du-lieu`: 363 phép thử về quyền và quy tắc trong database.
 - `npm run test:app`: bấm thử app thật bằng trình duyệt, chạy sau `npm run build`. Đặt `CHROMIUM` nếu máy không có Chrome.

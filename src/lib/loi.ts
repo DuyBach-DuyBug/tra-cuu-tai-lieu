@@ -34,6 +34,7 @@ const CAU: Record<string, string> = {
   BAN_NHAP_TRONG: "Bản nháp cần có tên, nội dung hoặc file.",
   KHONG_CO_THAY_DOI: "Không có thay đổi nào để xuất bản.",
   NGUOI_KHONG_PHU_HOP: "Người này không thuộc phòng đã chọn hoặc không còn dùng app. Hãy chọn người khác.",
+  CAN_BAN_GIAO: "Người này còn phụ trách tài liệu ở phòng không có trưởng phòng khác. Phòng Nhân sự cần chọn người nhận ở trang Sửa thành viên trước.",
   DA_CO_DE_NGHI: "Đã có một đề nghị đang chờ.",
   DE_NGHI_DA_XONG: "Đề nghị này đã được xử lý.",
   CAN_NGUOI_KHAC_DONG_Y: "Việc này cần một người khác đồng ý.",

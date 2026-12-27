@@ -12,9 +12,9 @@ import { ChonLoc } from "./loc";
 
 export const generateMetadata = () => tieuDe("Nhật ký thay đổi quyền");
 
-type K = { id: number; viec: string; luc: Date; ai: string | null; nguoi: string | null; phong: string | null; ct: { ten?: string; vai_tro?: VaiTro | null; ly_do?: string; bat?: boolean; ket_qua?: string; tu?: { ten: string; rieng_tu: boolean }; sang?: { ten: string; rieng_tu: boolean } } };
+type K = { id: number; viec: string; luc: Date; ai: string | null; nguoi: string | null; phong: string | null; ct: { ten?: string; nhan_ten?: string; so?: number; vai_tro?: VaiTro | null; ly_do?: string; bat?: boolean; ket_qua?: string; tu?: { ten: string; rieng_tu: boolean }; sang?: { ten: string; rieng_tu: boolean } } };
 const NHOM: Record<string, string[]> = {
-  xoa: ["quyen.xoa", "quyen.de_nghi_xoa", "quyen.dung_xoa", "quyen.khoi_phuc"], vai: ["quyen.vai_tro", "quyen.de_nghi_truong_phong", "quyen.duyet_truong_phong", "quyen.quan_tri", "quyen.sua_ten"],
+  xoa: ["quyen.xoa", "quyen.de_nghi_xoa", "quyen.dung_xoa", "quyen.khoi_phuc"], vai: ["quyen.vai_tro", "quyen.de_nghi_truong_phong", "quyen.duyet_truong_phong", "quyen.quan_tri", "quyen.sua_ten", "quyen.ban_giao"],
   phong: ["quyen.them_phong", "quyen.sua_phong", "quyen.xoa_phong", "quyen.de_nghi_xoa_phong", "quyen.dong_y_xoa_phong", "quyen.dung_xoa_phong", "quyen.khoi_phuc_phong"], mk: ["quyen.cap_lai_mat_khau"],
 };
 function viet(k: K, t: T) {
@@ -22,6 +22,7 @@ function viet(k: K, t: T) {
   const tuChoi = k.ct.ket_qua === "da_huy" ? "Hủy" : "Từ chối";
   const cau: Record<string, () => string> = {
     "quyen.vai_tro": () => (k.ct.vai_tro ? t("Đặt {ten} là {vai} của {phong}", { ten, vai: t(TEN_VAI_TRO[k.ct.vai_tro]).toLowerCase(), phong }) : t("Đưa {ten} ra khỏi {phong}", { ten, phong })),
+    "quyen.ban_giao": () => t("Bàn giao {n} tài liệu của {ten} ở {phong} cho {nhan}", { n: k.ct.so ?? 0, ten, phong, nhan: k.ct.nhan_ten ?? "" }),
     "quyen.de_nghi_truong_phong": () => t("Đề nghị {ten} làm trưởng phòng {phong}", { ten, phong }),
     "quyen.duyet_truong_phong": () => (k.ct.ket_qua === "da_duyet" ? t("Duyệt {ten} làm trưởng phòng {phong}", { ten, phong }) : t(tuChoi === "Hủy" ? "Hủy đề nghị {ten} làm trưởng phòng {phong}" : "Từ chối {ten} làm trưởng phòng {phong}", { ten, phong })),
     "quyen.xoa": () => t("Xóa {ten}", { ten }) + ly, "quyen.de_nghi_xoa": () => t("Đề nghị xóa {ten}", { ten }) + ly,

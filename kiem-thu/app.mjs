@@ -435,6 +435,42 @@ await nhom("Quản trị viên", async () => {
   }
 });
 
+await nhom("Bàn giao", async () => {
+  const mo = async (p, dn, ten) => {
+    await p.goto("/viec/thanh-vien");
+    await p.getByLabel("Tìm thành viên").fill(dn);
+    await lienKet(p, `Sửa ${ten}`).click();
+    await p.getByRole("heading", { name: "Thao tác khác" }).waitFor();
+  };
+  await mo(ha, "hoa.nguyen", "Nguyễn Thị Hoa");
+  await ha.getByLabel("Vai trò").first().selectOption({ label: "Thành viên" });
+  await nut(ha, "Lưu").click();
+  chk("Trưởng phòng xuống thành viên không cần bàn giao", await co(ha, "Đã lưu"));
+  await mo(oanh, "cuong.pham", "Phạm Văn Cường");
+  chk("Phòng không còn trưởng phòng: hiện số tài liệu cần bàn giao, không hiện tên", (await co(oanh, /Phòng Hành chính: \d+ tài liệu đang do Phạm Văn Cường phụ trách/)) && (await khong(oanh, "Hướng dẫn nhận thư từ")));
+  await oanh.getByRole("button", { name: /^Đề nghị xóa thành viên/ }).click();
+  await hop(oanh).getByLabel("Lý do").fill("Nghỉ việc");
+  await nut(hop(oanh), "Gửi đề nghị").click();
+  chk("Chưa bàn giao thì không xóa được", await co(oanh, /Phòng Nhân sự cần chọn người nhận/));
+  await nut(hop(oanh), "Hủy").click();
+  const chon = oanh.getByLabel("Người nhận");
+  const ds = await chon.locator("option").allTextContents();
+  chk("Gợi ý người trong phòng, chưa đến Phòng Nhân sự", ds.includes("Nguyễn Thị Hoa") && !ds.some((x) => x.includes("Phòng Nhân sự")), ds.join(", "));
+  if (process.env.ANH) await oanh.screenshot({ path: `${process.env.ANH}/ban-giao.png`, fullPage: true });
+  await chon.selectOption({ label: "Nguyễn Thị Hoa" });
+  await nut(oanh, "Bàn giao").click();
+  if (process.env.ANH) await oanh.screenshot({ path: `${process.env.ANH}/ban-giao-hoi.png` });
+  await nut(hop(oanh), "Bàn giao").click();
+  chk("Bàn giao xong", await co(oanh, /Đã bàn giao \d+ tài liệu/));
+  await oanh.getByRole("heading", { name: "Bàn giao tài liệu" }).waitFor({ state: "detached" });
+  await oanh.getByRole("button", { name: /^Đề nghị xóa thành viên/ }).click();
+  await hop(oanh).getByLabel("Lý do").fill("Nghỉ việc");
+  await nut(hop(oanh), "Gửi đề nghị").click();
+  chk("Bàn giao rồi thì gửi đề nghị xóa được", await co(oanh, "Đã gửi đề nghị xóa"));
+  await oanh.goto("/viec/thanh-vien/nhat-ky?loai=vai");
+  chk("Nhật ký ghi việc bàn giao", await co(oanh, /Bàn giao \d+ tài liệu của Phạm Văn Cường ở Phòng Hành chính cho Nguyễn Thị Hoa/));
+});
+
 await nhom("File lớn", async () => {
   // PDF thật 7 MB: một trang cộng một khối dữ liệu đi kèm
   const { PDFDocument } = await import("pdf-lib");
