@@ -1,6 +1,7 @@
 "use client";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useRef, useState } from "react";
+import { layBoDoc } from "@/lib/bo-doc-pdf";
 import { batDauCho } from "@/lib/cho";
 import { ngay, gio } from "@/lib/ngay";
 import { dongXem, moTaiLieu, xacNhanDaDoc } from "@/lib/thao-tac";
@@ -37,6 +38,9 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
     (async () => {
       datLoi("");
       datHetGio(false);
+      // Tải bộ đọc cùng lúc với tài liệu, không đợi xong cái này mới tới cái kia
+      const choBoDoc = layBoDoc();
+      choBoDoc.catch(() => {});
       const mo = kho ? null : await moTaiLieu(taiLieu, ban);
       if (mo && !mo.ok) return void (bo || datLoi(mo.loi));
       ma = mo?.ma ?? null;
@@ -44,10 +48,7 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
       const f = await fetch(`/api/tep/${ban}${kho ? "?kho" : ma ? `?ma=${ma}` : ""}`, { cache: "no-store" });
       if (bo) return;
       if (!f.ok) return datLoi(t("Không mở được tài liệu này. Bạn thử lại sau ít phút."));
-      // Bộ đọc PDF nằm trong chính app, không tải từ nơi khác
-      const duong = "/pdf/pdf.min.mjs";
-      const boDoc: typeof import("pdfjs-dist") = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ duong);
-      boDoc.GlobalWorkerOptions.workerSrc = "/pdf/pdf.worker.min.mjs";
+      const boDoc = await choBoDoc;
       tl = await boDoc.getDocument({ data: await f.arrayBuffer(), cMapUrl: "/pdf/cmaps/", cMapPacked: true, standardFontDataUrl: "/pdf/standard_fonts/", wasmUrl: "/pdf/wasm/" }).promise;
       if (bo) return void tl.loadingTask.destroy();
       if (ma && mo) {

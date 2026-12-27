@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/thanh-phan/lien-ket";
 import { MOI_TRANG } from "@/lib/kieu";
 import type { T } from "@/lib/ngon-ngu";
 import type { DongTaiLieu, Loc } from "@/lib/truy-van";

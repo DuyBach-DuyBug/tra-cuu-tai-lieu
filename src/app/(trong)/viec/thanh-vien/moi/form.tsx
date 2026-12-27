@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/thanh-phan/lien-ket";
 import { useState } from "react";
 import { taoTaiKhoan, type VaiPhong } from "@/lib/thao-tac-tai-khoan";
 import { LoiBao } from "@/thanh-phan/chung";

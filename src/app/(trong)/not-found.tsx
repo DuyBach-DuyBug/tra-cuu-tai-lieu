@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/thanh-phan/lien-ket";
 import { layT } from "@/lib/ngon-ngu-may-chu";
 
 /** Tài liệu không còn và tài liệu không được xem dùng chung một câu, để không lộ tài liệu kín có tồn tại. */

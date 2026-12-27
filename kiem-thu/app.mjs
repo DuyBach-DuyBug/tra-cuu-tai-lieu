@@ -485,6 +485,39 @@ await nhom("Hiệu ứng khi chờ", async () => {
   await xem("Đăng nhập", () => nhap(p, "mai"), p.locator("form button.nut-chinh"));
 });
 
+await nhom("Tải nhanh", async () => {
+  const p = await vao("nam");
+  const tab = (ten) => p.locator("nav:visible a", { hasText: ten }).first();
+  const toi = (d) => p.waitForFunction((x) => location.pathname === x && !document.querySelector(".xuong-song"), d);
+  await p.goto("/");
+  await p.waitForLoadState("networkidle");
+  const goi = [];
+  p.on("request", (r) => r.url().includes("_rsc") && goi.push(r.url()));
+  for (const [ten, d] of [["Phòng", "/phong"], ["Tài khoản", "/tai-khoan"], ["Phòng", "/phong"], ["Trang chủ", "/"]]) {
+    await tab(ten).click();
+    await toi(d);
+  }
+  chk("Chuyển giữa các trang chính không phải gọi lại máy chủ", goi.length === 0, `${goi.length} lần`);
+  const so = async () => Number(((await tab("Thông báo").innerText()).match(/\d+/) ?? [0])[0]);
+  const truoc = await so();
+  await tab("Thông báo").click();
+  await toi("/thong-bao");
+  await p.waitForTimeout(1500);
+  const sau = await so();
+  chk("Xem thông báo xong thì số đỏ giảm ngay", sau < truoc, `${truoc} → ${sau}`);
+  await tab("Trang chủ").click();
+  await toi("/");
+  chk("Về trang chủ không hiện lại số cũ", (await so()) === sau);
+  await p.goto("/tai-khoan");
+  const ten = p.locator("main");
+  await p.waitForLoadState("networkidle");
+  await p.goto("/tai-khoan/sua");
+  await p.locator("#dc").fill("Số 9, đường Mới");
+  await nut(p, "Lưu").click();
+  await toi("/tai-khoan");
+  chk("Vừa lưu xong thì thấy ngay nội dung mới", await co(ten, "Số 9, đường Mới"));
+});
+
 await nhom("Tiếng Anh và điện thoại", async () => {
   await mai.goto("/");
   await mai.getByLabel("Ngôn ngữ").first().selectOption("en");

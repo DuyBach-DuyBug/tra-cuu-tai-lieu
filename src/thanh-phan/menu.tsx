@@ -8,7 +8,7 @@ export type Tab = { ten: string; ve: string; bt: TenBieuTuong; so?: number };
 /** Trang con không có tab riêng thì sáng tab mà người dùng đã đi từ đó vào. */
 const TU: Record<string, string> = { phong: "/phong", "thong-bao": "/thong-bao", viec: "/viec" };
 
-/** Một danh sách tab dùng chung: cột bên trái trên máy tính, thanh dưới trên điện thoại. */
+/** Tải sẵn cả năm trang để bấm là hiện ngay. Một danh sách tab dùng chung: cột bên trái trên máy tính, thanh dưới trên điện thoại. */
 export function Menu({ tab, doc }: { tab: Tab[]; doc?: boolean }) {
   const t = useT();
   const [, goc, , con] = usePathname().split("/");
@@ -22,7 +22,7 @@ export function Menu({ tab, doc }: { tab: Tab[]; doc?: boolean }) {
           ? `flex min-h-12 items-center gap-3 rounded-[10px] px-4 text-[16px] ${chon ? "bg-nen font-bold text-muc hover:text-muc" : "font-medium text-white hover:bg-white/10 hover:text-white"}`
           : `flex flex-col items-center justify-center gap-1 border-t-4 px-0.5 text-center text-[12px] leading-tight ${chon ? "border-nhan font-semibold text-nhan" : "border-transparent font-medium text-phu"}`;
         return (
-          <Link key={m.ve} href={m.ve} aria-current={chon ? "page" : undefined} className={`no-underline ${kieu}`}>
+          <Link key={m.ve} href={m.ve} prefetch aria-current={chon ? "page" : undefined} className={`no-underline ${kieu}`}>
             <span className="relative">
               <BieuTuong ten={m.bt} co={22} />
               {!!m.so && !doc && <SoMoi so={m.so} nhan={t("mới")} className="absolute -top-2.5 left-3" />}

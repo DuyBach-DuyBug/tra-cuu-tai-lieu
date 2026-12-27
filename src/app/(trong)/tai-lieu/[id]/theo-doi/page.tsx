@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/thanh-phan/lien-ket";
 import { gio, ngay } from "@/lib/ngay";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { nhacXacNhan } from "@/lib/thao-tac";

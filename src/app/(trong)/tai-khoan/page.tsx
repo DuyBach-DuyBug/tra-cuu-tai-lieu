@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/thanh-phan/lien-ket";
 import { voiMayChu, voiPhien } from "@/lib/csdl";
 import { TEN_GIOI_TINH, TEN_VAI_TRO } from "@/lib/kieu";
 import { ngay } from "@/lib/ngay";

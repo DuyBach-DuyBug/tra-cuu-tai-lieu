@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/thanh-phan/lien-ket";
 import { layT } from "@/lib/ngon-ngu-may-chu";
 
 export default async function KhongThay() {

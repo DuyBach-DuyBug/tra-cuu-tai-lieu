@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/thanh-phan/lien-ket";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { luuTrangPhong } from "@/lib/thao-tac";

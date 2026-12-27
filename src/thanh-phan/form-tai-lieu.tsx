@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/thanh-phan/lien-ket";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Chon, KetQua, PhamVi } from "@/lib/kieu";
