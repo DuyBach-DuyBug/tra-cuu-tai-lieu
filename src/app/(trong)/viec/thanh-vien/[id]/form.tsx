@@ -2,7 +2,7 @@
 import Link from "@/thanh-phan/lien-ket";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { capLaiMatKhau, khoiPhucThanhVien, luuTaiKhoan, type VaiPhong, xoaThanhVien } from "@/lib/thao-tac-tai-khoan";
+import { banGiao, type CanBanGiao, capLaiMatKhau, khoiPhucThanhVien, luuTaiKhoan, type VaiPhong, xoaThanhVien } from "@/lib/thao-tac-tai-khoan";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
 import { LoiBao } from "@/thanh-phan/chung";
 import { HopThoai } from "@/thanh-phan/hop-thoai";
@@ -15,7 +15,7 @@ import { ChonVai, MatKhauTam, type PhongChon } from "../chon-vai";
 type U = { id: string; ten: string; mau: boolean; qt: boolean; sai: string | null; cho: boolean; vai: VaiPhong[]; nguoiDuyet: string };
 const DONG = "flex w-full items-center gap-4 rounded-xl border bg-white p-4 text-left hover:shadow-md";
 
-type P = { u: U; phong: PhongChon[]; quanTri: boolean; duyet: boolean };
+type P = { u: U; phong: PhongChon[]; giao: CanBanGiao[]; quanTri: boolean; duyet: boolean };
 /** Giữ hộp mật khẩu tạm ở ngoài hai form: khôi phục xong trang vẽ lại thành form sửa mà mật khẩu vẫn còn hiện. */
 export function KhungThanhVien({ daXoa, ...p }: P & { daXoa: boolean }) {
   const t = useT();
@@ -30,7 +30,7 @@ export function KhungThanhVien({ daXoa, ...p }: P & { daXoa: boolean }) {
   );
 }
 
-function FormSua({ u, phong, quanTri, duyet, datMk }: P & { datMk: (mk: string) => void }) {
+function FormSua({ u, phong, giao, quanTri, duyet, datMk }: P & { datMk: (mk: string) => void }) {
   const t = useT();
   const duong = useRouter();
   const { dang, lam } = useLam();
@@ -62,6 +62,13 @@ function FormSua({ u, phong, quanTri, duyet, datMk }: P & { datMk: (mk: string) 
         {loi && !["ten", "phong"].includes(loi.ma) && <LoiBao>{loi.loi}</LoiBao>}
         <div className="flex gap-3"><button className="nut nut-chinh min-w-32" disabled={dang}>{t("Lưu")}</button><Link href="/viec/thanh-vien" className="nut nut-phu">{t("Hủy")}</Link></div>
       </form>
+      {giao.length > 0 && (
+        <section className="grid gap-3 border-t border-vien pt-5">
+          <h2>{t("Bàn giao tài liệu")}</h2>
+          <p className="phu">{t("Chọn người nhận trước khi đưa {ten} ra khỏi phòng hoặc xóa. Nếu {ten} chỉ thôi làm trưởng phòng mà vẫn ở lại phòng thì không cần bàn giao.", { ten: u.ten })}</p>
+          {giao.map((g) => <BanGiao key={g.phong_id} u={u} g={g} />)}
+        </section>
+      )}
       <section className="grid gap-3 border-t border-vien pt-5">
         <h2>{t("Thao tác khác")}</h2>
         <NutXacNhan className={`${DONG} border-vien`} tieuDe={t("Cấp lại mật khẩu cho {ten}?", { ten: u.ten })} dongY={t("Cấp lại mật khẩu")}
@@ -79,6 +86,43 @@ function FormSua({ u, phong, quanTri, duyet, datMk }: P & { datMk: (mk: string) 
             viec={xoaThanhVien.bind(null, u.id)} xong={quanTri ? t("Đã xóa thành viên") : t("Đã gửi đề nghị xóa")} ve="/viec/thanh-vien" />
         )}
       </section>
+    </div>
+  );
+}
+
+/** Phòng không có trưởng phòng khác: Nhân sự chọn người nhận. Chỉ hiện số lượng vì Nhân sự có thể không được xem tên tài liệu. */
+function BanGiao({ u, g }: { u: U; g: CanBanGiao }) {
+  const t = useT();
+  const { dang, lam } = useLam();
+  const [nhan, datNhan] = useState("");
+  const [mo, datMo] = useState(false);
+  const [loi, datLoi] = useState("");
+  const o = `nhan-${g.phong_id}`, tenNhan = g.nguoi.find((n) => n.id === nhan)?.ten ?? "";
+  return (
+    <div className="grid gap-3 rounded-xl bg-can-nhat p-4">
+      <p>{t("{phong}: {n} tài liệu đang do {ten} phụ trách, phòng không có trưởng phòng khác.", { phong: g.phong, n: g.so, ten: u.ten })}</p>
+      {!g.duoc ? <p>{t("{ten} là trưởng phòng nên việc này cần trưởng phòng nhân sự làm.", { ten: u.ten })}</p>
+        : !g.nguoi.length ? <p>{t("Chưa có ai nhận được. Hãy thêm một người vào phòng này, hoặc nhờ quản trị viên bàn giao.")}</p> : (
+          <form className="grid gap-3" onSubmit={(e) => (e.preventDefault(), datLoi(""), datMo(true))}>
+            <div className="grid gap-1.5">
+              <label htmlFor={o} className="nhan-o bat-buoc">{t("Người nhận")}</label>
+              <select id={o} required className="o" value={nhan} onChange={(e) => datNhan(e.target.value)}>
+                <option value="" disabled>{t("Chọn người")}</option>
+                {g.nguoi.map((n) => <option key={n.id} value={n.id}>{n.nhan_su ? t("{ten} (Phòng Nhân sự)", { ten: n.ten }) : n.ten}</option>)}
+              </select>
+              {g.nguoi[0].nhan_su && <p className="phu">{t("Phòng này không còn ai khác nên người nhận là người của Phòng Nhân sự.")}</p>}
+            </div>
+            <button className="nut nut-chinh justify-self-start">{t("Bàn giao")}</button>
+          </form>
+        )}
+      <HopThoai mo={mo} dong={() => datMo(false)} tieuDe={t("Bàn giao {n} tài liệu cho {ten}?", { n: g.so, ten: tenNhan })}>
+        <p>{t("{nhan} thành người phụ trách và xem được các tài liệu này ngay. {ten} không còn sửa được, và không xem được nữa nếu không thuộc danh sách người xem.", { nhan: tenNhan, ten: u.ten })}</p>
+        <LoiBao>{loi}</LoiBao>
+        <div className="flex justify-end gap-3">
+          <button type="button" className="nut nut-phu" onClick={() => datMo(false)}>{t("Hủy")}</button>
+          <button type="button" className="nut nut-chinh" disabled={dang} onClick={() => lam(() => banGiao(u.id, g.phong_id, nhan), (kq) => (kq.ok ? (datMo(false), baoXong(t("Đã bàn giao {n} tài liệu", { n: kq.so }))) : datLoi(kq.loi)))}>{t("Bàn giao")}</button>
+        </div>
+      </HopThoai>
     </div>
   );
 }

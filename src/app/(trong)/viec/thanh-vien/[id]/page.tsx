@@ -4,7 +4,7 @@ import { dungMa, type TrangThai } from "@/lib/kieu";
 import { ngay } from "@/lib/ngay";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
-import type { VaiPhong } from "@/lib/thao-tac-tai-khoan";
+import type { CanBanGiao, VaiPhong } from "@/lib/thao-tac-tai-khoan";
 import { tieuDe } from "@/lib/tieu-de";
 import { dsPhong } from "@/lib/truy-van";
 import { DauTrang, Nhan } from "@/thanh-phan/chung";
@@ -26,10 +26,10 @@ export default async function SuaThanhVien({ params }: PageProps<"/viec/thanh-vi
         coalesce((select jsonb_agg(jsonb_build_object('phong',m.phong_id,'vaiTro',m.vai_tro) order by g.ten) from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id),'[]') vai,
         exists(select 1 from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id and m.vai_tro='truong_phong') la_truong
        from nguoi_dung n left join nguoi_dung a on a.id=n.nguoi_them left join nguoi_dung x on x.id=n.nguoi_xoa where n.id=$1 and sua_duoc_nguoi(n.id)`, [id]);
-    return u && { u, phong: await dsPhong(hoi) };
+    return u && { u, phong: await dsPhong(hoi), giao: u.tt === "da_xoa" ? [] : await hoi<CanBanGiao>("select * from can_ban_giao($1)", [id]) };
   });
   if (!kq || (kq.u.tt === "da_xoa" && !n.quanTri)) notFound();
-  const { u, phong } = kq;
+  const { u, phong, giao } = kq;
   const daXoa = u.tt === "da_xoa";
   const phu = daXoa ? `${t("Tên đăng nhập: {dn}", { dn: u.dn })}${u.xoa && u.xoa_luc ? ` · ${t("{ten} xóa ngày {ngay}", { ten: u.xoa, ngay: ngay(u.xoa_luc, nn) })}` : ""}`
     : `${u.ten} · ${t("Tên đăng nhập: {dn}", { dn: u.dn })}${u.them ? ` · ${t("{ten} thêm ngày {ngay}", { ten: u.them, ngay: ngay(u.them_luc, nn) })}` : ""}`;
@@ -37,7 +37,7 @@ export default async function SuaThanhVien({ params }: PageProps<"/viec/thanh-vi
     <div className="grid max-w-[640px] gap-5">
       <DauTrang ve="/viec/thanh-vien" veTen={t("Thành viên|nhiều")} ten={daXoa ? u.ten : t("Sửa thành viên")} phu={phu} t={t} />
       {daXoa && <div><Nhan kieu="den">{t("Đã xóa")}</Nhan></div>}
-      <KhungThanhVien daXoa={daXoa} u={{ ...u, nguoiDuyet: u.la_truong || !u.truong.length ? t("trưởng phòng nhân sự") : u.truong.join(", ") }} phong={phong} quanTri={n.quanTri} duyet={n.quanTri || n.truongNhanSu} />
+      <KhungThanhVien daXoa={daXoa} u={{ ...u, nguoiDuyet: u.la_truong || !u.truong.length ? t("trưởng phòng nhân sự") : u.truong.join(", ") }} phong={phong} giao={giao} quanTri={n.quanTri} duyet={n.quanTri || n.truongNhanSu} />
     </div>
   );
 }

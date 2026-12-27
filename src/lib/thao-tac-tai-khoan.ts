@@ -129,6 +129,7 @@ export async function suaHoSo(v: { gioiTinh: string; ngaySinh: string; sdt: stri
 
 // ===== Thành viên và phòng. Quyền được kiểm tra trong từng hàm của cơ sở dữ liệu =====
 export type VaiPhong = { phong: string; vaiTro: VaiTro };
+export type CanBanGiao = { phong_id: string; phong: string; so: number; duoc: boolean; nguoi: { id: string; ten: string; nhan_su: boolean }[] };
 const kiemVai = (q: VaiPhong[]) => {
   if (!q.length) throw new LoiO("phong", "Bạn chưa chọn phòng nào");
   if (!q.every((x) => dungMa(x.phong) && Object.hasOwn(TEN_VAI_TRO, x.vaiTro)) || new Set(q.map((x) => x.phong)).size !== q.length) throw new Error("THIEU_THONG_TIN");
@@ -194,6 +195,9 @@ export const capLaiMatKhau = async (u: string) => capMatKhau(u, "select cap_lai_
 export const khoiPhucThanhVien = async (u: string) => capMatKhau(u, "select khoi_phuc_thanh_vien($1)");
 export const xoaThanhVien = async (u: string, lyDo: string) =>
   lam(async (hoi) => (canMa(u), (await hoi<{ xong: boolean }>("select xoa_thanh_vien($1,$2) xong", [u, lyDo.slice(0, 300)]))[0]));
+
+export const banGiao = async (u: string, phong: string, nhan: string) =>
+  lam(async (hoi) => (canMa(u), canMa(phong), canMa(nhan), (await hoi<{ so: number }>("select ban_giao($1,$2,$3) so", [u, phong, nhan]))[0]));
 
 export type MauPhongMoi = { ten: string; loai: LoaiPhong; mau: MauPhong; rieng: boolean; truong: string };
 const kiemPhong = (v: MauPhongMoi) => {
