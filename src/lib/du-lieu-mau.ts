@@ -246,11 +246,3 @@ export async function napDuLieuMau(hoi: Hoi) {
   await nap(hoi, "tu_dong_nghia", [["xin tiền trước", "tạm ứng"], ["ứng tiền", "tạm ứng"], ["ứng trước", "tạm ứng"], ["xin nghỉ", "nghỉ phép"], ["hoàn tiền", "thanh toán"], ["mượn xe", "xe chung"], ["đặt xe", "xe chung"], ["nhân viên mới", "người mới"], ["phiếu xin tiền", "giấy đề nghị"]]
     .map(([a, b]) => ({ tu_thuong: a, tu_chuan: b })));
 }
-
-/** Xóa sạch rồi tạo lại dữ liệu mẫu. Cấu trúc bảng và quyền giữ nguyên. */
-export async function khoiPhucDuLieuMau(hoi: Hoi) {
-  await hoi(`truncate nguoi_dung,thong_tin_ca_nhan,phien_dang_nhap,phong,thanh_vien,loai_tai_lieu,tai_lieu,phien_ban,ban_nhap,sua_doi,duoc_xem,danh_sach_nhan,phien_xem,de_nghi_xoa_phong,de_nghi_truong_phong,
-    de_nghi_xoa_thanh_vien,thong_bao,xac_nhan,luot_xem,ho_so_sai,doc_truoc,bao_sai,nhat_ky,tu_khong_co,tu_dong_nghia,dang_nhap_sai,rieng.tep,rieng.tep_phan,rieng.tai_khoan cascade`);
-  await hoi("insert into loai_tai_lieu(ma,ten) values('quy_trinh','Quy trình'),('chinh_sach','Chính sách'),('bieu_mau','Biểu mẫu'),('huong_dan','Hướng dẫn')");
-  await napDuLieuMau(hoi);
-}

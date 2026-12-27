@@ -66,7 +66,6 @@ export default async function TaiLieu({ params, searchParams }: PageProps<"/tai-
         <TrinhXem key={b.id} taiLieu={d.id} ban={b.id} so={b.so} mat={mat} nguoi={n.ten} canXacNhan={conDung && b.can && !b.xong} />
         <div className="grid gap-3 lg:sticky lg:top-6">
           {!mat && <a href={`/api/tep/${b.id}?tai=1`} className={`nut ${quanLy ? "max-md:border-vien max-md:bg-white max-md:text-muc" : ""} nut-chinh`}><BieuTuong ten="tai" />{t("Tải về")}</a>}
-          {d.pham_vi === "gioi_han" && <p className="phu">{t("Lượt tải tài liệu này được ghi lại.")}</p>}
           {conDung && d.phu_trach_id !== n.id && <BaoSai id={d.id} />}
           {mat && <p className="phu">{d.quyet_xem ? t("Chỉ xem trong app, không tải. Mỗi lượt mở được ghi lại, người viết nhận thông báo.") : t("Chỉ xem trong app, không tải. Mỗi lần bạn mở, người viết nhận thông báo và lượt mở được ghi lại.")}</p>}
           {quanLy && (

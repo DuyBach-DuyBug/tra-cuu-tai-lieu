@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { type Hoi, voiMayChu, voiPhien } from "./csdl";
-import { khoiPhucDuLieuMau } from "./du-lieu-mau";
 import { dungMa, type KetQua, type LoaiPhong, type MauPhong, TEN_GIOI_TINH, TEN_VAI_TRO, type TrangThai, type VaiTro } from "./kieu";
 import { canMa, lam, lamTruoc, LoiO } from "./lam";
 import { baoLoi, dichLoi } from "./loi";
@@ -225,22 +224,3 @@ export const suaPhong = async (id: string, v: MauPhongMoi, doiTruong: boolean) =
 export const xoaPhong = async (id: string, lyDo: string) =>
   lam(async (hoi) => (canMa(id), { cho: !!(await hoi<{ d: string | null }>("select xoa_phong($1,$2) d", [id, lyDo.slice(0, 300)]))[0].d }));
 export const khoiPhucPhong = async (id: string, ten: string) => lam(async (hoi) => (canMa(id), await hoi("select khoi_phuc_phong($1,$2)", [id, ten.trim().slice(0, 100)]), {}));
-
-/** Chỉ quản trị viên của bản dùng thử: đưa mọi dữ liệu về như lúc đầu. */
-export async function khoiPhucMau(): Promise<KetQua> {
-  const t = await layT();
-  const phien = await docPhien();
-  const [q] = phien ? await voiPhien(phien, (hoi) => hoi<{ duoc: boolean }>("select la_quan_tri() duoc")) : [];
-  if (!phien || !q?.duoc) return baoLoi(t, "KHONG_CO_QUYEN");
-  try {
-    await voiMayChu(async (hoi) => {
-      await khoiPhucDuLieuMau(hoi);
-      // Mã của quản trị viên mẫu không đổi, nên giữ được phiên đang mở
-      await hoi("insert into phien_dang_nhap(id,nguoi_id) select $1,id from nguoi_dung where id=$2", [phien.sid, phien.sub]);
-    });
-  } catch (e) {
-    return dichLoi(t, e);
-  }
-  revalidatePath("/", "layout");
-  return { ok: true };
-}

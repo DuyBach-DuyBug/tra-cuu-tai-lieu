@@ -33,7 +33,7 @@ function Trong({ ds, dau, xong, dong }: { ds: MucChon[]; dau: Chon; xong: (c: Ch
             <fieldset key={l}>
               <legend className="phu py-1 font-semibold">{l === "phong" ? t("Phòng") : t("Người")}</legend>
               {nhom.map((x) => (
-                <label key={x.id} className="flex min-h-12 items-center gap-3 rounded-lg px-2 hover:bg-nen">
+                <label key={x.id} className="ml-5 flex min-h-12 items-center gap-3 border-l-2 border-vien pr-2 pl-4 hover:bg-nen">
                   <input type="checkbox" className="size-5 accent-nhan" checked={c[l].includes(x.id)} onChange={() => doi(x)} />
                   <span className="grid flex-1"><span className="font-medium">{x.ten}{x.rieng && ` (${t("riêng tư")})`}</span>{x.phu && <span className="text-[14px] text-phu">{x.phu}</span>}</span>
                 </label>
@@ -82,7 +82,7 @@ export function ChonXem({ pv, doiPv, xem, doiXem, ds, loiPv, loiXem, luon, phong
       <legend className="nhan-o bat-buoc mb-2">{t("Ai được xem?")}</legend>
       {(["chung", "gioi_han", "bao_mat"] as const).map((k, i) => (
         <label key={k} className={`flex gap-3 rounded-[10px] border-2 bg-white px-4 py-3 ${pv === k ? "border-nhan" : loiPv ? "border-loi" : "border-vien"}`}>
-          <input id={i ? undefined : "pv"} type="radio" name="pv" className="mt-0.5 size-5 shrink-0 accent-nhan" checked={pv === k} onChange={() => doiPv(k)} />
+          <input id={i ? undefined : "pv"} type="radio" name="pv" className="mt-0.5 size-5 shrink-0 accent-nhan" checked={pv === k} onChange={() => (doiPv(k), datMo(k !== "chung"))} />
           <span className="grid"><span className="font-semibold">{t(TEN_PHAM_VI[k])}</span><span className="phu">{t(MO_TA[k])}</span></span>
         </label>
       ))}

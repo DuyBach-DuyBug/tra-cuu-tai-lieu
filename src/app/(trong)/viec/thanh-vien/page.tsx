@@ -6,11 +6,10 @@ import { ngay } from "@/lib/ngay";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { quyetDinh } from "@/lib/thao-tac";
-import { khoiPhucMau } from "@/lib/thao-tac-tai-khoan";
 import { tieuDe } from "@/lib/tieu-de";
 import { DauTrang, Nhan, NhanPhong } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
-import { NutViec, NutXacNhan } from "@/thanh-phan/nut-viec";
+import { NutViec } from "@/thanh-phan/nut-viec";
 
 export const generateMetadata = () => tieuDe("Thành viên|nhiều");
 export const maxDuration = 60;
@@ -65,8 +64,6 @@ export default async function ThanhVien() {
         }))} />
       <div className="flex flex-wrap gap-3">
         <Link href="/viec/thanh-vien/nhat-ky" className="nut nut-phu">{t("Nhật ký thay đổi quyền")}</Link>
-        {n.quanTri && <NutXacNhan nut={t("Khôi phục dữ liệu mẫu")} xoa tieuDe={t("Đưa app về dữ liệu mẫu ban đầu?")} dongY={t("Khôi phục dữ liệu mẫu")} viec={khoiPhucMau} xong={t("Đã khôi phục dữ liệu mẫu")}
-          noiDung={<p>{t("Chỉ có trong bản dùng thử. Mọi tài liệu, tài khoản và thay đổi đã làm khi thử sẽ mất. Người khác phải đăng nhập lại.")}</p>} />}
       </div>
     </div>
   );

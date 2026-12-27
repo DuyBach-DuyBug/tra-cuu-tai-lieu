@@ -94,7 +94,7 @@ await nhom("Tìm và xem", async () => {
   await hop(mai).getByRole("button", { name: "Gửi", exact: true }).click();
   chk("Báo thiếu tài liệu", await co(mai, "Đã gửi cho trưởng phòng. Cảm ơn bạn."));
   await mai.goto(`/tai-lieu/${TAMUNG}`);
-  chk("Trình xem hiện nội dung", (await mai.getByLabel("Trang 1 trên 1").textContent()).includes("Giấy đề nghị"));
+  chk("Trình xem hiện nội dung", await mai.getByLabel("Trang 1 trên 1").filter({ hasText: "Giấy đề nghị" }).waitFor().then(() => true, () => false));
   await nut(mai, "Báo lỗi").click();
   await hop(mai).getByLabel("Chỗ nào sai hoặc đã cũ?").fill("Mức ăn uống chưa đúng");
   await hop(mai).getByRole("button", { name: "Gửi", exact: true }).click();
@@ -112,6 +112,8 @@ await nhom("Đăng tài liệu viết trong app", async () => {
   await mai.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
   await mai.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
   await mai.getByLabel("Giới hạn").check();
+  chk("Chọn Giới hạn thì mở luôn popup chọn người", await hop(mai).getByRole("searchbox").waitFor().then(() => true, () => false));
+  await mai.keyboard.press("Escape");
   await nut(mai, "Lưu và đăng tài liệu").click();
   chk("Giới hạn mà chưa chọn ai thì báo", await co(mai, "Bạn chưa chọn phòng hoặc người"));
   await nut(mai, "Chọn phòng và người").click();
@@ -168,7 +170,6 @@ await nhom("Bản nháp và gửi file", async () => {
   chk("Thêm loại ngay khi đăng", await co(mai, "Đã thêm loại Đơn từ"));
   await mai.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
   await mai.getByLabel("Bảo mật cao").check();
-  await nut(mai, "Chọn phòng và người").click();
   await hop(mai).getByLabel("Dự án Nước sạch").first().check();
   await hop(mai).getByRole("button", { name: "Xong, đã chọn 1" }).click();
   await nut(mai, "Lưu và đăng tài liệu").click();
@@ -226,7 +227,6 @@ await nhom("Sửa, xuất bản, xác nhận", async () => {
   chk("Lấy lại bản cũ thành phiên bản 5", await co(mai, "Đã đăng phiên bản 5"));
   await mai.goto(`/tai-lieu/${CHUPANH}/nguoi-xem`);
   await mai.getByLabel("Giới hạn").check();
-  await nut(mai, "Chọn phòng và người").click();
   await hop(mai).getByLabel("Dự án Nước sạch").first().check();
   await hop(mai).getByRole("button", { name: /^Xong/ }).click();
   await nut(mai, "Lưu").click();
@@ -250,7 +250,6 @@ await nhom("Cảnh báo đổi người xem, nhật ký tải", async () => {
   await co(mai, "Đã lưu thay đổi");
   await nam.goto(`/tai-lieu/${CHUPANH}/nguoi-xem`);
   await nam.getByLabel("Giới hạn").check();
-  await nut(nam, "Chọn phòng và người").click();
   await hop(nam).getByLabel("Dự án Nước sạch").first().check();
   await hop(nam).getByRole("button", { name: "Xong, đã chọn 1" }).click();
   await nut(nam, "Lưu").click();
@@ -642,7 +641,7 @@ await nhom("Thông báo và phân trang", async () => {
   const dong = ha.locator("tbody tr"), dau1 = await dong.first().innerText();
   chk("Danh sách dài được chia trang", (await dong.count()) === 12);
   await ha.getByRole("button", { name: "Trang 2" }).click();
-  chk("Sang trang 2 hiện người khác", (await dong.first().innerText()) !== dau1 && ha.url().includes("trang=2"));
+  chk("Sang trang 2 hiện người khác", await ha.waitForFunction((x) => document.querySelector("tbody tr")?.innerText !== x && location.search.includes("trang=2"), dau1).then(() => true, () => false));
   const nguoi = await dong.first().innerText();
   await dong.first().getByRole("link").first().click();
   await ha.waitForURL(/thanh-vien\/[0-9a-f-]{36}/);
@@ -687,16 +686,6 @@ await nhom("Tiếng Anh và điện thoại", async () => {
   await nut(p, "Save").click();
   await p.waitForURL((u) => u.pathname === "/tai-khoan");
   chk("Lưu đúng ngày sinh đã chọn", await co(p, "05 Dec 1996") || await co(p, "5 Dec 1996"));
-});
-
-await nhom("Đưa về dữ liệu mẫu", async () => {
-  await qt.goto("/viec/thanh-vien");
-  await nut(qt, "Khôi phục dữ liệu mẫu").click();
-  await nut(hop(qt), "Khôi phục dữ liệu mẫu").click();
-  await qt.waitForTimeout(4000);
-  const p = await vao("mai");
-  await p.goto("/viec/da-dang");
-  chk("Dữ liệu trở lại như ban đầu", (await co(p, "Hướng dẫn chụp ảnh thực địa")) && (await khong(p, "Hướng dẫn chụp ảnh thực địa mới")));
 });
 
 chk("Không có lỗi nào trong trình duyệt", loiTrang.length === 0, [...new Set(loiTrang)].slice(0, 6).join("\n    "));

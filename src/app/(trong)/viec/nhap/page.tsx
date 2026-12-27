@@ -21,9 +21,9 @@ export default async function Nhap() {
       <LocBang nhan={t("Tìm trong Bản nháp")} goiY={t("Tên tài liệu")} hep rong={t("Chưa có bản nháp nào.")} dong={ds.map((b) => ({
         chu: b.ten,
         o: (
-          <article key={b.id} className="the flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+          <article key={b.id} className="the grid gap-3 px-4 py-3.5">
             <div className="min-w-0"><h2 className="text-[16px] md:text-[16px]">{b.ten || t("Chưa có tên")}</h2><p className="phu">{t("Lưu lúc {luc}", { luc: ngayGio(b.luc, nn) })}</p></div>
-            <div className="flex gap-3">
+            <div className="flex justify-between gap-3">
               <Link href={`/viec/dang?nhap=${b.id}`} className="nut nut-chinh">{t("Viết tiếp")}</Link>
               <NutXacNhan nut={t("Xóa")} className="nut nut-xoa-vien" xoa tieuDe={t("Xóa bản nháp?")} noiDung={<p>{t("Bản nháp {ten} sẽ mất hẳn, không lấy lại được.", { ten: b.ten })}</p>} dongY={t("Xóa bản nháp")} viec={xoaNhap.bind(null, b.id)} xong={t("Đã xóa bản nháp")} />
             </div>

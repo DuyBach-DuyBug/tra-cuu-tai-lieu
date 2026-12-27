@@ -40,9 +40,7 @@ Tất cả dùng chung mật khẩu đặt ở `MAT_KHAU_MAU`.
 | `ha` | Trưởng phòng, Phòng Nhân sự | Duyệt trưởng phòng, nhật ký thay đổi quyền, theo dõi xác nhận |
 | `duc` | Trưởng phòng, Phòng Tài chính | Tài liệu Bảo mật cao, dấu chìm, nhật ký mở |
 | `lan` | Thành viên, Phòng Hành chính | Đăng tài liệu, lịch sử phiên bản, đổi người xem |
-| `quantri` | Quản trị viên | Xóa và khôi phục người, phòng, quản lý loại tài liệu, khôi phục dữ liệu mẫu |
-
-Muốn làm lại từ đầu: vào `quantri`, Việc của tôi, Thành viên, bấm Khôi phục dữ liệu mẫu ở cuối trang.
+| `quantri` | Quản trị viên | Xóa và khôi phục người, phòng, quản lý loại tài liệu |
 
 ## Bảo mật nằm ở đâu
 
