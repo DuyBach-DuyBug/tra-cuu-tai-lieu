@@ -13,7 +13,7 @@ Toàn bộ dữ liệu trong app là dữ liệu giả. App không gọi dịch 
 
 | Biến | Bắt buộc | Ý nghĩa |
 |---|---|---|
-| `MAT_KHAU_MAU` | Có | Mật khẩu chung của các tài khoản dùng thử. Chỉ dùng ở lần tạo dữ liệu đầu tiên và khi khôi phục dữ liệu mẫu |
+| `MAT_KHAU_MAU` | Có | Mật khẩu chung của các tài khoản dùng thử. Đổi giá trị rồi khởi động lại (trên Vercel là Redeploy) thì các tài khoản này nhận mật khẩu mới |
 | `POSTGRES_URL` hoặc `DATABASE_URL` | Có khi chạy trên mạng | Địa chỉ PostgreSQL từ bản 15. Supabase tự điền. Không có thì app dùng database ngay trong máy |
 
 Không ghi các giá trị này vào mã hay lên GitHub.

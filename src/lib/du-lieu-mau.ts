@@ -4,7 +4,7 @@ import { layChu } from "./chu-trong-file";
 import type { Hoi } from "./csdl";
 import { docFile } from "./kho-file";
 import type { LoaiFile, LoaiPhong, MauPhong, PhamVi, VaiTro } from "./kieu";
-import { bamMatKhau } from "./mat-khau";
+import { bamMatKhau, dungMatKhau } from "./mat-khau";
 
 // Toàn bộ là dữ liệu giả: tên người, nội dung và số liệu đều tự đặt ra để dùng thử.
 const id = (loai: number, n: number) => `0000000${loai}-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -141,8 +141,22 @@ const DS = Object.entries(TL);
 const maTL = (m: string) => id(3, DS.findIndex(([k]) => k === m) + 1);
 const maPB = (m: string, so = TL[m].ban.length) => id(4, (DS.findIndex(([k]) => k === m) + 1) * 100 + so);
 
+/** Bỏ khoảng trắng hai đầu, vì rất dễ dính theo khi dán vào ô cài đặt trên mạng. */
+const matKhauMau = () => process.env.MAT_KHAU_MAU?.trim();
+
+/** Mỗi lần app khởi động: MAT_KHAU_MAU đã đổi thì các tài khoản dùng thử nhận mật khẩu mới và phải đăng nhập lại. Tài khoản do Phòng Nhân sự tạo không bị ảnh hưởng. */
+export async function doiMatKhauMau(hoi: Hoi) {
+  const mk = matKhauMau();
+  if (!mk) return;
+  const [cu] = await hoi<{ mat_khau: string }>("select u.mat_khau from rieng.tai_khoan u join nguoi_dung n on n.id=u.id where n.la_mau order by n.ten_dang_nhap limit 1");
+  if (!cu || (await dungMatKhau(mk, cu.mat_khau))) return;
+  await hoi("update rieng.tai_khoan set mat_khau=$1 where id in (select id from nguoi_dung where la_mau)", [await bamMatKhau(mk)]);
+  await hoi("update phien_dang_nhap set dong_luc=now() where dong_luc is null and nguoi_id in (select id from nguoi_dung where la_mau)");
+  await hoi("delete from dang_nhap_sai where ten_dang_nhap in (select ten_dang_nhap from nguoi_dung where la_mau)");
+}
+
 export async function napDuLieuMau(hoi: Hoi) {
-  const mk = process.env.MAT_KHAU_MAU;
+  const mk = matKhauMau();
   if (!mk) throw new Error("CHUA_DAT_MAT_KHAU_MAU");
   const bam = await bamMatKhau(mk);
   await nap(hoi, "rieng.tai_khoan", NGUOI.map((n) => ({ id: MA[n.dn], mat_khau: n.mau ? bam : undefined })));

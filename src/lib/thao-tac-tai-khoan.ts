@@ -42,7 +42,7 @@ export async function dangNhap(_: { loi: string; ten: string }, form: FormData):
   }
   if (tk.cho > 0) return { loi: t("Bạn đã nhập sai nhiều lần. Hãy thử lại sau {giay} giây.", { giay: tk.cho }), ten };
 
-  const dung = (await dungMatKhau(mk, tk.n?.mk)) && tk.n?.tt !== "da_xoa";
+  const dung = ((await dungMatKhau(mk, tk.n?.mk)) || (mk !== mk.trim() && (await dungMatKhau(mk.trim(), tk.n?.mk)))) && tk.n?.tt !== "da_xoa";
   await voiMayChu((hoi) => hoi("select ghi_dang_nhap($1,$2)", [ten, dung]));
   if (!dung || !tk.n) return { loi: t(SAI), ten };
   if (tk.n.het) return { loi: t("Mật khẩu tạm đã hết hạn. Hãy nhờ Phòng Nhân sự cấp lại."), ten };

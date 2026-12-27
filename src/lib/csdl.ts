@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { napDuLieuMau } from "./du-lieu-mau";
+import { doiMatKhauMau, napDuLieuMau } from "./du-lieu-mau";
 
 /** Một phiên đăng nhập: ai (sub) và phiên nào (sid). */
 export type Phien = { sub: string; sid: string };
@@ -66,7 +66,7 @@ async function mo(): Promise<Csdl> {
   const db = await (diaChi ? moTrenMang(diaChi) : moTrenMay());
   await db.giaoDich("", async (hoi, chay) => {
     const daCo = async () => (await hoi<{ co: boolean }>("select to_regclass('rieng.khoa') is not null co"))[0].co;
-    if (await daCo()) return;
+    if (await daCo()) return doiMatKhauMau(hoi);
     await hoi("select pg_advisory_xact_lock(20261229)");
     if (await daCo()) return;
     if (!process.env.MAT_KHAU_MAU) throw new Error("CHUA_DAT_MAT_KHAU_MAU");
