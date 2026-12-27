@@ -7,6 +7,7 @@ import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { layCaNhan } from "@/lib/truy-van";
 import { DauTrang, NhanPhong } from "@/thanh-phan/chung";
+import { NutCaiApp } from "@/thanh-phan/cai-app";
 import { ChonNgonNgu } from "@/thanh-phan/ngon-ngu";
 
 export const generateMetadata = () => tieuDe("Tài khoản");
@@ -40,6 +41,7 @@ export default async function TaiKhoan() {
         <Bang dong={[...(n.quanTri ? [[t("Mọi phòng"), t("Quản trị viên")] as [string, string]] : []), ...n.phong.map((g): [React.ReactNode, string] => [<Link key={g.id} href={`/phong/${g.id}`} className="no-underline"><NhanPhong ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} /></Link>, t(TEN_VAI_TRO[g.vai_tro])])]} />
       </section>
       <section className="grid gap-3"><h2>{t("Ngôn ngữ")}</h2><ChonNgonNgu /></section>
+      <div className="md:hidden"><NutCaiApp /></div>
       <section className="grid gap-3">
         <h2>{t("Đăng nhập")}</h2>
         <Bang dong={[[t("Tên đăng nhập"), n.tenDangNhap], [t("Đăng nhập đến"), mo ? ngay(new Date(mo.getTime() + 30 * 86_400_000), nn) : ""]]} />

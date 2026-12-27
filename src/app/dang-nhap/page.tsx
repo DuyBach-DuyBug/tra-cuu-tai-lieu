@@ -3,6 +3,7 @@ import { layT } from "@/lib/ngon-ngu-may-chu";
 import { dangDangNhap } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
+import { NutCaiApp } from "@/thanh-phan/cai-app";
 import { GiuPhien } from "@/thanh-phan/giu-phien";
 import { NutNgonNgu } from "@/thanh-phan/ngon-ngu";
 import { FormDangNhap } from "./form";
@@ -37,11 +38,7 @@ export default async function DangNhap({ searchParams }: PageProps<"/dang-nhap">
           <FormDangNhap tiep={typeof tiep === "string" ? tiep : "/"} />
           <p className="phu">{t("Quên mật khẩu? Nhờ Phòng Nhân sự cấp lại.")}</p>
           <p className="phu">{t("Đăng nhập một lần, dùng được 30 ngày. Nếu là máy dùng chung, nhớ bấm Đăng xuất khi xong.")}</p>
-          <div className="rounded-xl bg-nhat p-4 text-[15px] md:hidden">
-            <p className="font-semibold">{t("Thêm app vào màn hình chính")}</p>
-            <p><b>iPhone:</b> {t("mở bằng Safari, bấm Chia sẻ, chọn Thêm vào Màn hình chính.")}</p>
-            <p><b>Android:</b> {t("mở menu của Chrome, chọn Thêm vào màn hình chính.")}</p>
-          </div>
+          <div className="md:hidden"><NutCaiApp ghiChu /></div>
         </div>
       </div>
     </main>
