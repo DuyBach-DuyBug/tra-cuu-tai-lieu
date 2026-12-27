@@ -98,13 +98,14 @@
 }
 
 /* Dấu ? giải thích cạnh tiêu đề */
-.giai-thich { position: relative; }
+/* Điện thoại: lời giải thích rộng bằng cả dòng tiêu đề nên không bao giờ ra khỏi màn hình. Máy tính: nằm ngay dưới dấu ?. */
+.tieu-de-muc { position: relative; width: 100%; }
 .giai-thich summary { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; list-style: none; }
 .giai-thich summary::-webkit-details-marker { display: none; }
 .giai-thich summary span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid var(--color-phu); border-radius: 50%; font-size: 14px; font-weight: 700; color: var(--color-phu); }
 .giai-thich[open] summary span { background: var(--color-muc); border-color: var(--color-muc); color: #fff; }
-.giai-thich p { position: absolute; z-index: 20; top: 44px; right: -80px; width: min(300px, calc(100vw - 40px)); padding: 12px 16px; border-radius: 10px; background: var(--color-muc); color: #fff; font-size: 15px; font-weight: 400; line-height: 1.5; }
-@media (min-width: 768px) { .giai-thich p { right: auto; left: 0; } }
+.giai-thich p { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; max-width: 420px; padding: 12px 16px; border-radius: 10px; background: var(--color-muc); color: #fff; font-size: 15px; font-weight: 400; line-height: 1.5; }
+@media (min-width: 768px) { .giai-thich { position: relative; } .giai-thich p { right: auto; width: 300px; } }
 
 /* Tài liệu Bảo mật cao: không bôi đen, và để trống trang khi in từ trình duyệt */
 /* iOS 26 phủ một lớp mờ lên chữ cuộn ở mép trên. Lớp này chỉ mất khi có một dải màu đặc, rộng hết màn hình, cao hơn 10px nằm cố định ở đó. */

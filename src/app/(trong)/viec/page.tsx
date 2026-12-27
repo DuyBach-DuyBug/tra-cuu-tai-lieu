@@ -8,6 +8,7 @@ import { xuLyBao } from "@/lib/thao-tac";
 import { tieuDe } from "@/lib/tieu-de";
 import { dsNguoiPhong } from "@/lib/truy-van";
 import { DauTrang, DongMo, TieuDeMuc } from "@/thanh-phan/chung";
+import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutViec } from "@/thanh-phan/nut-viec";
 import { DoiPhuTrach } from "../tai-lieu/[id]/nut";
 
@@ -45,29 +46,29 @@ export default async function Viec() {
       {kq.giao.length > 0 && (
         <section className="grid gap-3">
           <TieuDeMuc t={t} ten={t("Cần chọn người phụ trách mới ({n})", { n: kq.giao.length })} giai={t("Người phụ trách cũ không còn dùng app. Chọn người khác trong phòng để giao lại.")} />
-          {kq.giao.map((g) => (
+          <LocBang tim={false} khoa="giao" dong={kq.giao.map((g) => ({ o: (
             <article key={g.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-can-nhat px-4 py-3.5">
               <div><h3>{g.ten ?? t("Một tài liệu bạn không được xem")}</h3><p className="text-[15px]">{t("{ten} phụ trách trước đây, nay không còn ở {phong}.", { ten: g.nguoi_cu, phong: g.phong })}</p></div>
               <DoiPhuTrach id={g.id} nguoi={kq.nguoi.get(g.phong_id) ?? []} nut={t("Chọn người")} chinh />
             </article>
-          ))}
+          ) }))} />
         </section>
       )}
       {loi.length > 0 && (
         <section className="grid gap-3">
           <TieuDeMuc t={t} ten={t("Người đọc báo lỗi ({n})", { n: loi.length })} giai={t("Đồng nghiệp báo tài liệu có chỗ sai hoặc đã cũ. Sửa xong, bấm Đã xử lý.")} />
-          {loi.map((b) => <MotBao key={b.id} b={b} t={t} />)}
+          <LocBang tim={false} khoa="loi" dong={loi.map((b) => ({ o: <MotBao key={b.id} b={b} t={t} /> }))} />
         </section>
       )}
       {thieu.length > 0 && (
         <section className="grid gap-3">
           <TieuDeMuc t={t} ten={t("Báo thiếu tài liệu ({n})", { n: thieu.length })} giai={t("Đồng nghiệp tìm mà chưa có. Đăng tài liệu rồi bấm Đã xử lý.")} />
-          {thieu.map((b) => (
+          <LocBang tim={false} khoa="thieu" dong={thieu.map((b) => ({ o: (
             <article key={b.id} className="the flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
               <div className="min-w-0"><h3 className="[overflow-wrap:anywhere]">{b.nd}</h3><p className="phu">{b.nguoi} · {b.phong} · {ngay(b.luc, nn)}</p></div>
               <NutViec viec={xuLyBao.bind(null, b.id)} xong={t("Đã xử lý")}>{t("Đã xử lý")}</NutViec>
             </article>
-          ))}
+          ) }))} />
         </section>
       )}
       {coBai && (

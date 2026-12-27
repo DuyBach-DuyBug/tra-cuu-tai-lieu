@@ -7,7 +7,7 @@ Toàn bộ dữ liệu trong app là dữ liệu giả. App không gọi dịch 
 ## Đưa lên mạng với Vercel và Supabase
 
 1. Đăng nhập [Vercel](https://vercel.com/new) bằng GitHub, chọn repo này. Ở mục Environment Variables, thêm `MAT_KHAU_MAU` là mật khẩu bạn tự đặt cho các tài khoản dùng thử, rồi bấm **Deploy**.
-2. Mở [Supabase trên Vercel Marketplace](https://vercel.com/marketplace/supabase), bấm **Install**, chọn gói miễn phí và vùng Tokyo (ap-northeast-1), cùng nơi với `regions` trong `vercel.json`. Đặt khác nơi thì mỗi trang chậm gấp ba, rồi nối với dự án vừa tạo. Vercel tự thêm địa chỉ database vào dự án.
+2. Mở [Supabase trên Vercel Marketplace](https://vercel.com/marketplace/supabase), bấm **Install**, chọn gói miễn phí và vùng Tokyo (ap-northeast-1), rồi nối với dự án vừa tạo. Vercel tự thêm địa chỉ database vào dự án. Vùng này phải cùng nơi với `regions` trong `vercel.json`, đặt khác nơi thì mỗi trang chậm gấp ba.
 3. Vào **Deployments** của dự án, mở menu ba chấm ở bản mới nhất, bấm **Redeploy** để app nhận địa chỉ database.
 4. Mở link của app rồi đăng nhập. Lần đăng nhập đầu tiên hơi lâu vì app tạo bảng và dữ liệu mẫu.
 

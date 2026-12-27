@@ -9,6 +9,7 @@ import { tieuDe } from "@/lib/tieu-de";
 import { danhSach, docLoc, dsLoai, dsPhong } from "@/lib/truy-van";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
 import { Nhan, ThanhLui, TieuDeMuc } from "@/thanh-phan/chung";
+import { LocBang } from "@/thanh-phan/loc-bang";
 import { DanhSachTaiLieu } from "@/thanh-phan/phan-trang";
 
 export const generateMetadata = () => tieuDe("Phòng");
@@ -59,8 +60,7 @@ export default async function TrangPhong({ params, searchParams }: PageProps<"/p
       {truoc.length > 0 && (
         <section className="grid gap-2">
           <TieuDeMuc t={t} ten={t("Đọc trước ({a}/{b} đã đọc)", { a: truoc.filter((x) => x.da_doc).length, b: truoc.length })} giai={t("Tài liệu trưởng phòng chọn sẵn cho người mới, đọc theo thứ tự từ trên xuống.")} />
-          <ol className="the divide-y divide-vien overflow-hidden">
-            {truoc.map((m, i) => (
+          <LocBang tim={false} ol khoa="doc" lop="the divide-y divide-vien overflow-hidden" dong={truoc.map((m, i) => ({ o: (
               <li key={m.id}>
                 <Link href={`/tai-lieu/${m.id}?tu=phong`} className="flex min-h-[60px] items-center gap-4 px-4 py-2.5 text-muc no-underline hover:bg-nen hover:text-muc">
                   <span className="w-4 text-[20px] font-bold text-nhan">{i + 1}</span>
@@ -68,8 +68,7 @@ export default async function TrangPhong({ params, searchParams }: PageProps<"/p
                   <span className={`flex items-center gap-1 text-[14px] whitespace-nowrap ${m.da_doc ? "font-semibold text-nhan" : "text-phu"}`}>{m.da_doc ? <><BieuTuong ten="dau" co={16} />{t("Đã đọc")}</> : t("Chưa đọc")}</span>
                 </Link>
               </li>
-            ))}
-          </ol>
+            ) }))} />
         </section>
       )}
       <section className="grid gap-2">

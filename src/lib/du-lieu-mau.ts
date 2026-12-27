@@ -197,7 +197,7 @@ export async function napDuLieuMau(hoi: Hoi) {
   }));
   const cau = (ai: string, loai: string, khi: string, c: Record<string, string>, them: Record<string, unknown> = {}) => ({ nguoi_id: MA[ai], loai, luc: luc(khi), cau: c, ...them });
   await nap(hoi, "thong_bao", [
-    cau("mai", "xoa_bai", "2026-12-26 08:30", { ma: "xoa_tai_lieu", nguoi: "Nam", ten: TL.lichtruc.ten, ly_do: TL.lichtruc.xoa!.lyDo! }, { phong_id: PHONG.nuoc.id }),
+    cau("mai", "xoa_bai", "2026-12-26 08:30", { ma: "xoa_tai_lieu", nguoi: "Nam", ten: TL.lichtruc.ten, ly_do: TL.lichtruc.xoa!.lyDo!, tl: maTL("lichtruc") }, { phong_id: PHONG.nuoc.id }),
     cau("nam", "giao_lai", "2026-12-23 14:00", { ma: "can_giao_lai" }, { phong_id: PHONG.nuoc.id }),
     ...["ha", "oanh", "dung.khuong"].map((x) => cau(x, "ho_so_sai", "2026-12-26 10:15", { ma: "sai_thong_tin", nguoi: "Trần Thu An", noi_dung: "Tôi còn ở Dự án Thư viện xã nữa." })),
   ]);

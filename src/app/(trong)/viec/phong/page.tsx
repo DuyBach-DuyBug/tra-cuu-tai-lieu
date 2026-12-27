@@ -9,6 +9,7 @@ import { tieuDe } from "@/lib/tieu-de";
 import { dsPhong } from "@/lib/truy-van";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
 import { DauTrang, Nhan } from "@/thanh-phan/chung";
+import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutViec } from "@/thanh-phan/nut-viec";
 
 export const generateMetadata = () => tieuDe("Quản lý phòng");
@@ -25,12 +26,11 @@ export default async function QuanLyPhong() {
     <div className="grid gap-5">
       <DauTrang ve="/viec" veTen={t("Việc của tôi")} ten={t("Quản lý phòng")} phu={n.quanTri ? t("Bạn xóa phòng ngay được, và khôi phục được phòng đã xóa.") : t("Xóa phòng cần trưởng phòng đó và trưởng phòng nhân sự cùng đồng ý.")} t={t}
         phai={<Link href="/viec/phong/moi" className="nut nut-chinh">{t("Thêm phòng")}</Link>} />
-      <table className="bang">
-        <thead><tr>{[t("Tên phòng"), t("Loại"), t("Trưởng phòng"), t("Thành viên|nhiều")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>
-        <tbody>
-          {ds.map((g) => {
+      <LocBang nhan={t("Tìm phòng")} goiY={t("Tên phòng")} hep
+        dau={<thead><tr>{[t("Tên phòng"), t("Loại"), t("Trưởng phòng"), t("Thành viên|nhiều")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>}
+        dong={ds.map((g) => {
             const x = cho.get(g.id);
-            return (
+            return { chu: g.ten, o: (
               <tr key={g.id}>
                 <th scope="row"><span className="flex flex-wrap items-center gap-2.5"><span className="size-5 rounded border border-vien" style={{ background: mauPhong(g.mau) }} />{g.ten}{g.rieng_tu && <Nhan kieu="cu"><BieuTuong ten="khoa" co={14} />{t("Riêng tư")}</Nhan>}</span></th>
                 <td data-ten={t("Loại")}>{t(TEN_LOAI_PHONG[g.loai])}</td><td data-ten={t("Trưởng phòng")}>{g.truong.join(", ") || t("chưa có")}</td><td data-ten={t("Thành viên|nhiều")}>{g.so_nguoi}</td>
@@ -42,10 +42,8 @@ export default async function QuanLyPhong() {
                   </span>
                 </td>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            ) };
+          })} />
     </div>
   );
 }

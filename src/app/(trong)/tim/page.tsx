@@ -5,6 +5,7 @@ import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { COT, docLoc, type DongTaiLieu, dsLoai, dsPhong, TU } from "@/lib/truy-van";
 import { KhoiTaiLieu, ThanhLui } from "@/thanh-phan/chung";
+import { LocBang } from "@/thanh-phan/loc-bang";
 import { OTim } from "@/thanh-phan/o-tim";
 import { BaoThieu, GhiTuKhongCo } from "./bao-thieu";
 
@@ -31,7 +32,7 @@ export default async function Tim({ searchParams }: PageProps<"/tim">) {
           <p role="status" className="phu">
             {kq.ds.length > 1 ? t("{n} kết quả", { n: kq.ds.length }) : t("1 kết quả")}{kq.dn.length > 0 && `, ${t("tính cả {tu}", { tu: kq.dn.map((x) => `“${x}”`).join(", ") })}`}
           </p>
-          <div className="luoi">{kq.ds.map((d) => <KhoiTaiLieu key={d.id} d={d} t={t} nn={nn} />)}</div>
+          <LocBang tim={false} lop="luoi" dong={kq.ds.map((d) => ({ o: <KhoiTaiLieu key={d.id} d={d} t={t} nn={nn} /> }))} />
         </>
       ) : (
         <section className="the grid gap-3 p-5" role="status">

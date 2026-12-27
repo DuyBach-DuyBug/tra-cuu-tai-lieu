@@ -16,7 +16,7 @@ export default async function Xoa({ params }: PageProps<"/tai-lieu/[id]/xoa">) {
       <DauTrang ve={`/tai-lieu/${id}?tu=viec`} veTen={t("Tài liệu")} ten={t("Xóa tài liệu")} phu={`${d.ten} · ${cuaToi ? t("Bạn là người viết") : t("Người viết: {ten}", { ten: d.nguoi_viet })}`} t={t} />
       <section className="grid gap-4 rounded-xl bg-can-nhat p-5">
         <h2>{t("Xóa tài liệu {ten}?", { ten: d.ten })}</h2>
-        <p>{t("Tài liệu chuyển vào mục Đã xóa, trạng thái Chưa xuất bản. Không ai tìm thấy hay mở được tài liệu, kể cả bằng link cũ.")}</p>
+        <p>{t("Tài liệu chuyển vào mục Đã xóa. Không ai tìm thấy hay mở được tài liệu, kể cả bằng link cũ.")}</p>
         <p>{cuaToi ? t("Chỉ bạn thấy tài liệu này và đăng lại được bất cứ lúc nào.") : t("{ten} nhận thông báo kèm lý do của bạn. Muốn đăng lại, {ten} gửi đề nghị và bạn xác nhận.", { ten: d.nguoi_viet })}</p>
         <FormXoa id={id} batBuoc={!cuaToi} />
       </section>

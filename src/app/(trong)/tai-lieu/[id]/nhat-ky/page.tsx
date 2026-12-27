@@ -27,7 +27,7 @@ export default async function NhatKyMo({ params }: PageProps<"/tai-lieu/[id]/nha
       {coTai && (
         <section className="grid gap-3">
           <TieuDeMuc t={t} ten={t("Lượt tải ({n})", { n: tai.length })} giai={t("Mỗi lần có người tải file khi tài liệu ở mức Giới hạn.")} />
-          <LocBang nhan={t("Tìm theo tên người tải")} goiY={t("Ví dụ: Mai")} rong={t("Chưa có lượt tải nào.")}
+          <LocBang khoa="tai" nhan={t("Tìm theo tên người tải")} goiY={t("Ví dụ: Mai")} rong={t("Chưa có lượt tải nào.")}
             dau={<thead><tr>{[t("Người tải"), t("Phiên bản"), t("Thời gian")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
             dong={tai.map((x) => ({ chu: x.ten, o: <tr key={x.id}><th scope="row">{x.ten}</th><td data-ten={t("Phiên bản")}>{x.so}</td><td data-ten={t("Thời gian")}>{ngay(x.luc, nn)} {gio(x.luc)}</td></tr> }))} />
         </section>
@@ -35,12 +35,12 @@ export default async function NhatKyMo({ params }: PageProps<"/tai-lieu/[id]/nha
       {coMo && <section className="grid gap-3">
         <TieuDeMuc t={t} ten={t("Đang xem ({n})", { n: dang.length })} giai={t("Người đang mở tài liệu trong phiên 15 phút.")} />
         {!dang.length && <p className="phu">{t("Hiện không có ai đang xem.")}</p>}
-        {dang.map((x) => (
+        <LocBang tim={false} khoa="dang" dong={dang.map((x) => ({ o: (
           <div key={x.ma_truy_vet} className="the flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <div><p className="font-semibold">{x.ten}</p><p className="text-[15px]">{t("Phiên bản {so} · Mở lúc {gio}, phiên còn {phut} phút · Mã {ma}", { so: x.so, gio: gio(x.mo_luc), phut: Math.max(1, Math.round((x.het_luc.getTime() - bayGio) / 60_000)), ma: x.ma_truy_vet })}</p></div>
             <Nhan kieu="tot">{t("Đang xem")}</Nhan>
           </div>
-        ))}
+        ) }))} />
       </section>}
       {coMo && <section className="grid gap-3">
         <TieuDeMuc t={t} ten={t("Tất cả lượt mở")} giai={t("Mỗi lần mở có một mã riêng, trùng với mã in chìm trên tài liệu.")} />

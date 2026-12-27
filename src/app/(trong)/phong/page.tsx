@@ -7,6 +7,7 @@ import { tieuDe } from "@/lib/tieu-de";
 import { dsPhong } from "@/lib/truy-van";
 import { DauTrang, Nhan, Trong } from "@/thanh-phan/chung";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
+import { LocBang } from "@/thanh-phan/loc-bang";
 
 export const generateMetadata = () => tieuDe("Phòng");
 
@@ -21,10 +22,9 @@ export default async function Phong() {
     <div className="grid gap-5">
       <DauTrang ten={t("Phòng")} phu={n.quanTri ? t("Mọi phòng trong tổ chức. Thêm, sửa, xóa phòng ở Việc của tôi.") : t("Các phòng bạn đang tham gia.")} t={t} />
       {!ds.length && <Trong>{t("Bạn chưa ở phòng nào. Hỏi Phòng Nhân sự để được thêm vào phòng.")}</Trong>}
-      <div className="grid gap-4 md:grid-cols-2 md:gap-5">
-        {ds.map((g) => {
+      <LocBang tim={false} lop="grid gap-4 md:grid-cols-2 md:gap-5" dong={ds.map((g) => {
           const vai = n.phong.find((x) => x.id === g.id)?.vai_tro, so = chua.get(g.id);
-          return (
+          return { o: (
             <Link key={g.id} href={`/phong/${g.id}`} className="the grid content-start overflow-hidden text-muc no-underline hover:text-muc">
               <span className="flex min-h-[52px] flex-wrap items-center justify-between gap-2 px-4 py-2" style={{ background: mauPhong(g.mau) }}>
                 <span className="text-[17px] font-semibold">{g.ten}</span>
@@ -37,9 +37,8 @@ export default async function Phong() {
                 {vai && <span className="phu">{t("Bạn là {vai}", { vai: t(TEN_VAI_TRO[vai]).toLowerCase() })}</span>}
               </span>
             </Link>
-          );
-        })}
-      </div>
+          ) };
+        })} />
     </div>
   );
 }

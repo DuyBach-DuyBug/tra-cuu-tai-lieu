@@ -291,10 +291,13 @@ await nhom("Xóa và đăng lại", async () => {
   const dong = mai.getByRole("row").filter({ hasText: "Cách ghi nhật ký bơm nước" });
   chk("Người viết thấy lý do", (await dong.innerText()).includes("Trùng nội dung"));
   await lienKet(dong, "Xem").click();
-  chk("Người viết xem lại được tài liệu đã xóa", await co(mai, "Chưa xuất bản"));
+  await mai.waitForURL("**/kho/**");
+  chk("Người viết xem lại được tài liệu đã xóa", await co(mai, "Muốn đăng lại, bạn gửi đề nghị để Nam đồng ý."));
+  chk("Trang chi tiết có nút thao tác", await nut(mai, "Đề nghị đăng lại").isVisible());
   await mai.goto("/viec/da-xoa");
   await nut(dong, "Đề nghị đăng lại").click();
   chk("Gửi đề nghị đăng lại", await co(mai, "Đã gửi đề nghị"));
+  chk("Danh sách ghi rõ đang chờ ai", await co(dong, "Chờ Nam đồng ý đăng lại"));
   await nam.goto("/thong-bao");
   const the = nam.locator("section > *, li, article").filter({ hasText: "Đăng lại tài liệu Cách ghi nhật ký bơm nước?" }).last();
   await nut(the, "Đồng ý đăng lại").click();
@@ -583,9 +586,10 @@ await nhom("Tải nhanh", async () => {
   const truoc = await so();
   await tab("Thông báo").click();
   await toi("/thong-bao");
-  await p.waitForTimeout(1500);
+  await nut(p, "Đánh dấu tất cả đã đọc").click();
+  await nut(p, "Đánh dấu tất cả đã đọc").waitFor({ state: "detached" });
   const sau = await so();
-  chk("Xem thông báo xong thì số đỏ giảm ngay", sau < truoc, `${truoc} → ${sau}`);
+  chk("Đọc hết thông báo thì số đỏ giảm ngay", sau < truoc, `${truoc} → ${sau}`);
   await tab("Trang chủ").click();
   await toi("/");
   chk("Về trang chủ không hiện lại số cũ", (await so()) === sau);
@@ -597,6 +601,55 @@ await nhom("Tải nhanh", async () => {
   await nut(p, "Lưu").click();
   await toi("/tai-khoan");
   chk("Vừa lưu xong thì thấy ngay nội dung mới", await co(ten, "Số 9, đường Mới"));
+});
+
+await nhom("Thông báo và phân trang", async () => {
+  const p = await may(414);
+  await p.goto("/dang-nhap");
+  await nhap(p, "mai");
+  await p.waitForURL((u) => u.pathname === "/");
+  const chua = p.locator("[data-tin=chua]"), so = async () => Number((await p.getByRole("link", { name: /^(Chưa đọc|Unread) \(/ }).innerText()).match(/\d+/)[0]);
+  await p.goto("/thong-bao");
+  const dau = await so();
+  await p.reload();
+  chk("Chỉ mở trang Thông báo thì tin chưa thành đã đọc", dau > 0 && (await so()) === dau && (await chua.count()) === dau, `${dau}`);
+  const xoa = p.getByRole("link", { name: /Nam đã xóa tài liệu Lịch trực điểm trường/ });
+  await xoa.click();
+  await p.waitForURL("**/kho/**");
+  chk("Bấm tin bị xóa thì mở đúng tài liệu, có nút", (await co(p, "Lịch trực điểm trường")) && (await p.getByRole("button", { name: /đăng lại|Hủy đề nghị/ }).isVisible()));
+  await p.goto("/thong-bao");
+  chk("Tin vừa bấm thành đã đọc, tin khác vẫn chưa đọc", (await so()) === dau - 1 && (await xoa.getAttribute("data-tin")) === "da");
+  const tl = p.locator('[data-tin=chua][href^="/tai-lieu/"]').first(), dia = await tl.getAttribute("href");
+  await p.goto(dia.split("?")[0]);
+  await p.locator("[data-trinh-xem=xong]").waitFor();
+  await p.waitForTimeout(800);
+  await p.goto("/thong-bao");
+  chk("Mở tài liệu từ chỗ khác thì tin về tài liệu đó cũng là đã đọc", (await so()) === dau - 2);
+  await p.getByRole("link", { name: /^Chưa đọc \(/ }).click();
+  await p.waitForURL("**loc=chua");
+  chk("Lọc Chưa đọc chỉ còn tin chưa đọc", await p.waitForFunction((n) => document.querySelectorAll("[data-tin=chua]").length === n && !document.querySelector("[data-tin=da]"), dau - 2).then(() => true, () => false));
+  for (const d of ["/", "/thong-bao", "/viec", `/phong/${NUOC}`]) {
+    await p.goto(d);
+    for (const g of await p.locator("details.giai-thich summary").all()) {
+      await g.click();
+      const o = await p.locator("details.giai-thich[open] p").boundingBox();
+      chk(`Lời giải thích nằm gọn trong màn hình ở ${d}`, o.x >= 0 && o.x + o.width <= 414, JSON.stringify(o));
+    }
+    await p.locator("body").click({ position: { x: 5, y: 300 } });
+    chk(`Bấm ra ngoài thì đóng ở ${d}`, (await p.locator("details.giai-thich[open]").count()) === 0);
+  }
+  await ha.goto("/viec/thanh-vien");
+  const dong = ha.locator("tbody tr"), dau1 = await dong.first().innerText();
+  chk("Danh sách dài được chia trang", (await dong.count()) === 12);
+  await ha.getByRole("button", { name: "Trang 2" }).click();
+  chk("Sang trang 2 hiện người khác", (await dong.first().innerText()) !== dau1 && ha.url().includes("trang=2"));
+  const nguoi = await dong.first().innerText();
+  await dong.first().getByRole("link").first().click();
+  await ha.waitForURL(/thanh-vien\/[0-9a-f-]{36}/);
+  await ha.goBack();
+  chk("Mở một người rồi quay lại vẫn ở trang 2", await ha.waitForFunction((x) => document.querySelector("tbody tr")?.innerText === x, nguoi).then(() => true, () => false));
+  await ha.getByLabel("Tìm thành viên").fill("mai");
+  chk("Tìm thì tìm trong mọi trang", await co(ha.locator("tbody"), /^Mai$/));
 });
 
 await nhom("Tiếng Anh và điện thoại", async () => {

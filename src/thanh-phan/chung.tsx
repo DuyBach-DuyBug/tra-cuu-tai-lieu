@@ -42,7 +42,7 @@ export function ThanhLui({ ten, ve, veTen, t }: { ten: string; ve: string; veTen
 /** Tiêu đề mục kèm dấu ? bấm vào mới hiện lời giải thích. */
 export function TieuDeMuc({ ten, giai, t }: { ten: string; giai?: string; t: T }) {
   return (
-    <div className="flex items-center">
+    <div className="tieu-de-muc flex items-center">
       <h2>{ten}</h2>
       {giai && (
         <details className="giai-thich" name="giai-thich">

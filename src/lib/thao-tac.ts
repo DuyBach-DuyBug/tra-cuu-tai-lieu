@@ -16,14 +16,16 @@ export const moTaiLieu = async (tl: string, pb: string) =>
   lam(async (hoi) => {
     canMa(tl, pb);
     const [r] = await hoi<{ ma: string | null }>("select ghi_luot_mo($1,$2) ma", [tl, pb]);
-    return { ma: r.ma, luc: new Date().toISOString() };
+    const [d] = await hoi<{ moi: boolean }>("select doc_tin_cua($1) moi", [tl]);
+    return { ma: r.ma, luc: new Date().toISOString(), tinVuaDoc: d.moi };
   }, false);
 export const dongXem = async (ma: string) => lam(async (hoi) => (await hoi("select dong_xem($1)", [String(ma)]), {}), false);
 export const xacNhanDaDoc = async (pb: string) => lam(async (hoi) => (canMa(pb), await hoi("select xac_nhan_da_doc($1)", [pb]), {}));
 export const baoSai = async (tl: string, nd: string) => lam(async (hoi) => (canMa(tl), await hoi("select gui_bao($1,null,$2)", [tl, nd]), {}));
 export const baoThieu = async (phong: string, nd: string) => lam(async (hoi) => (canMa(phong), await hoi("select gui_bao(null,$1,$2)", [phong, nd]), {}));
 export const ghiTuKhongCo = async (tu: string) => lam(async (hoi) => (await hoi("select ghi_tu_khong_co($1)", [tu]), {}), false);
-export const danhDauDaXem = async () => lam(async (hoi) => (await hoi("select danh_dau_da_xem()"), {}), false);
+export const docTin = async (tin: string) => lam(async (hoi) => (canMa(tin), await hoi("select doc_tin($1)", [tin]), {}));
+export const docHetTin = async () => lam(async (hoi) => (await hoi("select danh_dau_da_xem()"), {}));
 
 // ===== Đăng và sửa tài liệu =====
 /** Nội dung: chữ viết trong app, hoặc một file đã gửi lên. */

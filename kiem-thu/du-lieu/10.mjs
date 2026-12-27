@@ -1,0 +1,23 @@
+// Thông báo: chưa đọc và đã đọc theo từng tin, tin về tài liệu bị xóa mang mã tài liệu.
+import {db,dong} from './khung.mjs';
+const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const chk=(n,c,x='')=>console.log(c?'ĐẠT ':'HỎNG',n,x);
+for(let n=1;n<=3;n++) await db.exec(`insert into rieng.tai_khoan values('${id(n)}');insert into nguoi_dung(id,ten,ten_dang_nhap,trang_thai) values('${id(n)}','n${n}','n${n}','dang_dung');insert into phien_dang_nhap(id,nguoi_id) values('${id(100+n)}','${id(n)}')`);
+const A=id(11);
+await db.exec(`insert into phong(id,ten,loai) values('${A}','A','phong_ban');insert into thanh_vien values('${A}','${id(1)}','truong_phong'),('${A}','${id(2)}','thanh_vien'),('${A}','${id(3)}','thanh_vien')`);
+const as=async(u,q)=>{await db.exec('begin');try{await db.exec(`set local role authenticated;set local request.jwt.claims='${JSON.stringify({sub:id(u),session_id:id(100+u)})}'`);const r=(await db.query(q)).rows;await db.exec('commit');return r}catch(e){await db.exec('rollback');return e.message}};
+const tin=async u=>(await db.query(`select id,loai,da_xem,cau from thong_bao where nguoi_id='${id(u)}' order by luc,id`)).rows;
+const [d]=await as(2,`select dang_tai_lieu('m','quy_trinh','${A}','gioi_han','fm','pdf','','','','{${A}}','{}') i`);
+await as(1,`select xoa_bai('${d.i}','cũ')`);
+const [x]=(await tin(2)).filter(t=>t.loai==='xoa_bai');
+chk('Tin bị xóa mang mã tài liệu, chưa đọc',x?.cau.tl===d.i&&x.da_xem===false,JSON.stringify(x));
+await as(3,`select doc_tin('${x.id}')`);
+chk('Người khác không đánh dấu hộ được',(await tin(2)).find(t=>t.id===x.id).da_xem===false);
+await as(2,`select doc_tin('${x.id}')`);
+chk('Chủ tin đánh dấu được',(await tin(2)).find(t=>t.id===x.id).da_xem===true);
+await as(2,`select dang_lai('${d.i}')`);await as(1,`select xac_nhan_dang_lai('${d.i}',true)`);
+chk('Tin trả lời đề nghị cũng mang mã tài liệu',(await tin(2)).find(t=>t.loai==='dang_lai')?.cau.tl===d.i);
+await db.exec(`insert into thong_bao(nguoi_id,loai,tai_lieu_id,muc) values('${id(3)}','ban_moi','${d.i}','de_biet'),('${id(3)}','ban_moi','${d.i}','can_xac_nhan')`);
+const m=await as(3,`select doc_tin_cua('${d.i}') a`),m2=await as(3,`select doc_tin_cua('${d.i}') a`);
+chk('Mở tài liệu thì tin để biết thành đã đọc, tin cần xác nhận giữ nguyên',m[0].a===true&&m2[0].a===false&&(await db.query(`select count(*)::int c from thong_bao where nguoi_id='${id(3)}' and tai_lieu_id='${d.i}' and da_xem`)).rows[0].c===1,JSON.stringify([m,m2]));
+await dong();

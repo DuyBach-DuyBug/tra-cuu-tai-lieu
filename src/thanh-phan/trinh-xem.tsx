@@ -1,5 +1,6 @@
 "use client";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { layBoDoc } from "@/lib/bo-doc-pdf";
 import { batDauCho } from "@/lib/cho";
@@ -16,7 +17,7 @@ const HET = 15 * 60_000;
 
 /** Vẽ bản PDF của tài liệu ngay trong app. `kho`: xem lại tài liệu của mình trong mục Đã xóa, không ghi lượt mở. */
 export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { taiLieu: string; ban: string; so: number; mat: boolean; nguoi: string; canXacNhan: boolean; kho?: boolean }) {
-  const t = useT(), nn = useNn();
+  const t = useT(), nn = useNn(), duong = useRouter();
   const [pdf, datPdf] = useState<PDFDocumentProxy | null>(null);
   const [phien, datPhien] = useState<{ dau: string; het: number } | null>(null);
   const [hetGio, datHetGio] = useState(false);
@@ -44,6 +45,7 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
       const mo = kho ? null : await moTaiLieu(taiLieu, ban);
       if (mo && !mo.ok) return void (bo || datLoi(mo.loi));
       ma = mo?.ma ?? null;
+      if (mo?.tinVuaDoc && !bo) duong.refresh();
       if (bo) return dong();
       const f = await fetch(`/api/tep/${ban}${kho ? "?kho" : ma ? `?ma=${ma}` : ""}`, { cache: "no-store" });
       if (bo) return;
@@ -67,7 +69,7 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
       datPhien(null);
       void tl?.loadingTask.destroy();
     };
-  }, [taiLieu, ban, nguoi, kho, lan, t, nn]);
+  }, [taiLieu, ban, nguoi, kho, lan, t, nn, duong]);
 
   if (hetHan)
     return (

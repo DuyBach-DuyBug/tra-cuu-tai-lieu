@@ -6,6 +6,7 @@ import { tieuDe } from "@/lib/tieu-de";
 import { canTaiLieu } from "@/lib/truy-van";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
 import { DauTrang, Nhan } from "@/thanh-phan/chung";
+import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutXacNhan } from "@/thanh-phan/nut-viec";
 
 export const generateMetadata = () => tieuDe("Lịch sử phiên bản");
@@ -19,10 +20,9 @@ export default async function LichSu({ params }: PageProps<"/tai-lieu/[id]/lich-
   return (
     <div className="grid gap-5">
       <DauTrang ve={`/tai-lieu/${id}?tu=viec`} veTen={t("Tài liệu")} ten={t("Lịch sử phiên bản")} phu={d.ten} t={t} />
-      <table className="bang">
-        <thead><tr>{[t("Phiên bản"), t("Trạng thái"), t("Đổi gì"), t("Người đăng"), t("Ngày")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>
-        <tbody>
-          {ds.map((p) => (
+      <LocBang tim={false}
+        dau={<thead><tr>{[t("Phiên bản"), t("Trạng thái"), t("Đổi gì"), t("Người đăng"), t("Ngày")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>}
+        dong={ds.map((p) => ({ o: (
             <tr key={p.id}>
               <th scope="row"><span className="md:hidden">{t("Phiên bản")} </span>{p.so}</th>
               <td>{p.id === d.ban_id ? <Nhan kieu="tot"><BieuTuong ten="dau" co={14} />{t("Bản đang dùng")}</Nhan> : <Nhan kieu="cu">{t("Bản cũ")}</Nhan>}</td>
@@ -37,9 +37,7 @@ export default async function LichSu({ params }: PageProps<"/tai-lieu/[id]/lich-
                 </span>
               </td>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          ) }))} />
       <p className="phu">{t("Lấy lại được bất kỳ bản cũ nào. Các bản khác vẫn nằm trong lịch sử.")}</p>
     </div>
   );
