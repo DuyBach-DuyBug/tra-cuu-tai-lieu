@@ -31,7 +31,7 @@ export default async function Dang({ searchParams }: PageProps<"/viec/dang">) {
     file: b?.tep ? { tep: b.tep, ten: t("File đã gửi ({loai})", { loai: (b.loai_file ?? "").toUpperCase() }) } : null,
   };
   return (
-    <div className="grid gap-5">
+    <div className="kho-giay co-o grid gap-5">
       <DauTrang ten={t("Đăng tài liệu")} t={t} />
       {chon.size ? <FormTaiLieu goc={goc} ds={kq.ds} loai={kq.loai} nguoi={n.ten} nhap={{ id: b ? String(nhap) : null }} /> : <Trong>{t("Bạn chưa đăng được tài liệu vào phòng nào.")}</Trong>}
     </div>

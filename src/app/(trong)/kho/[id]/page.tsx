@@ -21,7 +21,7 @@ export default async function Kho({ params }: PageProps<"/kho/[id]">) {
   const [k] = dungMa(id) ? await voiPhien(n.phien, (hoi) => hoi<MotKho>("select * from kho_luu_tru() where id=$1", [id])) : [];
   if (!k) notFound();
   return (
-    <div className="grid gap-4">
+    <div className="kho-giay grid gap-4">
       <ThanhLui ten={t("Đã xóa")} />
       <h1 className="max-md:text-[22px]">{k.ten}</h1>
       <section className="the grid gap-3 p-4 md:px-5">

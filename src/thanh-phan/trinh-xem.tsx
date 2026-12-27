@@ -13,11 +13,14 @@ import { useNn, useT } from "./ngon-ngu";
 import { VongQuay } from "./thanh-cho";
 
 const HET = 15 * 60_000;
+/** Một point của PDF bằng 4/3 px trên màn hình ở cỡ thật. */
+const CO_THAT = 96 / 72;
 
 /** Vẽ bản PDF của tài liệu ngay trong app. `kho`: xem lại tài liệu của mình trong mục Đã xóa, không ghi lượt mở. */
 export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { taiLieu: string; ban: string; so: number; mat: boolean; nguoi: string; canXacNhan: boolean; kho?: boolean }) {
   const t = useT(), nn = useNn(), duong = useRouter();
   const [pdf, datPdf] = useState<PDFDocumentProxy | null>(null);
+  const [ngang, datNgang] = useState(false);
   const [phien, datPhien] = useState<{ dau: string; het: number } | null>(null);
   const [hetGio, datHetGio] = useState(false);
   const [loi, datLoi] = useState("");
@@ -51,6 +54,9 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
       const boDoc = await choBoDoc;
       tl = await boDoc.getDocument({ data: await f.arrayBuffer(), cMapUrl: "/pdf/cmaps/", cMapPacked: true, standardFontDataUrl: "/pdf/standard_fonts/", wasmUrl: "/pdf/wasm/" }).promise;
       if (bo) return void tl.loadingTask.destroy();
+      const { width, height } = (await tl.getPage(1)).getViewport({ scale: 1 });
+      if (bo) return;
+      datNgang(width > height);
       if (ma && mo) {
         datPhien({ dau: `${nguoi} · ${ngay(mo.luc, nn)} ${gio(mo.luc)} · ${ma}`, het: Date.now() + HET });
         hen = setTimeout(() => (datPdf(null), datHetGio(true)), HET);
@@ -85,7 +91,7 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
         <div className="grid justify-items-start gap-3"><LoiBao>{loi}</LoiBao><button type="button" className="nut nut-phu" onClick={() => datLan(lan + 1)}>{t("Thử lại")}</button></div>
       ) : (
         <>
-          <div data-trinh-xem={pdf ? "xong" : "cho"} tabIndex={0} role="region" aria-label={t("Nội dung tài liệu")} className={mat ? "bao-mat" : undefined} onContextMenu={mat ? (e) => e.preventDefault() : undefined}>
+          <div data-trinh-xem={pdf ? "xong" : "cho"} data-ngang={ngang || undefined} tabIndex={0} role="region" aria-label={t("Nội dung tài liệu")} className={mat ? "bao-mat" : undefined} onContextMenu={mat ? (e) => e.preventDefault() : undefined}>
             <div className="grid gap-3">
               {pdf ? Array.from({ length: pdf.numPages }, (_, i) => <Trang key={i} pdf={pdf} so={i + 1} dau={phien?.dau ?? ""} />) : <p className="flex h-96 flex-col items-center justify-center gap-3 border border-vien bg-white text-phu" role="status"><VongQuay className="text-[32px] text-nhan" />{t("Đang mở tài liệu…")}</p>}
             </div>
@@ -122,6 +128,7 @@ function Trang({ pdf, so, dau }: { pdf: PDFDocumentProxy; so: number; dau: strin
   const tranh = useRef<HTMLCanvasElement>(null);
   const [gan, datGan] = useState(so === 1);
   const [tiLe, datTiLe] = useState(1.414);
+  const [rongThat, datRongThat] = useState<number>();
   const [chu, datChu] = useState("");
   const [loi, datLoi] = useState(false);
   const [daVe, datDaVe] = useState(false);
@@ -138,9 +145,10 @@ function Trang({ pdf, so, dau }: { pdf: PDFDocumentProxy; so: number; dau: strin
     (async () => {
       const trang = await pdf.getPage(so);
       const goc = trang.getViewport({ scale: 1 });
-      const rong = o.current?.clientWidth;
+      const rong = Math.min(o.current?.parentElement?.clientWidth ?? 0, goc.width * CO_THAT);
       if (bo || !rong || !tranh.current) return;
       datTiLe(goc.height / goc.width);
+      datRongThat(goc.width * CO_THAT);
       const nen = document.createElement("canvas");
       // Điện thoại: vẽ nét hơn cỡ màn hình để chụm hai ngón phóng to vẫn rõ chữ. Tài liệu dài thì thôi, để máy không hết bộ nhớ
       const net = rong < 700 && pdf.numPages <= 20 ? 1.5 : 1;
@@ -167,7 +175,7 @@ function Trang({ pdf, so, dau }: { pdf: PDFDocumentProxy; so: number; dau: strin
     };
   }, [gan, pdf, so, dau]);
   return (
-    <div ref={o} className="relative border border-vien bg-white" style={{ aspectRatio: `1 / ${tiLe}` }}>
+    <div ref={o} className="relative mx-auto w-full border border-vien bg-white" style={{ aspectRatio: `1 / ${tiLe}`, maxWidth: rongThat }}>
       <canvas ref={tranh} aria-hidden="true" className="absolute inset-0 size-full" />
       {!daVe && !loi && <span className="absolute inset-0 grid place-items-center text-[28px] text-nhan"><VongQuay /></span>}
       <section aria-label={t("Trang {a} trên {b}", { a: so, b: pdf.numPages })} className="sr-only">{chu}</section>

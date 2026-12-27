@@ -30,7 +30,7 @@ export default async function Sua({ params }: PageProps<"/tai-lieu/[id]/sua">) {
     return { phong: ds.flatMap((x) => x.phong_id ?? []), nguoi: ds.flatMap((x) => x.nguoi_id ?? []) };
   };
   return (
-    <div className="grid gap-5">
+    <div className="kho-giay co-o grid gap-5">
       <DauTrang ten={t("Sửa tài liệu")} t={t} />
       <FormTaiLieu ds={kq.ds} loai={kq.loai} nguoi={n.ten}
         goc={{ ten: s?.ten ?? d.ten, loai: s?.loai ?? d.ma_loai, phong: s?.phong_id ?? d.ma_phong, moTa: s?.mo_ta ?? d.mo_ta, pv: s?.pham_vi ?? d.pham_vi, soan: soan ?? "", file,

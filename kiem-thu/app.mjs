@@ -756,6 +756,19 @@ await nhom("Vừa mọi cỡ màn hình", async () => {
       }
     }
   }
+  for (const rong of [1440, 1920, 2560]) {
+    const r = await vao("mai", undefined, rong);
+    const do1 = (o) => r.locator(o).first().evaluate((e) => Math.round(e.getBoundingClientRect().width));
+    await r.goto(`/tai-lieu/${CHUPANH}`);
+    await r.locator('[data-trinh-xem="xong"] canvas').first().waitFor();
+    await r.waitForTimeout(300);
+    const giay = await do1('[data-trinh-xem="xong"] div.relative');
+    chk(`Trang giấy giữ cỡ chuẩn (${rong})`, Math.abs(giay - 794) <= 1, `${giay}px`);
+    await r.goto("/viec/da-dang");
+    await r.locator("table.bang").waitFor();
+    const bang = await do1("table.bang"), dung = Math.min(rong - 250, 1670) - 80;
+    chk(`Bảng rộng hết chỗ, tối đa 1590px (${rong})`, Math.abs(bang - dung) <= 1, `${bang}px, cần ${dung}px`);
+  }
   const p = await vao("mai");
   await p.goto("/viec/dang");
   await p.getByLabel("Tên tài liệu").fill("Thiếu nội dung");

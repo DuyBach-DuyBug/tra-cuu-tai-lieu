@@ -42,7 +42,7 @@ export default async function TaiLieu({ params, searchParams }: PageProps<"/tai-
   const link = (m: string, c: string, kieu = "nut-phu") => <Link href={`/tai-lieu/${d.id}/${m}`} className={`nut ${kieu}`}>{c}</Link>;
   const quanLy = conDung && (d.sua || d.xoa);
   return (
-    <div className="grid gap-4 md:gap-5">
+    <div className="kho-giay co-cot grid gap-4 md:gap-5">
       <ThanhLui ten={t("Tài liệu")} />
       <div className="grid gap-1 border-l-8 pl-4 text-[15px] text-phu md:-mt-3 md:text-[16px]" style={{ borderColor: mauPhong(d.mau) }}>
         <h1 className="text-muc max-md:text-[22px]">{d.ten}</h1>

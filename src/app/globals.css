@@ -100,6 +100,11 @@
   .soan img { max-width: 100%; height: auto; }
 }
 
+/* Trang có tài liệu: trang giấy hiện đúng cỡ thật (A4 dọc 794px, A4 ngang 1123px), không phóng to theo màn hình. Cột nút cần thêm 260px, cột ô nhập ở trang đăng và sửa cần thêm 356px. */
+.kho-giay { --giay: 794px; width: 100%; max-width: var(--giay); }
+.kho-giay.co-cot { max-width: calc(var(--giay) + 260px); }
+.kho-giay.co-o { max-width: calc(var(--giay) + 356px); }
+.kho-giay:has([data-ngang]) { --giay: 1123px; }
 /* Dấu ? giải thích cạnh tiêu đề */
 /* Điện thoại: lời giải thích rộng bằng cả dòng tiêu đề nên không bao giờ ra khỏi màn hình. Máy tính: nằm ngay dưới dấu ?. */
 .tieu-de-muc { position: relative; width: 100%; }
