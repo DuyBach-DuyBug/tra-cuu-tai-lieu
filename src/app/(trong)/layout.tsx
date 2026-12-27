@@ -5,7 +5,7 @@ import { NhanPhong } from "@/thanh-phan/chung";
 import { GiuPhien } from "@/thanh-phan/giu-phien";
 import { BaoXong } from "@/thanh-phan/lam";
 import { Menu, type Tab } from "@/thanh-phan/menu";
-import { NutNgonNgu } from "@/thanh-phan/ngon-ngu";
+import { ChonNgonNgu } from "@/thanh-phan/ngon-ngu";
 
 export default async function KhungTrong({ children }: { children: React.ReactNode }) {
   const n = await canNguoi();
@@ -24,7 +24,7 @@ export default async function KhungTrong({ children }: { children: React.ReactNo
       <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto bg-khung px-3.5 py-6 text-white md:flex print:hidden">
         <p className="px-4 text-[18px] font-bold">{t("Tài liệu nội bộ")}</p>
         <Menu tab={tab} doc />
-        <NutNgonNgu className="mt-auto flex min-h-12 items-center gap-3 rounded-[10px] px-4 text-left font-medium hover:bg-white/10" />
+        <ChonNgonNgu kieu="menu" />
       </aside>
       <div className="min-w-0">
         <header className="hidden min-h-[68px] flex-wrap items-center justify-end gap-x-3 gap-y-1 px-10 py-3 md:flex print:hidden">

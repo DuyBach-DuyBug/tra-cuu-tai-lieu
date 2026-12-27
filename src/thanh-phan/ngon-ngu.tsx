@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useMemo, useTransition } from "react";
+import { createContext, useContext, useMemo, useOptimistic, useTransition } from "react";
 import { type NgonNgu, taoT } from "@/lib/ngon-ngu";
 import { datNgonNgu } from "@/lib/thao-tac-tai-khoan";
 import { BieuTuong } from "./bieu-tuong";
@@ -12,26 +12,24 @@ export function useT() {
   return useMemo(() => taoT(nn), [nn]);
 }
 
-/** Nút đổi sang ngôn ngữ kia, viết bằng chính ngôn ngữ đó để ai cũng nhận ra. */
-export function NutNgonNgu({ className }: { className: string }) {
-  const kia = useNn() === "vi" ? "en" : "vi";
+/** Ô chọn ngôn ngữ. Tên mỗi ngôn ngữ viết bằng chính ngôn ngữ đó để ai cũng nhận ra. */
+export function ChonNgonNgu({ kieu = "o" }: { kieu?: "o" | "gon" | "menu" }) {
+  const nn = useNn(), t = useT();
+  const [chon, datChon] = useOptimistic(nn);
   const [dang, chay] = useTransition();
+  const doi = (x: NgonNgu) => chay(async () => {
+    datChon(x);
+    await datNgonNgu(x);
+  });
   return (
-    <button type="button" lang={kia} disabled={dang} onClick={() => chay(() => datNgonNgu(kia))} className={className}>
-      <BieuTuong ten="diaCau" />{kia === "en" ? "English" : "Tiếng Việt"}
-    </button>
-  );
-}
-export function ChonNgonNgu() {
-  const nn = useNn();
-  const [dang, chay] = useTransition();
-  return (
-    <div className="grid max-w-[420px] grid-cols-2 gap-1 rounded-[10px] bg-nhat p-1">
-      {(["vi", "en"] as const).map((x) => (
-        <button key={x} type="button" lang={x} aria-pressed={nn === x} disabled={dang} onClick={() => nn !== x && chay(() => datNgonNgu(x))} className={`min-h-11 rounded-lg border-2 font-semibold ${nn === x ? "border-nhan bg-white text-nhan" : "border-transparent"}`}>
-          {x === "vi" ? "Tiếng Việt" : "English"}
-        </button>
-      ))}
-    </div>
+    <span className={`relative flex items-center ${{ o: "w-full max-w-[420px]", gon: "self-end text-nhan", menu: "mt-auto" }[kieu]}`}>
+      <span className="pointer-events-none absolute left-3.5"><BieuTuong ten="diaCau" /></span>
+      <select aria-label={t("Ngôn ngữ")} disabled={dang} value={chon} onChange={(e) => doi(e.target.value as NgonNgu)}
+        className={`appearance-none pr-10 pl-11 ${{ o: "o", gon: "min-h-11 rounded-[10px] border border-vien-o bg-white text-[15px] font-semibold", menu: "min-h-12 w-full rounded-[10px] bg-transparent font-medium hover:bg-white/10" }[kieu]}`}>
+        <option value="vi" lang="vi" className="bg-white text-muc">Tiếng Việt</option>
+        <option value="en" lang="en" className="bg-white text-muc">English</option>
+      </select>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute right-3.5"><path d="M6 9l6 6 6-6" /></svg>
+    </span>
   );
 }

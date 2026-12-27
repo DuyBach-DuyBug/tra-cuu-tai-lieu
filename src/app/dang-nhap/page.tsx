@@ -5,7 +5,7 @@ import { tieuDe } from "@/lib/tieu-de";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
 import { NutCaiApp } from "@/thanh-phan/cai-app";
 import { GiuPhien } from "@/thanh-phan/giu-phien";
-import { NutNgonNgu } from "@/thanh-phan/ngon-ngu";
+import { ChonNgonNgu } from "@/thanh-phan/ngon-ngu";
 import { FormDangNhap } from "./form";
 
 export const generateMetadata = () => tieuDe("Đăng nhập");
@@ -26,7 +26,7 @@ export default async function DangNhap({ searchParams }: PageProps<"/dang-nhap">
         </ul>
       </div>
       <div className="flex min-h-dvh flex-col p-5 md:p-8">
-        <NutNgonNgu className="nut-chu self-end" />
+        <ChonNgonNgu kieu="gon" />
         <div className="mx-auto grid w-full max-w-[400px] flex-1 content-start gap-5 pt-6 md:content-center md:pt-0">
           <div><h1>{t("Tài liệu nội bộ")}</h1><p className="phu mt-1">{t("Tìm đúng bản đang dùng.")}</p></div>
           {het && (

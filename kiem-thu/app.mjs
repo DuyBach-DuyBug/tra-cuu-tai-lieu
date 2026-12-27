@@ -411,9 +411,34 @@ await nhom("File lớn", async () => {
   chk("Tải về đủ dung lượng", (await tai.body()).length > 7 * 1024 * 1024);
 });
 
+await nhom("Cài app", async () => {
+  const c = await b.newContext({ baseURL: G, viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.0.0 Mobile/15E148 Safari/604.1" });
+  const i = await c.newPage();
+  await i.goto("/dang-nhap");
+  await nut(i, "Cài app vào điện thoại").click();
+  chk("iPhone hiện chỉ dẫn", await co(i, "Kéo xuống, chọn Thêm vào MH chính."));
+  await nut(i, "Đóng").last().click();
+  await i.reload();
+  chk("Chỉ đóng thì lần sau vẫn còn nút", await co(i, "Cài app vào điện thoại"));
+  await nut(i, "Cài app vào điện thoại").click();
+  await nut(i, "Tôi đã cài xong").click();
+  await nut(i, "Cài app vào điện thoại").waitFor({ state: "detached" });
+  await i.reload();
+  await i.waitForLoadState("networkidle");
+  chk("Báo đã cài thì tải lại trang không còn nút", await khong(i, "Cài app vào điện thoại"));
+  const a = await may(390);
+  await a.goto("/dang-nhap");
+  await a.waitForLoadState("networkidle");
+  chk("Máy không mời cài thì không có nút", await khong(a, "Cài app vào điện thoại"));
+  await a.evaluate(() => { const e = new Event("beforeinstallprompt", { cancelable: true }); e.prompt = async () => { window.daGoi = true; return { outcome: "accepted" }; }; dispatchEvent(e); });
+  await nut(a, "Cài app vào điện thoại").click();
+  await nut(a, "Cài app vào điện thoại").waitFor({ state: "detached" });
+  chk("Android bấm một lần là gọi khung cài của máy, xong thì ẩn nút", await a.evaluate(() => window.daGoi));
+});
+
 await nhom("Tiếng Anh và điện thoại", async () => {
   await mai.goto("/");
-  await nut(mai, "English").click();
+  await mai.getByLabel("Ngôn ngữ").selectOption("en");
   chk("Đổi sang tiếng Anh", await co(mai, "What are you looking for?"));
   await mai.goto(`/tai-lieu/${KIEMKE}`);
   chk("Tên tài liệu giữ nguyên, nút đã dịch", (await co(mai, "Quy trình kiểm kê sách")) && (await co(mai, "Download")));
