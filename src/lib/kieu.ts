@@ -24,6 +24,8 @@ const laUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const dungMa = (s: unknown): s is string => typeof s === "string" && laUuid.test(s);
 
 /** Kết quả của một thao tác: xong, hoặc một câu nói rõ cần làm gì. */
-export type KetQua<T = object> = ({ ok: true } & T) | { ok: false; ma: string; loi: string };
+export type KetQua<T = object> = ({ ok: true } & T) | { ok: false; ma: string; loi: string; doiXem?: DoiXem };
+/** Xuất bản sẽ đổi người xem: ai đang xem được, ai sẽ xem được. `ma` gửi lại khi người sửa đã đồng ý đúng thay đổi này. */
+export type DoiXem = { ma: string; nay: { pv: PhamVi; xem: Chon }; sau: { pv: PhamVi; xem: Chon }; lan: { ten: string; luc: string } | null };
 /** Những ai được chọn: phòng và người, theo mã. */
 export type Chon = { phong: string[]; nguoi: string[] };

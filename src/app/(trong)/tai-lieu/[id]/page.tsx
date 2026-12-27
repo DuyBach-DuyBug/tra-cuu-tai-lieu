@@ -31,8 +31,8 @@ export default async function TaiLieu({ params, searchParams }: PageProps<"/tai-
       `select p.id,p.so,p.luc,p.doi_gi,exists(select 1 from thong_bao where nguoi_id=toi() and phien_ban_id=p.id and muc='can_xac_nhan') can,
        (select luc from xac_nhan where nguoi_id=toi() and phien_ban_id=p.id) xong,dang_luc($1) dang from phien_ban p where p.tai_lieu_id=$1 and p.so=$2`, [d.id, soBan ?? d.so]);
     if (!b) return null;
-    const luotMo = d.quyet_xem && d.pham_vi === "bao_mat" ? (await hoi<{ so: number }>("select count(*)::int so from nhat_ky where tai_lieu_id=$1 and viec='tai_lieu.mo'", [d.id]))[0].so : 0;
-    return { d, b, luotMo, nguoi: d.quan_ly ? await dsNguoiPhong(hoi, d.ma_phong) : [] };
+    const luot = d.quyet_xem && d.pham_vi !== "chung" ? (await hoi<{ so: number }>("select count(*)::int so from nhat_ky where tai_lieu_id=$1 and viec=$2", [d.id, d.pham_vi === "bao_mat" ? "tai_lieu.mo" : "tai_lieu.tai"]))[0].so : 0;
+    return { d, b, luot, nguoi: d.quan_ly ? await dsNguoiPhong(hoi, d.ma_phong) : [] };
   });
   if (!kq) notFound();
   const { d, b } = kq;
@@ -66,6 +66,7 @@ export default async function TaiLieu({ params, searchParams }: PageProps<"/tai-
         <TrinhXem key={b.id} taiLieu={d.id} ban={b.id} so={b.so} mat={mat} nguoi={n.ten} canXacNhan={conDung && b.can && !b.xong} />
         <div className="grid gap-3 lg:sticky lg:top-6">
           {!mat && <a href={`/api/tep/${b.id}?tai=1`} className={`nut ${quanLy ? "max-md:border-vien max-md:bg-white max-md:text-muc" : ""} nut-chinh`}><BieuTuong ten="tai" />{t("Tải về")}</a>}
+          {d.pham_vi === "gioi_han" && <p className="phu">{t("Lượt tải tài liệu này được ghi lại.")}</p>}
           {conDung && d.phu_trach_id !== n.id && <BaoSai id={d.id} />}
           {mat && <p className="phu">{d.quyet_xem ? t("Chỉ xem trong app, không tải. Mỗi lượt mở được ghi lại, người viết nhận thông báo.") : t("Chỉ xem trong app, không tải. Mỗi lần bạn mở, người viết nhận thông báo và lượt mở được ghi lại.")}</p>}
           {quanLy && (
@@ -79,7 +80,8 @@ export default async function TaiLieu({ params, searchParams }: PageProps<"/tai-
                 {d.sua && link("lich-su", t("Lịch sử phiên bản"))}
                 {d.quyet_xem && link("nguoi-xem", t("Người xem"))}
                 {d.sua && !mat && link("theo-doi", t("Theo dõi xác nhận"))}
-                {d.quyet_xem && mat && link("nhat-ky", t("Nhật ký mở ({n})", { n: kq.luotMo }))}
+                {d.quyet_xem && mat && link("nhat-ky", t("Nhật ký mở ({n})", { n: kq.luot }))}
+                {d.quyet_xem && d.pham_vi === "gioi_han" && link("nhat-ky", t("Nhật ký tải ({n})", { n: kq.luot }))}
                 {d.quan_ly && <DoiPhuTrach id={d.id} nguoi={kq.nguoi.filter((u) => u.id !== d.phu_trach_id)} nut={t("Đổi người phụ trách")} />}
                 {d.xoa && link("xoa", t("Xóa tài liệu"), "nut-xoa-vien mt-3")}
               </div>

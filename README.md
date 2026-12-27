@@ -58,7 +58,7 @@ Muốn làm lại từ đầu: vào `quantri`, Việc của tôi, Thành viên, 
 | `src/app` | Các trang |
 | `src/thanh-phan` | Các phần giao diện dùng chung |
 | `src/lib` | Đăng nhập, database, file, bản dịch tiếng Anh |
-| `sql` | Bảng, quyền và quy tắc trong database |
+| `sql` | Bảng, quyền và quy tắc trong database. Muốn đổi database đang chạy thì thêm file đánh số vào `sql/cap-nhat`, app tự chạy các file còn thiếu khi khởi động |
 | `du-lieu-mau`, `phong-chu` | File mẫu và phông chữ cho bản PDF |
 | `kiem-thu` | Kiểm thử tự động |
 
@@ -66,5 +66,5 @@ Muốn làm lại từ đầu: vào `quantri`, Việc của tôi, Thành viên, 
 
 - `npm run kieu`: kiểm tra kiểu dữ liệu.
 - `npm run kiem-chu`: mọi câu tiếng Việt trên giao diện đều có bản tiếng Anh.
-- `npm run test:du-lieu`: 334 phép thử về quyền và quy tắc trong database.
+- `npm run test:du-lieu`: 341 phép thử về quyền và quy tắc trong database.
 - `npm run test:app`: bấm thử app thật bằng trình duyệt, chạy sau `npm run build`. Đặt `CHROMIUM` nếu máy không có Chrome.
