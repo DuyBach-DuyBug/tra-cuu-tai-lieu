@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { doiMatKhauMau, napDuLieuMau } from "./du-lieu-mau";
 
@@ -60,6 +60,41 @@ async function moTrenMang(url: string): Promise<Csdl> {
   };
 }
 
+const SQL = join(process.cwd(), "sql");
+const doc = (f: string) => readFileSync(join(SQL, f), "utf8");
+/** Các bản cập nhật cấu trúc trong sql/cap-nhat, mỗi file một bản, xếp theo số ở đầu tên. Bản đã đưa lên mạng thì không sửa nữa, cần đổi gì thì thêm file mới. */
+const dsCapNhat = () => readdirSync(join(SQL, "cap-nhat")).filter((f) => /^\d{3}_\w+\.sql$/.test(f)).sort();
+
+type Chay = (sql: string) => Promise<unknown>;
+/** Chạy những bản database này chưa có. Người gọi giữ khóa để hai máy chủ không cùng làm. */
+async function capNhat(hoi: Hoi, chay: Chay) {
+  await chay("create table if not exists rieng.cap_nhat(ten text primary key, luc timestamptz not null default now())");
+  const co = new Set((await hoi<{ ten: string }>("select ten from rieng.cap_nhat")).map((x) => x.ten));
+  for (const f of dsCapNhat().filter((f) => !co.has(f))) {
+    await chay(doc(`cap-nhat/${f}`));
+    await hoi("insert into rieng.cap_nhat(ten) values($1)", [f]);
+  }
+}
+/** Đưa database đang chạy lên bản mới. Hỏng thì hủy cả lần đó, app vẫn chạy với database cũ và lần khởi động sau thử lại. */
+async function capNhatDangChay(db: Csdl) {
+  // Bản xem thử của Vercel dùng chung database với app thật, nên chỉ app thật mới được đổi cấu trúc
+  if (process.env.VERCEL && process.env.VERCEL_ENV !== "production") return;
+  try {
+    const du = await db.giaoDich("", async (hoi) => {
+      if (!(await hoi<{ co: boolean }>("select to_regclass('rieng.cap_nhat') is not null co"))[0].co) return false;
+      const co = new Set((await hoi<{ ten: string }>("select ten from rieng.cap_nhat")).map((x) => x.ten));
+      return dsCapNhat().every((f) => co.has(f));
+    });
+    if (du) return;
+    await db.giaoDich("set local lock_timeout='10s'", async (hoi, chay) => {
+      await hoi("select pg_advisory_xact_lock(20261229)");
+      await capNhat(hoi, chay);
+    });
+  } catch (e) {
+    console.error(`Chưa cập nhật được cấu trúc database`, e);
+  }
+}
+
 /** Lần chạy đầu: tạo bảng, quyền và dữ liệu mẫu. Nhiều máy chủ cùng khởi động thì chỉ một nơi làm, nơi khác chờ. */
 async function mo(): Promise<Csdl> {
   if (!diaChi && process.env.VERCEL) throw new Error("CHUA_NOI_DATABASE");
@@ -70,14 +105,15 @@ async function mo(): Promise<Csdl> {
     await hoi("select pg_advisory_xact_lock(20261229)");
     if (await daCo()) return;
     if (!process.env.MAT_KHAU_MAU) throw new Error("CHUA_DAT_MAT_KHAU_MAU");
-    const doc = (f: string) => readFileSync(join(process.cwd(), "sql", f), "utf8");
     const [{ co }] = await hoi<{ co: boolean }>("select exists(select 1 from information_schema.schemata where schema_name='auth') co");
     if (!co) await chay(doc("01_gia_lap_supabase.sql"));
     await chay(doc("00_rieng.sql"));
     await chay(doc("02_luoc_do.sql"));
+    await capNhat(hoi, chay);
     await hoi("insert into rieng.khoa values('phien',$1)", [randomBytes(32).toString("hex")]);
     await napDuLieuMau(hoi);
   });
+  await capNhatDangChay(db);
   return db;
 }
 

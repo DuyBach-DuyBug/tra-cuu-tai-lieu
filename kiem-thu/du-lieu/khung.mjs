@@ -17,4 +17,5 @@ async function mo(){
 }
 export const db=await mo();
 for(const f of ['01_gia_lap_supabase.sql','00_rieng.sql','02_luoc_do.sql']) await db.exec(doc(f));
+for(const f of fs.readdirSync(new URL('../../sql/cap-nhat/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort()) await db.exec(doc('cap-nhat/'+f));
 await db.nha?.();

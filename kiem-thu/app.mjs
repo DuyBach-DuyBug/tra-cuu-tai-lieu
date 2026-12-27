@@ -235,6 +235,51 @@ await nhom("Sửa, xuất bản, xác nhận", async () => {
   chk("Đổi xong Lan không mở được nữa", await co(lan, "Không mở được trang này"));
 });
 
+await nhom("Cảnh báo đổi người xem, nhật ký tải", async () => {
+  // Mai lưu bản sửa ở mức Chung, sau đó trưởng phòng thu hẹp người xem
+  await nam.goto(`/tai-lieu/${CHUPANH}/nguoi-xem`);
+  if (!(await nam.getByLabel("Chung").isChecked())) {
+    await nam.getByLabel("Chung").check();
+    await nam.getByLabel("Tôi hiểu ai sẽ thấy tài liệu").check();
+    await nut(nam, "Lưu").click();
+    await nam.waitForURL((u) => !u.pathname.endsWith("/nguoi-xem"));
+  }
+  await mai.goto(`/tai-lieu/${CHUPANH}/sua`);
+  await mai.getByLabel("Tên tài liệu").fill("Hướng dẫn chụp ảnh, sửa lần nữa");
+  await nut(mai, "Lưu thay đổi").click();
+  await co(mai, "Đã lưu thay đổi");
+  await nam.goto(`/tai-lieu/${CHUPANH}/nguoi-xem`);
+  await nam.getByLabel("Giới hạn").check();
+  await nut(nam, "Chọn phòng và người").click();
+  await hop(nam).getByLabel("Dự án Nước sạch").first().check();
+  await hop(nam).getByRole("button", { name: "Xong, đã chọn 1" }).click();
+  await nut(nam, "Lưu").click();
+  await nam.waitForURL((u) => !u.pathname.endsWith("/nguoi-xem"));
+  await oanh.goto(`/tai-lieu/${CHUPANH}`);
+  chk("Thu hẹp xong thì người ngoài phòng không xem được", await co(oanh, "Không mở được trang này"));
+  await mai.goto(`/tai-lieu/${CHUPANH}/sua`);
+  await nut(mai, "Xuất bản").click();
+  await hop(mai).waitFor();
+  const chu = await hop(mai).innerText();
+  chk("Hỏi lại trước khi xuất bản, nêu mức hiện nay, mức mới và người đã đổi", /Giới hạn: Dự án Nước sạch/.test(chu) && /Chung: mọi thành viên/.test(chu) && /Nam đã đổi người xem/.test(chu), chu);
+  if (process.env.ANH) await mai.waitForTimeout(500), await mai.screenshot({ path: `${process.env.ANH}/canh-bao.png` });
+  await nut(mai, "Xem lại").click();
+  await oanh.goto(`/tai-lieu/${CHUPANH}`);
+  chk("Chưa đồng ý thì chưa có gì đổi", await co(oanh, "Không mở được trang này"));
+  await nam.goto(`/tai-lieu/${CHUPANH}`);
+  const tep = await lienKet(nam, "Tải về").getAttribute("href");
+  chk("Tải được tài liệu Giới hạn", (await nam.request.get(tep)).ok());
+  await nam.goto(`/tai-lieu/${CHUPANH}/nhat-ky`);
+  await nam.getByRole("table").waitFor();
+  chk("Nhật ký tải có tên người tải", (await nam.locator("h1").first().innerText()) === "Nhật ký tải" && /Nam/.test(await nam.getByRole("table").innerText()));
+  if (process.env.ANH) await nam.screenshot({ path: `${process.env.ANH}/nhat-ky-tai.png` });
+  await nut(mai, "Xuất bản").click();
+  await nut(mai, "Vẫn xuất bản").click();
+  await hop(mai).waitFor({ state: "detached" });
+  await oanh.goto(`/tai-lieu/${CHUPANH}`);
+  chk("Đồng ý thì xuất bản, mọi người xem được", await co(oanh, "Hướng dẫn chụp ảnh, sửa lần nữa"));
+});
+
 await nhom("Xóa và đăng lại", async () => {
   await nam.goto(`/tai-lieu/${moi}/xoa`);
   await nut(nam, "Xóa tài liệu").click();

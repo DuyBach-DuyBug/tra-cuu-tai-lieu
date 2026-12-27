@@ -3,7 +3,7 @@ import { chuThuan, lamSach } from "./chu-soan";
 import { layChu, nhanLoai } from "./chu-trong-file";
 import { type Hoi, type Phien, voiPhien } from "./csdl";
 import { banPdf, docFile, giuFile, laFileCuaToi, tenSoan } from "./kho-file";
-import type { Chon, LoaiFile, PhamVi } from "./kieu";
+import type { Chon, DoiXem, KetQua, LoaiFile, PhamVi } from "./kieu";
 import { canMa, lam, lamTruoc, LoiO } from "./lam";
 import type { T } from "./ngon-ngu";
 
@@ -128,8 +128,22 @@ async function ghiSua(hoi: Hoi, v: MauSua, { nd, doiGi }: { nd: DaDoc; doiGi: st
 export async function luuSuaDoi(v: MauSua) {
   return lamTruoc((phien, t) => chuanBiSua(phien, v, t), async (hoi, c) => ({ lan: await ghiSua(hoi, v, c), luc: new Date().toISOString() }));
 }
-export async function xuatBanSuaDoi(v: MauSua, nhan: NguoiNhan) {
-  return lamTruoc(
+/** So người xem hiện nay với người xem sau khi xuất bản. Gọi sau khi đã lưu, lúc đó dòng tài liệu đang khóa nên không ai đổi chen vào. */
+async function soNguoiXem(hoi: Hoi, tl: string): Promise<DoiXem | null> {
+  type Ds = { pv: PhamVi; phong: string[]; nguoi: string[] };
+  const [r] = await hoi<{ nay: Ds; sau: Ds; lan: DoiXem["lan"] }>(
+    `select jsonb_build_object('pv',d.pham_vi,'phong',array(select phong_id from duoc_xem where tai_lieu_id=d.id and phong_id is not null order by 1),'nguoi',array(select nguoi_id from duoc_xem where tai_lieu_id=d.id and nguoi_id is not null order by 1)) nay,
+     jsonb_build_object('pv',s.pham_vi,'phong',array(select distinct x from unnest(s.phong_xem) x order by 1),'nguoi',array(select distinct x from unnest(s.nguoi_xem) x order by 1)) sau,
+     (select jsonb_build_object('ten',n.ten,'luc',k.luc) from nhat_ky k join nguoi_dung n on n.id=k.nguoi_id where k.tai_lieu_id=d.id and k.viec='tai_lieu.doi_pham_vi' and k.nguoi_id<>toi() order by k.luc desc limit 1) lan
+     from tai_lieu d join sua_doi s on s.tai_lieu_id=d.id where d.id=$1`, [tl]);
+  const mot = (x: Ds) => ({ pv: x.pv, xem: x.pv === "chung" ? RONG : { phong: x.phong, nguoi: x.nguoi } });
+  const nay = mot(r.nay), sau = mot(r.sau);
+  return JSON.stringify(nay) === JSON.stringify(sau) ? null : { ma: JSON.stringify([nay, sau]), nay, sau, lan: r.lan };
+}
+/** Xuất bản làm đổi người xem thì hỏi lại trước. `dongY` là mã của thay đổi mà người sửa đã xem và đồng ý. */
+export async function xuatBanSuaDoi(v: MauSua, nhan: NguoiNhan, dongY = ""): Promise<KetQua<{ moi: boolean; so: number; soNguoi: number; luc: string }>> {
+  let doiXem: DoiXem | null = null;
+  const kq = await lamTruoc(
     async (phien, t) => {
       const c = await chuanBiSua(phien, v, t);
       if ((c.nd.soan || c.nd.tep) && !c.doiGi) throw new LoiO("doi-gi", "Bạn chưa ghi đã đổi gì");
@@ -137,6 +151,8 @@ export async function xuatBanSuaDoi(v: MauSua, nhan: NguoiNhan) {
     },
     async (hoi, c) => {
       await ghiSua(hoi, v, c);
+      doiXem = await soNguoiXem(hoi, v.taiLieu);
+      if (doiXem && doiXem.ma !== dongY) throw new LoiO("doi-xem", "Xuất bản sẽ đổi người xem.");
       canMa(...nhan.deBiet, ...nhan.quanTrong);
       const [s] = await hoi<{ doi: boolean }>("select doi_noi_dung doi from sua_doi where tai_lieu_id=$1", [v.taiLieu]);
       if (s.doi && !nhan.imLang)
@@ -145,6 +161,7 @@ export async function xuatBanSuaDoi(v: MauSua, nhan: NguoiNhan) {
       await hoi("select xuat_ban_sua_doi($1,$2,$3,$4,$5)", [v.taiLieu, soan ? tenSoan() : null, soan ? "pdf" : null, soan ? c.nd.chu : null, !nhan.imLang]);
       return { moi: s.doi, ...(await banMoi(hoi, v.taiLieu, nhan.imLang || !s.doi)), luc: new Date().toISOString() };
     });
+  return !kq.ok && kq.ma === "doi-xem" && doiXem ? { ...kq, doiXem } : kq;
 }
 export const boSuaDoi = async (tl: string) => lam(async (hoi) => (canMa(tl), await hoi("select bo_sua_doi($1)", [tl]), {}));
 

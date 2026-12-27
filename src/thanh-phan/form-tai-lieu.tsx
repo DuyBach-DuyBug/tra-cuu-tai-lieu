@@ -2,7 +2,7 @@
 import Link from "@/thanh-phan/lien-ket";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { Chon, KetQua, PhamVi } from "@/lib/kieu";
+import { type Chon, type DoiXem, type KetQua, type PhamVi, TEN_PHAM_VI } from "@/lib/kieu";
 import { gio, ngayGio } from "@/lib/ngay";
 import { tenLoai } from "@/lib/ngon-ngu";
 import { boSuaDoi, dangTaiLieu, luuNhap, luuSuaDoi, type MauDang, themLoai, timTrungTen, xuatBanSuaDoi } from "@/lib/thao-tac";
@@ -10,6 +10,7 @@ import type { MucChon } from "@/lib/truy-van";
 import { ChonFile, type FileGui } from "./chon-file";
 import { ChonXem, DaChon, HopChon, RONG } from "./chon-xem";
 import { LoiBao, LoiODuoi, Nhan, TieuDeMuc } from "./chung";
+import { HopThoai } from "./hop-thoai";
 import { baoXong, useLam } from "./lam";
 import { useNn, useT } from "./ngon-ngu";
 import { NutXacNhan } from "./nut-viec";
@@ -41,6 +42,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   const [doiGi, datDoiGi] = useState(sua?.doiGi ?? "");
   const [nhan, datNhan] = useState({ deBiet: sua?.deBiet ?? [], quanTrong: sua?.quanTrong ?? [], imLang: false });
   const [xong, datXong] = useState<{ so: number; soNguoi: number; luc: string } | null>(null);
+  const [doiXem, datDoiXem] = useState<DoiXem | null>(null);
   const daRoi = useRef(false);
 
   // Nhắc trước khi đóng trang lúc còn thay đổi chưa lưu
@@ -102,11 +104,13 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
       history.replaceState(null, "", `/viec/dang?nhap=${kq.id}`);
     });
   };
-  const gui = () => {
+  const gui = (dongY?: string) => {
     datLoi(null);
     if (thieu(true)) return;
     if (!sua) return lam(() => dangTaiLieu({ ...nhanh, nhap: nhapId }), (kq) => (kq.ok ? roi(`/tai-lieu/${kq.id}?tu=viec`, t("Đã đăng tài liệu")) : hong(kq)));
-    lam(() => xuatBanSuaDoi(mauSua(), nhan), (kq) => {
+    lam(() => xuatBanSuaDoi(mauSua(), nhan, dongY), (kq) => {
+      if (!kq.ok && kq.doiXem) return datDoiXem(kq.doiXem);
+      datDoiXem(null);
       if (!kq.ok) return hong(kq);
       if (!kq.moi) return roi(`/tai-lieu/${sua.id}?tu=viec`, t("Đã xuất bản thay đổi"));
       datDoi(false);
@@ -141,8 +145,32 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   };
   const mucNhan = (k: "deBiet" | "quanTrong", ten: string, giai: string) => <MucNhan key={k} ten={ten} giai={giai} ds={dsPhong} chon={nhan[k]} doi={(x) => (datNhan({ ...nhan, [k]: x }), datDoi(true))} />;
 
+  const tenXem = (x: DoiXem["nay"]) => {
+    if (x.pv === "chung") return t("mọi thành viên");
+    const an = t("một mục bạn không thấy tên");
+    return [...x.xem.phong, ...x.xem.nguoi].map((id) => ds.find((m) => m.id === id)?.ten ?? an).join(", ");
+  };
+
   return (
     <form noValidate className="grid gap-5" onSubmit={(e) => (e.preventDefault(), gui())}>
+      <HopThoai mo={!!doiXem} dong={() => datDoiXem(null)} tieuDe={t("Xuất bản sẽ đổi người xem")}>
+        {doiXem && (
+          <>
+            <dl className="grid gap-3">
+              {([["Hiện nay", doiXem.nay], ["Sau khi xuất bản", doiXem.sau]] as const).map(([c, x]) => (
+                <div key={c} className="rounded-xl bg-nhat p-3"><dt className="phu">{t(c)}</dt><dd className="[overflow-wrap:anywhere]"><b>{t(TEN_PHAM_VI[x.pv])}</b>: {tenXem(x)}</dd></div>
+              ))}
+            </dl>
+            {doiXem.lan && <p>{t("{ten} đã đổi người xem lúc {luc}.", { ten: doiXem.lan.ten, luc: ngayGio(doiXem.lan.luc, nn) })}</p>}
+            {doiXem.sau.pv === "chung" && <p className="font-semibold text-loi">{t("Mọi thành viên sẽ đọc được tài liệu này.")}</p>}
+            <p>{t("Nếu chưa đúng, bấm Xem lại rồi sửa mục Ai được xem.")}</p>
+            <div className="flex flex-wrap justify-end gap-3">
+              <button type="button" className="nut nut-phu" onClick={() => datDoiXem(null)}>{t("Xem lại")}</button>
+              <button type="button" className="nut nut-chinh" disabled={dang} onClick={() => gui(doiXem.ma)}>{t("Vẫn xuất bản")}</button>
+            </div>
+          </>
+        )}
+      </HopThoai>
       {sua && (coCho ? (
         <div className="grid justify-items-start gap-1 rounded-xl bg-can-nhat p-4 text-[15px]">
           <Nhan kieu="den">{t("Có thay đổi chưa xuất bản")}</Nhan>

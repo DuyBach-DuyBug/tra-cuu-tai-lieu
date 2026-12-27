@@ -32,7 +32,10 @@ export async function GET(yc: Request, { params }: { params: Promise<{ pb: strin
          from phien_ban p join tai_lieu d on d.id=p.tai_lieu_id where p.id=$1`, [pb, h.get("ma") ?? ""]);
       const mat = d?.pv === "bao_mat";
       if (!d || (mat && (tai || !d.dung_ma))) return null;
-      if (tai) await hoi("select ghi_luot_mo($1,$2)", [d.tl, pb]);
+      if (tai) {
+        await hoi("select ghi_luot_mo($1,$2)", [d.tl, pb]);
+        if (d.pv === "gioi_han") await hoi("select ghi_luot_tai($1)", [pb]);
+      }
       return { ...d, mat };
     });
     if (!f) return khongThay();

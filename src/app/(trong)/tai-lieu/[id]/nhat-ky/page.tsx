@@ -11,17 +11,28 @@ export const generateMetadata = () => tieuDe("Nhật ký mở");
 export default async function NhatKyMo({ params }: PageProps<"/tai-lieu/[id]/nhat-ky">) {
   const { id } = await params;
   const t = await layT(), nn = await layNgonNgu();
-  const { d, dang, ds, bayGio } = await canTaiLieu(id, "quyet_xem", async (hoi) => ({
+  const { d, dang, ds, tai, bayGio } = await canTaiLieu(id, "quyet_xem", async (hoi) => ({
     dang: await hoi<{ ten: string; so: number; mo_luc: Date; het_luc: Date; ma_truy_vet: string }>("select * from dang_xem($1)", [id]),
     ds: await hoi<{ id: number; ten: string; so: number; luc: Date; ma: string }>(
       "select k.id,n.ten,p.so,k.luc,k.ma_truy_vet ma from nhat_ky k join nguoi_dung n on n.id=k.nguoi_id left join phien_ban p on p.id=k.phien_ban_id where k.tai_lieu_id=$1 and k.viec='tai_lieu.mo' order by k.luc desc limit 500", [id]),
+    tai: await hoi<{ id: number; ten: string; so: number; luc: Date }>(
+      "select k.id,n.ten,p.so,k.luc from nhat_ky k join nguoi_dung n on n.id=k.nguoi_id left join phien_ban p on p.id=k.phien_ban_id where k.tai_lieu_id=$1 and k.viec='tai_lieu.tai' order by k.luc desc limit 500", [id]),
     bayGio: (await hoi<{ l: Date }>("select now() l"))[0].l.getTime(),
   }));
-  if (d.pham_vi !== "bao_mat" && !ds.length) notFound();
+  const mat = d.pham_vi === "bao_mat", coMo = mat || ds.length > 0, coTai = d.pham_vi === "gioi_han" || tai.length > 0;
+  if (!coMo && !coTai) notFound();
   return (
     <div className="grid gap-5">
-      <DauTrang ve={`/tai-lieu/${id}?tu=viec`} veTen={t("Tài liệu")} ten={t("Nhật ký mở")} phu={d.ten} phai={d.pham_vi === "bao_mat" && <div><NhanBaoMat t={t} /></div>} t={t} />
-      <section className="grid gap-3">
+      <DauTrang ve={`/tai-lieu/${id}?tu=viec`} veTen={t("Tài liệu")} ten={mat || !coTai ? t("Nhật ký mở") : t("Nhật ký tải")} phu={d.ten} phai={mat && <div><NhanBaoMat t={t} /></div>} t={t} />
+      {coTai && (
+        <section className="grid gap-3">
+          <TieuDeMuc t={t} ten={t("Lượt tải ({n})", { n: tai.length })} giai={t("Mỗi lần có người tải file khi tài liệu ở mức Giới hạn.")} />
+          <LocBang nhan={t("Tìm theo tên người tải")} goiY={t("Ví dụ: Mai")} rong={t("Chưa có lượt tải nào.")}
+            dau={<thead><tr>{[t("Người tải"), t("Phiên bản"), t("Thời gian")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
+            dong={tai.map((x) => ({ chu: x.ten, o: <tr key={x.id}><th scope="row">{x.ten}</th><td data-ten={t("Phiên bản")}>{x.so}</td><td data-ten={t("Thời gian")}>{ngay(x.luc, nn)} {gio(x.luc)}</td></tr> }))} />
+        </section>
+      )}
+      {coMo && <section className="grid gap-3">
         <TieuDeMuc t={t} ten={t("Đang xem ({n})", { n: dang.length })} giai={t("Người đang mở tài liệu trong phiên 15 phút.")} />
         {!dang.length && <p className="phu">{t("Hiện không có ai đang xem.")}</p>}
         {dang.map((x) => (
@@ -30,14 +41,14 @@ export default async function NhatKyMo({ params }: PageProps<"/tai-lieu/[id]/nha
             <Nhan kieu="tot">{t("Đang xem")}</Nhan>
           </div>
         ))}
-      </section>
-      <section className="grid gap-3">
+      </section>}
+      {coMo && <section className="grid gap-3">
         <TieuDeMuc t={t} ten={t("Tất cả lượt mở")} giai={t("Mỗi lần mở có một mã riêng, trùng với mã in chìm trên tài liệu.")} />
         <LocBang nhan={t("Tìm theo mã truy vết trên dấu chìm")} goiY={t("Ví dụ: E9P3WX")} rong={t("Chưa có lượt mở nào.")}
           dau={<thead><tr>{[t("Người mở"), t("Phiên bản"), t("Thời gian"), t("Mã truy vết")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
           dong={ds.map((x) => ({ chu: `${x.ma} ${x.ten}`, o: <tr key={x.id}><th scope="row">{x.ten}</th><td data-ten={t("Phiên bản")}>{x.so}</td><td data-ten={t("Thời gian")}>{ngay(x.luc, nn)} {gio(x.luc)}</td><td data-ten={t("Mã truy vết")} className="font-semibold">{x.ma}</td></tr> }))} />
-      </section>
-      <p className="phu">{t("Chỉ người viết và trưởng phòng xem được trang này. Mỗi phiên xem dài 15 phút, người viết nhận một thông báo cho mỗi phiên.")}</p>
+      </section>}
+      <p className="phu">{!coMo ? t("Chỉ người viết và trưởng phòng xem được trang này.") : t("Chỉ người viết và trưởng phòng xem được trang này. Mỗi phiên xem dài 15 phút, người viết nhận một thông báo cho mỗi phiên.")}</p>
     </div>
   );
 }
