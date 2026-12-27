@@ -94,7 +94,7 @@ await nhom("Tìm và xem", async () => {
   await hop(mai).getByRole("button", { name: "Gửi", exact: true }).click();
   chk("Báo thiếu tài liệu", await co(mai, "Đã gửi cho trưởng phòng. Cảm ơn bạn."));
   await mai.goto(`/tai-lieu/${TAMUNG}`);
-  chk("Trình xem hiện nội dung", await co(mai, "1 trang") && (await mai.getByLabel("Trang 1 trên 1").textContent()).includes("Giấy đề nghị"));
+  chk("Trình xem hiện nội dung", (await mai.getByLabel("Trang 1 trên 1").textContent()).includes("Giấy đề nghị"));
   await nut(mai, "Báo lỗi").click();
   await hop(mai).getByLabel("Chỗ nào sai hoặc đã cũ?").fill("Mức ăn uống chưa đúng");
   await hop(mai).getByRole("button", { name: "Gửi", exact: true }).click();
@@ -490,7 +490,7 @@ await nhom("File lớn", async () => {
   await lan.getByLabel("Chung", { exact: false }).first().check();
   await nut(lan, "Lưu và đăng tài liệu").click();
   await lan.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/);
-  chk("Đăng và xem file 7 MB", await co(lan, "1 trang"));
+  chk("Đăng và xem file 7 MB", await lan.locator("[data-trinh-xem=xong]").waitFor().then(() => true, () => false));
   const tai = await lan.request.get(await lienKet(lan, "Tải về").getAttribute("href"));
   chk("Tải về đủ dung lượng", (await tai.body()).length > 7 * 1024 * 1024);
 });

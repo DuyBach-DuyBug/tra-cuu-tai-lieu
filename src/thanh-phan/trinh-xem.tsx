@@ -12,7 +12,6 @@ import { baoXong, useLam } from "./lam";
 import { useNn, useT } from "./ngon-ngu";
 import { VongQuay } from "./thanh-cho";
 
-const PHONG = [1, 1.5, 2, 3];
 const HET = 15 * 60_000;
 
 /** Vẽ bản PDF của tài liệu ngay trong app. `kho`: xem lại tài liệu của mình trong mục Đã xóa, không ghi lượt mở. */
@@ -22,7 +21,6 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
   const [phien, datPhien] = useState<{ dau: string; het: number } | null>(null);
   const [hetGio, datHetGio] = useState(false);
   const [loi, datLoi] = useState("");
-  const [phong, datPhong] = useState(0);
   const [lan, datLan] = useState(0);
   const hetHan = hetGio && mat;
 
@@ -82,20 +80,14 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
     );
   return (
     <div className="grid gap-3">
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        {phien ? <DemGio het={phien.het} /> : <span className="phu">{pdf && (pdf.numPages > 1 ? t("{n} trang", { n: pdf.numPages }) : t("1 trang"))}</span>}
-        <span className="flex gap-2">
-          <button type="button" className="nut nut-phu min-h-11 w-11 p-0 text-[22px]" aria-label={t("Thu nhỏ")} disabled={phong === 0} onClick={() => datPhong(phong - 1)}>−</button>
-          <button type="button" className="nut nut-phu min-h-11 w-11 p-0 text-[22px]" aria-label={t("Phóng to")} disabled={phong === PHONG.length - 1} onClick={() => datPhong(phong + 1)}>+</button>
-        </span>
-      </div>
+      {phien && <DemGio het={phien.het} />}
       {loi ? (
         <div className="grid justify-items-start gap-3"><LoiBao>{loi}</LoiBao><button type="button" className="nut nut-phu" onClick={() => datLan(lan + 1)}>{t("Thử lại")}</button></div>
       ) : (
         <>
-          <div data-trinh-xem={pdf ? "xong" : "cho"} tabIndex={0} role="region" aria-label={t("Nội dung tài liệu")} className={`overflow-x-auto ${mat ? "bao-mat" : ""}`} onContextMenu={mat ? (e) => e.preventDefault() : undefined}>
-            <div className="grid gap-3" style={{ width: `${PHONG[phong] * 100}%` }}>
-              {pdf ? Array.from({ length: pdf.numPages }, (_, i) => <Trang key={i} pdf={pdf} so={i + 1} dau={phien?.dau ?? ""} phong={PHONG[phong]} />) : <p className="flex h-96 flex-col items-center justify-center gap-3 border border-vien bg-white text-phu" role="status"><VongQuay className="text-[32px] text-nhan" />{t("Đang mở tài liệu…")}</p>}
+          <div data-trinh-xem={pdf ? "xong" : "cho"} tabIndex={0} role="region" aria-label={t("Nội dung tài liệu")} className={mat ? "bao-mat" : undefined} onContextMenu={mat ? (e) => e.preventDefault() : undefined}>
+            <div className="grid gap-3">
+              {pdf ? Array.from({ length: pdf.numPages }, (_, i) => <Trang key={i} pdf={pdf} so={i + 1} dau={phien?.dau ?? ""} />) : <p className="flex h-96 flex-col items-center justify-center gap-3 border border-vien bg-white text-phu" role="status"><VongQuay className="text-[32px] text-nhan" />{t("Đang mở tài liệu…")}</p>}
             </div>
           </div>
           {mat && <p className="chi-khi-in">{t("Tài liệu Bảo mật cao không in được từ app.")}</p>}
@@ -124,7 +116,7 @@ function DemGio({ het }: { het: number }) {
 }
 
 /** Vẽ một trang khi sắp cuộn tới. Dấu chìm được vẽ thẳng vào ảnh trang nên không gỡ riêng ra được. */
-function Trang({ pdf, so, dau, phong }: { pdf: PDFDocumentProxy; so: number; dau: string; phong: number }) {
+function Trang({ pdf, so, dau }: { pdf: PDFDocumentProxy; so: number; dau: string }) {
   const t = useT();
   const o = useRef<HTMLDivElement>(null);
   const tranh = useRef<HTMLCanvasElement>(null);
@@ -150,8 +142,9 @@ function Trang({ pdf, so, dau, phong }: { pdf: PDFDocumentProxy; so: number; dau
       if (bo || !rong || !tranh.current) return;
       datTiLe(goc.height / goc.width);
       const nen = document.createElement("canvas");
-      // Giới hạn độ lớn ảnh để điện thoại không hết bộ nhớ
-      const khung = trang.getViewport({ scale: Math.min((rong * devicePixelRatio) / goc.width, 4) });
+      // Điện thoại: vẽ nét hơn cỡ màn hình để chụm hai ngón phóng to vẫn rõ chữ. Tài liệu dài thì thôi, để máy không hết bộ nhớ
+      const net = rong < 700 && pdf.numPages <= 20 ? 1.5 : 1;
+      const khung = trang.getViewport({ scale: Math.min((rong * devicePixelRatio * net) / goc.width, 4) });
       nen.width = khung.width;
       nen.height = khung.height;
       const ve = trang.render({ canvas: nen, viewport: khung });
@@ -172,7 +165,7 @@ function Trang({ pdf, so, dau, phong }: { pdf: PDFDocumentProxy; so: number; dau
       bo = true;
       viec?.cancel();
     };
-  }, [gan, pdf, so, dau, phong]);
+  }, [gan, pdf, so, dau]);
   return (
     <div ref={o} className="relative border border-vien bg-white" style={{ aspectRatio: `1 / ${tiLe}` }}>
       <canvas ref={tranh} aria-hidden="true" className="absolute inset-0 size-full" />
