@@ -19,8 +19,8 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
-  body { background: var(--color-nen); color: var(--color-muc); font-size: 16px; line-height: 1.5; }
+  html { -webkit-text-size-adjust: 100%; color-scheme: only light; background: var(--color-nen); }
+  body { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); background: var(--color-nen); color: var(--color-muc); font-size: 16px; line-height: 1.5; }
   h1 { font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
   h2 { font-size: 18px; font-weight: 600; line-height: 1.4; }
   h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
@@ -32,6 +32,8 @@
   button:active:enabled { filter: brightness(0.92); }
   :focus-visible { outline: 3px solid var(--color-nhan); outline-offset: 2px; box-shadow: 0 0 0 2px #fff, 0 0 0 7px #fff; }
   dialog { margin: auto; max-height: calc(100dvh - 32px); }
+  /* Đang mở hộp thoại thì trang phía sau không cuộn theo ngón tay */
+  html:has(dialog[open]) { overflow: hidden; }
   dialog::backdrop { background: rgb(18 38 31 / 0.55); }
   @media (min-width: 768px) { h1 { font-size: 32px; } h2 { font-size: 20px; } }
 }
@@ -47,7 +49,11 @@
   .nut-xoa-vien, a.nut-xoa-vien:hover { background: #fff; color: var(--color-loi); border-color: #e3b5b1; }
   .nut-den, a.nut-den:hover { background: var(--color-muc); color: #fff; }
   .nut-chu { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; font-size: 15px; font-weight: 600; color: var(--color-nhan); text-decoration: underline; text-underline-offset: 2px; }
-  .o { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--color-vien-o); border-radius: 10px; background: #fff; color: var(--color-muc); font-size: 16px; }
+  .o { appearance: none; min-width: 0; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--color-vien-o); border-radius: 10px; background: #fff; color: var(--color-muc); font-size: 16px; }
+  /* Mũi tên tự vẽ, để ô chọn giống nhau trên iPhone, Android và máy tính */
+  select.o { padding-right: 40px; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2312261f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat; }
+  /* iPhone tự làm mờ chữ trong ô bị khóa */
+  .o:disabled { opacity: 1; background-color: #eef2f0; color: var(--color-phu); -webkit-text-fill-color: var(--color-phu); }
   .o::placeholder { color: #66776f; opacity: 1; }
   .o:focus-visible { outline: 2px solid var(--color-nhan); outline-offset: 0; border-color: var(--color-nhan); box-shadow: none; }
   .o[aria-invalid="true"] { border-color: var(--color-loi); }
@@ -101,6 +107,20 @@
 @media (min-width: 768px) { .giai-thich p { right: auto; left: 0; } }
 
 /* Tài liệu Bảo mật cao: không bôi đen, và để trống trang khi in từ trình duyệt */
+/* iOS 26 phủ một lớp mờ lên chữ cuộn ở mép trên. Lớp này chỉ mất khi có một dải màu đặc, rộng hết màn hình, cao hơn 10px nằm cố định ở đó. */
+:root { --dinh: 0px; --day: env(safe-area-inset-bottom, 0px); }
+.dai-dinh { display: none; }
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 767px) {
+    :root { --dinh: calc(env(safe-area-inset-top, 0px) + 12px); }
+    body { padding-top: var(--dinh); }
+    .dai-dinh { display: block; position: fixed; inset: 0 0 auto; z-index: 45; height: var(--dinh); background-color: var(--color-nen); }
+    body:has(.dau-dt) .dai-dinh { background-color: #fff; }
+    .thanh-cho.thanh-cho { height: 3px; }
+  }
+}
+.cao-het { min-height: calc(100dvh - var(--dinh)); }
+
 .bao-mat { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .chi-khi-in { display: none; }
 @media print {
@@ -113,8 +133,8 @@
 @keyframes nhip { 50% { opacity: 0.5; } }
 
 /* Báo cho người dùng biết app đã nhận: thanh chạy ở đầu màn hình, và dấu trên đúng thứ vừa bấm */
-.thanh-cho { position: fixed; inset: 0 0 auto; z-index: 60; height: 4px; background: var(--color-can); box-shadow: 0 1px 3px rgb(18 38 31 / 0.35); transform: scaleX(0); transform-origin: left; opacity: 0; pointer-events: none; transition: opacity 0.3s ease 0.15s; }
-.thanh-cho[data-chay] { opacity: 1; transition: none; animation: chay-cho 12s cubic-bezier(0.05, 0.8, 0.2, 1) forwards; }
+.thanh-cho { position: fixed; inset: 0 0 auto; z-index: 60; height: 4px; background: var(--color-can); box-shadow: 0 1px 3px rgb(18 38 31 / 0.35); transform: scaleX(0); transform-origin: left; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease 0.15s, visibility 0s 0.45s; }
+.thanh-cho[data-chay] { opacity: 1; visibility: visible; transition: none; animation: chay-cho 12s cubic-bezier(0.05, 0.8, 0.2, 1) forwards; }
 .thanh-cho:not([data-chay]) { transform: scaleX(1); }
 @keyframes chay-cho { from { transform: scaleX(0.08); } to { transform: scaleX(0.95); } }
 .vong-quay, .nut[data-cho]::after, a:is(.the, .khoi)[data-cho]::after, nav a[data-cho]::after { content: ""; display: inline-block; width: 1em; height: 1em; border: 0.14em solid currentColor; border-right-color: transparent; border-radius: 50%; animation: quay 0.8s linear infinite; }

@@ -27,7 +27,7 @@ export function ChonNgonNgu({ kieu = "o" }: { kieu?: "o" | "gon" | "menu" }) {
     <span className={`relative flex items-center ${{ o: "w-full max-w-[420px]", gon: "self-end text-nhan", menu: "mt-auto" }[kieu]}`}>
       <span className="pointer-events-none absolute left-3.5"><BieuTuong ten="diaCau" /></span>
       <select aria-label={t("Ngôn ngữ")} disabled={dang} value={chon} onChange={(e) => doi(e.target.value as NgonNgu)}
-        className={`appearance-none pr-10 pl-11 ${{ o: "o", gon: "min-h-11 rounded-[10px] border border-vien-o bg-white text-[15px] font-semibold", menu: "min-h-12 w-full rounded-[10px] bg-transparent font-medium hover:bg-white/10" }[kieu]}`}>
+        className={`appearance-none pr-10 pl-11 ${{ o: "o bg-none!", gon: "min-h-11 rounded-[10px] border border-vien-o bg-white text-[16px] font-semibold", menu: "min-h-12 w-full rounded-[10px] bg-transparent font-medium hover:bg-white/10" }[kieu]}`}>
         <option value="vi" lang="vi" className="bg-white text-muc">Tiếng Việt</option>
         <option value="en" lang="en" className="bg-white text-muc">English</option>
       </select>

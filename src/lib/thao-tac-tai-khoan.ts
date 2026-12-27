@@ -119,7 +119,7 @@ export async function suaHoSo(v: { gioiTinh: string; ngaySinh: string; sdt: stri
   return lam(async (hoi) => {
     if (v.gioiTinh && !Object.hasOwn(TEN_GIOI_TINH, v.gioiTinh)) throw new Error("THIEU_THONG_TIN");
     const homNay = new Date().toISOString().slice(0, 10);
-    if (v.ngaySinh && (!/^\d{4}-\d\d-\d\d$/.test(v.ngaySinh) || v.ngaySinh < "1900-01-01" || v.ngaySinh > homNay)) throw new LoiO("ngay-sinh", "Ngày sinh chưa đúng");
+    if (v.ngaySinh && (!/^\d{4}-\d\d-\d\d$/.test(v.ngaySinh) || v.ngaySinh < "1900-01-01" || v.ngaySinh > homNay || new Date(`${v.ngaySinh}T00:00:00Z`).getUTCDate() !== Number(v.ngaySinh.slice(8)))) throw new LoiO("ngay-sinh", "Ngày sinh chưa đúng");
     if (v.sdt.trim() && !/^[0-9+().\s-]{6,20}$/.test(v.sdt.trim())) throw new LoiO("sdt", "Số điện thoại chưa đúng");
     if (v.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) throw new LoiO("email", "Email chưa đúng");
     await hoi("select sua_thong_tin($1,$2,$3,$4,$5)", [v.gioiTinh || null, v.ngaySinh || null, v.sdt, v.email.slice(0, 200), v.diaChi.slice(0, 300)]);

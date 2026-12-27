@@ -9,7 +9,7 @@ import { BieuTuong, type TenBieuTuong } from "./bieu-tuong";
 export function DauTrang({ ten, ve, veTen, phu, phai, t }: { ten: string; ve?: string; veTen?: string; phu?: React.ReactNode; phai?: React.ReactNode; t: T }) {
   return (
     <div className="grid gap-4 md:gap-1">
-      <div className="-mx-5 -mt-5 flex min-h-[60px] items-center gap-1 border-b border-vien bg-white px-5 md:m-0 md:block md:min-h-0 md:border-0 md:bg-transparent md:p-0">
+      <div className="dau-dt -mx-5 -mt-5 flex min-h-[60px] items-center gap-1 border-b border-vien bg-white px-5 md:m-0 md:block md:min-h-0 md:border-0 md:bg-transparent md:p-0">
         {ve && <Lui ve={ve} ten={veTen ?? ""} t={t} />}
         <div className="flex flex-wrap items-center justify-between gap-4 max-md:contents">
           <h1 className="max-md:text-[17px] max-md:font-semibold">{ten}</h1>
@@ -32,7 +32,7 @@ function Lui({ ve, ten, t }: { ve: string; ten: string; t: T }) {
 /** Trang mở một tài liệu: dải trên ghi loại trang, còn tiêu đề chính là tên tài liệu ở dưới. */
 export function ThanhLui({ ten, ve, veTen, t }: { ten: string; ve: string; veTen: string; t: T }) {
   return (
-    <div className="-mx-5 -mt-5 flex min-h-[60px] items-center gap-1 border-b border-vien bg-white px-5 md:m-0 md:min-h-0 md:border-0 md:bg-transparent md:p-0">
+    <div className="dau-dt -mx-5 -mt-5 flex min-h-[60px] items-center gap-1 border-b border-vien bg-white px-5 md:m-0 md:min-h-0 md:border-0 md:bg-transparent md:p-0">
       <Lui ve={ve} ten={veTen} t={t} />
       <span className="text-[17px] font-semibold md:hidden">{ten}</span>
     </div>

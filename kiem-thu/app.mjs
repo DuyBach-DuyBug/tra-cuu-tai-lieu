@@ -501,6 +501,25 @@ await nhom("Tiếng Anh và điện thoại", async () => {
     const du = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     chk(`Điện thoại không phải kéo ngang ở ${d}`, du <= 0, `${du}px`);
   }
+  // iPhone tự phóng to trang khi bấm vào ô có chữ nhỏ hơn 16px, và vẽ ô ngày của trình duyệt tràn khỏi khung
+  for (const d of ["/", "/tim?q=tam", "/tat-ca", "/viec/dang", "/tai-khoan", "/tai-khoan/sua"]) {
+    await p.goto(d);
+    const hong = await p.evaluate(() =>
+      [...document.querySelectorAll("input:not([type=hidden],[type=radio],[type=checkbox],[type=file]), select, textarea")]
+        .filter((e) => e.checkVisibility() && (parseFloat(getComputedStyle(e).fontSize) < 16 || e.type === "date" || e.getBoundingClientRect().right > innerWidth))
+        .map((e) => e.id || e.name || e.ariaLabel));
+    chk(`Ô nhập hợp với iPhone ở ${d}`, hong.length === 0, hong.join(", "));
+  }
+  const o = (ten) => p.getByLabel(`Date of birth: ${ten}`);
+  await o("Date").selectOption("31");
+  await o("Month").selectOption("02");
+  await nut(p, "Save").click();
+  chk("Không nhận ngày 31 tháng 2", await p.locator("#ngay-sinh[aria-invalid=true]").waitFor({ timeout: 5000 }).then(() => true, () => false));
+  await o("Date").selectOption("05");
+  await o("Month").selectOption("12");
+  await nut(p, "Save").click();
+  await p.waitForURL((u) => u.pathname === "/tai-khoan");
+  chk("Lưu đúng ngày sinh đã chọn", await co(p, "05 Dec 1996") || await co(p, "5 Dec 1996"));
 });
 
 await nhom("Đưa về dữ liệu mẫu", async () => {

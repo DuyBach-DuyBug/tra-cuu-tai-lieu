@@ -15,7 +15,7 @@ export default async function KichHoat() {
   // Mỗi phòng là một dòng "Tên phòng: vai_tro"
   const phong = h.phong.map((x) => ({ ten: x.slice(0, x.lastIndexOf(": ")), vai: t(TEN_VAI_TRO[x.slice(x.lastIndexOf(": ") + 2) as VaiTro]) }));
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col gap-5 p-5 md:justify-center">
+    <main className="mx-auto flex cao-het max-w-[480px] flex-col gap-5 p-5 md:justify-center">
       <ChonNgonNgu kieu="gon" />
       <div><h1>{t("Chào {ten}", { ten: h.ten })}</h1><p className="phu mt-1">{t("Kiểm tra thông tin, rồi đặt mật khẩu của riêng bạn.")}</p></div>
       <dl className="the divide-y divide-vien">

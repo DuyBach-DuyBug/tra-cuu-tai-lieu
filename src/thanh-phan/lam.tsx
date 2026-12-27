@@ -42,7 +42,7 @@ export function BaoXong() {
     return () => (clearTimeout(hen), removeEventListener(SU_KIEN, nhan));
   }, []);
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-[92px] z-50 flex justify-center md:bottom-8">
+    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-[calc(92px+var(--day))] z-50 flex justify-center md:bottom-8">
       {cau && <p key={cau} className="hien flex items-center gap-2 rounded-[10px] bg-muc px-5 py-3.5 font-semibold text-white shadow-lg"><BieuTuong ten="dau" />{cau}</p>}
     </div>
   );

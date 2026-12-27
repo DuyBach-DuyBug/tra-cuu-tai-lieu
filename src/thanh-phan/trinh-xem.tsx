@@ -202,7 +202,7 @@ function XacNhan({ ban, so }: { ban: string; so: number }) {
   const [loi, datLoi] = useState<{ ma: string; loi: string } | null>(null);
   const cu = loi?.ma === "DA_CO_BAN_MOI";
   return (
-    <div className="sticky bottom-[80px] z-10 grid gap-3 rounded-xl border border-vien bg-white p-3 shadow-lg md:bottom-4">
+    <div className="sticky bottom-[calc(80px+var(--day))] z-10 grid gap-3 rounded-xl border border-vien bg-white p-3 shadow-lg md:bottom-4">
       {loi && <LoiBao>{cu ? t("Tài liệu đã có bản mới hơn, nên bản {n} không cần xác nhận nữa.", { n: so }) : loi.loi}</LoiBao>}
       {cu ? <button type="button" className="nut nut-chinh" onClick={() => (batDauCho(), location.reload())}>{t("Mở bản mới")}</button> : (
         <button type="button" className="nut nut-chinh" disabled={dang} onClick={() => lam(() => xacNhanDaDoc(ban), (kq) => (datLoi(kq.ok ? null : kq), kq.ok && baoXong(t("Đã xác nhận"))))}>

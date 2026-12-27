@@ -17,7 +17,7 @@ export default async function TrangChu() {
     <div className="grid gap-5 md:gap-6">
       <div className="grid gap-2 md:hidden">
         <p className="text-[24px] leading-tight font-bold">{t("Chào {ten}", { ten: n.ten })}</p>
-        {n.phong.length > 0 && <div className="flex flex-wrap gap-2">{n.phong.map((g) => <Link key={g.id} href={`/phong/${g.id}`} className="py-1 no-underline"><NhanPhong ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} /></Link>)}</div>}
+        {n.phong.length > 0 && <div className="flex flex-wrap gap-2">{n.phong.map((g) => <Link key={g.id} href={`/phong/${g.id}`} className="flex min-h-11 items-center no-underline"><NhanPhong ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} /></Link>)}</div>}
       </div>
       <h1 className="max-md:sr-only md:text-[36px]">{t("Bạn cần tìm gì?")}</h1>
       <OTim />

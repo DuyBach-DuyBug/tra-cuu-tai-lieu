@@ -17,7 +17,7 @@ export default async function DangNhap({ searchParams }: PageProps<"/dang-nhap">
   if (await dangDangNhap()) redirect("/");
   const t = await layT();
   return (
-    <main className="min-h-dvh md:grid md:grid-cols-2">
+    <main className="cao-het md:grid md:grid-cols-2">
       <GiuPhien />
       <div className="hidden content-center gap-6 bg-khung p-14 text-white md:grid">
         <p className="max-w-[480px] text-[36px] leading-tight font-bold text-balance">{t("Mọi tài liệu của tổ chức, ở một nơi")}</p>
@@ -25,7 +25,7 @@ export default async function DangNhap({ searchParams }: PageProps<"/dang-nhap">
           {([["tim", t("Tìm được cả khi gõ không dấu")], ["dau", t("Luôn mở đúng bản đang dùng")], ["khoa", t("Chỉ người được chọn mới thấy tài liệu kín")]] as const).map(([b, c]) => <li key={b} className="flex items-center gap-3"><BieuTuong ten={b} />{c}</li>)}
         </ul>
       </div>
-      <div className="flex min-h-dvh flex-col p-5 md:p-8">
+      <div className="flex cao-het flex-col p-5 md:p-8">
         <ChonNgonNgu kieu="gon" />
         <div className="mx-auto grid w-full max-w-[400px] flex-1 content-start gap-5 pt-6 md:content-center md:pt-0">
           <div><h1>{t("Tài liệu nội bộ")}</h1><p className="phu mt-1">{t("Tìm đúng bản đang dùng.")}</p></div>

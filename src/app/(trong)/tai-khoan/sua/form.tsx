@@ -8,7 +8,7 @@ import type { CaNhan } from "@/lib/truy-van";
 import { LoiBao } from "@/thanh-phan/chung";
 import { baoXong, useLam } from "@/thanh-phan/lam";
 import { useT } from "@/thanh-phan/ngon-ngu";
-import { OChon, ONhap, veO } from "@/thanh-phan/o-nhap";
+import { OChon, ONgay, ONhap, veO } from "@/thanh-phan/o-nhap";
 
 const O = ["ngay-sinh", "sdt", "email"];
 export function FormHoSo({ c }: { c: CaNhan }) {
@@ -31,7 +31,7 @@ export function FormHoSo({ c }: { c: CaNhan }) {
         <option value="">{t("Chưa ghi")}</option>
         {Object.entries(TEN_GIOI_TINH).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}
       </OChon>
-      <ONhap id="ngay-sinh" name="ns" type="date" nhan={t("Ngày sinh")} defaultValue={c.ngay_sinh ?? ""} loi={cua("ngay-sinh")} autoComplete="bday" />
+      <ONgay id="ngay-sinh" name="ns" nhan={t("Ngày sinh")} goc={c.ngay_sinh} loi={cua("ngay-sinh")} />
       <ONhap id="sdt" name="sdt" type="tel" nhan={t("Số điện thoại")} defaultValue={c.so_dien_thoai ?? ""} maxLength={20} loi={cua("sdt")} autoComplete="tel" />
       <ONhap id="email" name="email" type="email" nhan={t("Email")} defaultValue={c.email ?? ""} maxLength={200} loi={cua("email")} autoComplete="email" />
       <ONhap id="dc" name="dc" nhan={t("Địa chỉ")} defaultValue={c.dia_chi ?? ""} maxLength={300} autoComplete="street-address" />

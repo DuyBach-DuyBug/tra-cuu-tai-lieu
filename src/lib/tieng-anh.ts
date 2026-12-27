@@ -615,6 +615,8 @@ export const TIENG_ANH: Record<string, string> = {
   "Đổi gì": "What changed",
   "Người đăng": "Posted by",
   "Ngày": "Date",
+  "Tháng": "Month",
+  "Năm": "Year",
   "Bản đang dùng": "In use",
   "Bản cũ": "Old version",
   "Bản đầu tiên": "First version",
