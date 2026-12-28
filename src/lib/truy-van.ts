@@ -12,10 +12,17 @@ export const COT = `d.id,d.ten,n.ten nguoi_viet,g.id phong_id,g.ten phong,g.mau,
 export const TU = `tai_lieu d join phien_ban p on p.id=d.ban_hieu_luc_id join nguoi_dung n on n.id=d.phu_trach_id left join phong g on g.id=d.phong_id join loai_tai_lieu l on l.ma=d.loai`;
 
 export type Loc = { q?: string; phong?: string; loai?: string; trang?: number };
-/** Danh sách có tìm, lọc và chia trang. Quyền do cơ sở dữ liệu lọc, không lọc ở đây. */
+/** Danh sách có tìm, lọc và chia trang. Quyền do cơ sở dữ liệu lọc, không lọc ở đây. Trang lớn hơn trang cuối thì trả về trang cuối, `trang` là trang thật sự trả về. */
 export async function danhSach(hoi: Hoi, loc: Loc, moiTrang: number) {
-  const ds = await hoi<DongTaiLieu & { tong: number }>("select *,tong::int tong from danh_sach_bai($1,$2,$3,$4,$5)", [loc.q ?? "", loc.phong || null, loc.loai || null, loc.trang ?? 1, moiTrang]);
-  return { ds, tong: ds[0]?.tong ?? 0 };
+  const doc = (trang: number) => hoi<DongTaiLieu & { tong: number }>("select *,tong::int tong from danh_sach_bai($1,$2,$3,$4,$5)", [loc.q ?? "", loc.phong || null, loc.loai || null, trang, moiTrang]);
+  let trang = loc.trang ?? 1, ds = await doc(trang);
+  // Tài liệu cuối của trang này vừa bị xóa hay link cũ: đọc trang đầu để biết tổng số rồi về trang cuối còn tài liệu
+  if (!ds.length && trang > 1) {
+    ds = await doc(1);
+    trang = Math.max(1, Math.ceil((ds[0]?.tong ?? 0) / moiTrang));
+    if (trang > 1) ds = await doc(trang);
+  }
+  return { ds, tong: ds[0]?.tong ?? 0, trang };
 }
 
 export type MotTaiLieu = DongTaiLieu & {

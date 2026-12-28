@@ -19,13 +19,18 @@ export function FormPhong({ id, goc, nguoi, duyet, them, homNay }: P) {
   const [v, dat] = useState(goc);
   const [loi, datLoi] = useState<{ ma: string; loi: string } | null>(null);
   const doi = (x: Partial<MauPhongMoi>) => (dat({ ...v, ...x }), datLoi(null));
-  const loiTen = loi && ["ten", "TRUNG_TEN_PHONG", "TEN_DANH_RIENG"].includes(loi.ma) ? loi.loi : undefined;
+  const laLoiTen = (ma: string) => ["ten", "TRUNG_TEN_PHONG", "TEN_DANH_RIENG"].includes(ma);
+  const loiTen = loi && laLoiTen(loi.ma) ? loi.loi : undefined;
   const o = (chon: boolean) => `flex gap-2.5 rounded-[10px] border-2 bg-white px-4 py-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-nhan ${chon ? "border-nhan" : "border-vien"}`;
   return (
     <form noValidate className="grid gap-5" onSubmit={(e) => {
       e.preventDefault();
       lam(() => (id ? suaPhong(id, v, v.truong !== goc.truong) : themPhong(v)), (kq) => {
-        if (!kq.ok) return datLoi(kq), veO("ten");
+        if (!kq.ok) {
+          datLoi(kq);
+          if (laLoiTen(kq.ma)) veO("ten");
+          return;
+        }
         baoXong(kq.choDuyet ? t("Đã lưu. Trưởng phòng đang chờ duyệt") : id ? t("Đã lưu") : t("Đã thêm phòng"));
         duong.push("/viec/phong");
       });

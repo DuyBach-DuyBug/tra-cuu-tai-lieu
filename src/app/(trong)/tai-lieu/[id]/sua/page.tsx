@@ -8,17 +8,18 @@ import { FormTaiLieu } from "@/thanh-phan/form-tai-lieu";
 export const generateMetadata = () => tieuDe("Sửa tài liệu");
 export const maxDuration = 60;
 
-type Doi = { lan: number; ten: string; loai: string; mo_ta: string; phong_id: string; pham_vi: PhamVi; phong_xem: string[]; nguoi_xem: string[]; doi: boolean; soan: string | null; tep: string | null; loai_file: LoaiFile | null; doi_gi: string; luc: Date };
+type Doi = { ten: string; loai: string; mo_ta: string; phong_id: string; pham_vi: PhamVi; phong_xem: string[]; nguoi_xem: string[]; doi: boolean; soan: string | null; tep: string | null; loai_file: LoaiFile | null; doi_gi: string; luc: Date };
 
 export default async function Sua({ params }: PageProps<"/tai-lieu/[id]/sua">) {
   const { id } = await params;
   const t = await layT();
   const kq = await canTaiLieu(id, "sua", async (hoi, d) => {
-    const [s] = await hoi<Doi>("select lan,ten,loai,mo_ta,phong_id,pham_vi,phong_xem,nguoi_xem,doi_noi_dung doi,noi_dung_soan soan,duong_dan_file tep,loai_file,doi_gi,luc from sua_doi where tai_lieu_id=$1", [d.id]);
+    const [s] = await hoi<Doi>("select ten,loai,mo_ta,phong_id,pham_vi,phong_xem,nguoi_xem,doi_noi_dung doi,noi_dung_soan soan,duong_dan_file tep,loai_file,doi_gi,luc from sua_doi where tai_lieu_id=$1", [d.id]);
     const [p] = await hoi<{ soan: string | null; tep: string }>("select noi_dung_soan soan,duong_dan_file tep from phien_ban where id=$1", [d.ban_id]);
     const xem = await hoi<{ phong_id: string | null; nguoi_id: string | null }>("select phong_id,nguoi_id from duoc_xem where tai_lieu_id=$1", [d.id]);
     const nhan = await hoi<{ phong_id: string | null; nguoi_id: string | null; muc: string }>("select phong_id,nguoi_id,muc from danh_sach_nhan where tai_lieu_id=$1", [d.id]);
-    return { s, p, xem, nhan, ds: await dsChon(hoi), loai: await dsLoai(hoi) };
+    const [{ lan }] = await hoi<{ lan: number }>("select lan_sua lan from tai_lieu where id=$1", [d.id]);
+    return { s, lan, p, xem, nhan, ds: await dsChon(hoi), loai: await dsLoai(hoi) };
   });
   const { d, n, s, p, xem } = kq;
   const tenFile = (l: string) => t("File đang dùng ({loai})", { loai: l.toUpperCase() });
@@ -35,7 +36,7 @@ export default async function Sua({ params }: PageProps<"/tai-lieu/[id]/sua">) {
       <FormTaiLieu ds={kq.ds} loai={kq.loai} nguoi={n.ten}
         goc={{ ten: s?.ten ?? d.ten, loai: s?.loai ?? d.ma_loai, phong: s?.phong_id ?? d.ma_phong, moTa: s?.mo_ta ?? d.mo_ta, pv: s?.pham_vi ?? d.pham_vi, soan: soan ?? "", file,
           xem: s ? { phong: s.phong_xem, nguoi: s.nguoi_xem } : { phong: xem.flatMap((x) => x.phong_id ?? []), nguoi: xem.flatMap((x) => x.nguoi_id ?? []) } }}
-        sua={{ id: d.id, ban: d.ban_id, so: d.so, lan: s?.lan ?? 0, luuLuc: s ? new Date(s.luc).toISOString() : null, doiNoiDung: s?.doi ?? false, doiGi: s?.doi_gi ?? "", deBiet: muc("de_biet"), quanTrong: muc("can_xac_nhan"),
+        sua={{ id: d.id, ban: d.ban_id, so: d.so, lan: kq.lan, luuLuc: s ? new Date(s.luc).toISOString() : null, doiNoiDung: s?.doi ?? false, doiGi: s?.doi_gi ?? "", deBiet: muc("de_biet"), quanTrong: muc("can_xac_nhan"),
           quyetXem: d.quyet_xem, phuTrach: d.nguoi_viet, cuaToi: d.phu_trach_id === n.id }} />
     </div>
   );

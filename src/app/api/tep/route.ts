@@ -13,7 +13,7 @@ export async function POST(yc: Request) {
   const t = await layT();
   const tra = (ma: string, status: number) => Response.json(baoLoi(t, ma), { status });
   const nguon = yc.headers.get("origin");
-  if (nguon && new URL(nguon).host !== (yc.headers.get("x-forwarded-host") ?? yc.headers.get("host"))) return tra("KHONG_CO_QUYEN", 403);
+  if (nguon && (!URL.canParse(nguon) || new URL(nguon).host !== (yc.headers.get("x-forwarded-host") ?? yc.headers.get("host")))) return tra("KHONG_CO_QUYEN", 403);
   const phien = await docPhien();
   if (!phien) return tra("HET_PHIEN", 401);
   const [q] = await voiPhien(phien, (hoi) => hoi<{ u: string | null }>("select toi() u"));

@@ -11,9 +11,10 @@
     "build": "node scripts/chuan-bi.mjs && next build",
     "start": "next start -H localhost",
     "start:mang-noi-bo": "next start -H 0.0.0.0",
-    "kieu": "tsc --noEmit",
+    "kieu": "next typegen && tsc --noEmit",
     "test:du-lieu": "node kiem-thu/du-lieu.mjs",
     "test:app": "node kiem-thu/app.mjs",
+    "tao-du-lieu": "node scripts/tao-du-lieu-thu.mjs",
     "kiem-chu": "node scripts/kiem-chu.mjs"
   },
   "dependencies": {
