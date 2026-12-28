@@ -861,6 +861,24 @@ await nhom("Word và Excel sang PDF", async () => {
   hongXl.file("xl/sharedStrings.xml", `<sst>${"<si><rPh>".repeat(200_000)}</sst>`);
   const bd = Date.now(), tl = await lan.request.post(`/api/tep?ma=${crypto.randomUUID()}&phan=0&tong=1`, { data: await hongXl.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }) });
   chk("Excel cố ý làm hỏng không làm máy chủ chạy mãi", tl.status() < 500 && Date.now() - bd < 3000, `${tl.status()} ${Date.now() - bd}ms`);
+  const guiGoi = async (tep) => {
+    const g = new JSZip();
+    for (const [ten, nd] of Object.entries(tep)) g.file(ten, nd);
+    const tu = Date.now(), r = await lan.request.post(`/api/tep?ma=${crypto.randomUUID()}&phan=0&tong=1`, { data: await g.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }), timeout: 20000 });
+    return { ma: r.status(), ms: Date.now() - tu };
+  };
+  const GOI_XL = { "xl/workbook.xml": '<workbook><sheets><sheet name="A" r:id="r1"/></sheets></workbook>', "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>' };
+  const O_XL = '<sheetData><row><c t="inlineStr"><is><t>a</t></is></c></row></sheetData>';
+  const cotAm = await guiGoi({ ...GOI_XL, "xl/worksheets/sheet1.xml": `<worksheet><cols><col min="-1e300" max="5" hidden="1"/></cols>${O_XL}</worksheet>` });
+  chk("Excel ghi số cột âm rất lớn không làm máy chủ chạy mãi", cotAm.ma < 500 && cotAm.ms < 3000, JSON.stringify(cotAm));
+  const kieuDai = await guiGoi({ ...GOI_XL, "xl/styles.xml": `<styleSheet><numFmts><numFmt numFmtId="164" formatCode="${"[".repeat(300_000)}"/></numFmts><cellXfs><xf numFmtId="164"/></cellXfs></styleSheet>`, "xl/worksheets/sheet1.xml": `<worksheet>${O_XL}</worksheet>` });
+  chk("Excel ghi kiểu số dài bất thường không làm máy chủ đứng", kieuDai.ma < 500 && kieuDai.ms < 3000, JSON.stringify(kieuDai));
+  const lap = await guiGoi({ ...GOI_XL, "xl/workbook.xml": `<workbook><sheets>${'<sheet name="A" r:id="r1"/>'.repeat(300)}</sheets></workbook>`, "xl/worksheets/sheet1.xml": `<worksheet><sheetData>${`<row>${'<c t="inlineStr"><is><t>abc</t></is></c>'.repeat(100)}</row>`.repeat(2000)}</sheetData></worksheet>` });
+  chk("Excel nhắc lại một trang tính hàng trăm lần thì chỉ đọc một lần", lap.ma === 200 && lap.ms < 5000, JSON.stringify(lap));
+  const chuLap = await guiGoi({ ...GOI_XL, "xl/sharedStrings.xml": `<sst><si><t>${"a".repeat(1_000_000)}</t></si></sst>`, "xl/worksheets/sheet1.xml": `<worksheet><sheetData>${`<row>${'<c t="s"><v>0</v></c>'.repeat(100)}</row>`.repeat(1000)}</sheetData></worksheet>` });
+  chk("Excel nhắc lại một chữ rất dài ở hàng nghìn ô thì bị từ chối", chuLap.ma === 422 && chuLap.ms < 5000, JSON.stringify(chuLap));
+  const phong = await guiGoi({ "word/document.xml": `<w:document>${"<w:p><w:r><w:t>a</w:t></w:r></w:p>".repeat(1_400_000)}</w:document>` });
+  chk("Word nén quá mức bị từ chối trước khi máy chủ hết bộ nhớ", phong.ma === 422 && phong.ms < 5000, JSON.stringify(phong));
   await lan.goto("/tim?q=cot+thu+29");
   chk("Tìm được chữ nằm ở cột xa", await co(lan, "Lịch nộp thử"));
 
@@ -988,6 +1006,14 @@ await nhom("Tải nhanh", async () => {
   await p.goto("/tai-khoan");
   const ten = p.locator("main");
   await p.waitForLoadState("networkidle");
+  await p.goto("/tai-khoan/sua");
+  // Sửa yêu cầu trên đường đi, vì ô nhập chỉ cho gõ 200 ký tự
+  await p.route("**/tai-khoan/sua", (r) => r.request().method() === "POST" ? r.continue({ postData: r.request().postData().replace("dai@thu.vn", `a@${".".repeat(200_000)}@`) }) : r.continue());
+  await p.locator("#email").fill("dai@thu.vn");
+  const tu = Date.now();
+  await nut(p, "Lưu").click();
+  chk("Email dài bất thường bị từ chối ngay, máy chủ không đứng", (await co(p, "Email chưa đúng")) && Date.now() - tu < 3000, `${Date.now() - tu}ms`);
+  await p.unroute("**/tai-khoan/sua");
   await p.goto("/tai-khoan/sua");
   await p.locator("#dc").fill("Số 9, đường Mới");
   await nut(p, "Lưu").click();
