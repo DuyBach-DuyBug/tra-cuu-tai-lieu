@@ -16,7 +16,7 @@ export default async function NguoiXem({ params }: PageProps<"/tai-lieu/[id]/ngu
   return (
     <div className="grid max-w-[640px] gap-5">
       <DauTrang ten={t("Người được xem")} phu={`${d.ten} · ${t("Người phụ trách: {ten}", { ten: d.nguoi_viet })}`} t={t} />
-      <FormNguoiXem id={id} pvGoc={d.pham_vi} ds={ds} phong={d.phong ?? ""} rieng={ds.find((x) => x.id === d.phong_id)?.rieng ?? false} nguoi={d.phu_trach_id === n.id ? t("bạn") : d.nguoi_viet}
+      <FormNguoiXem id={id} chiChung={d.phong_chung} pvGoc={d.pham_vi} ds={ds} phong={d.phong ?? ""} rieng={ds.find((x) => x.id === d.phong_id)?.rieng ?? false} nguoi={d.phu_trach_id === n.id ? t("bạn") : d.nguoi_viet}
         xemGoc={{ phong: xem.flatMap((x) => x.phong_id ?? []), nguoi: xem.flatMap((x) => x.nguoi_id ?? []) }} />
     </div>
   );

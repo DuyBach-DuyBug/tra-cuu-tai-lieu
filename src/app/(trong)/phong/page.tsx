@@ -5,7 +5,7 @@ import { layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { dsPhong } from "@/lib/truy-van";
-import { DauTrang, Nhan, Trong } from "@/thanh-phan/chung";
+import { DauTrang, Nhan } from "@/thanh-phan/chung";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
 import { LocBang } from "@/thanh-phan/loc-bang";
 
@@ -21,7 +21,6 @@ export default async function Phong() {
   return (
     <div className="grid gap-5">
       <DauTrang ten={t("Phòng")} phu={n.quanTri ? t("Mọi phòng trong tổ chức. Thêm, sửa, xóa phòng ở Việc của tôi.") : t("Các phòng bạn đang tham gia.")} t={t} />
-      {!ds.length && <Trong>{t("Bạn chưa ở phòng nào. Hỏi Phòng Nhân sự để được thêm vào phòng.")}</Trong>}
       <LocBang tim={false} lop="grid gap-4 md:grid-cols-2 md:gap-5" dong={ds.map((g) => {
           const vai = n.phong.find((x) => x.id === g.id)?.vai_tro, so = chua.get(g.id);
           return { o: (
@@ -31,8 +30,8 @@ export default async function Phong() {
                 {so ? <Nhan kieu="do">{so > 1 ? t("Chưa đọc {n} tài liệu", { n: so }) : t("Chưa đọc 1 tài liệu")}</Nhan> : g.rieng_tu && <Nhan kieu="cu"><BieuTuong ten="khoa" co={14} />{t("Riêng tư")}</Nhan>}
               </span>
               <span className="grid gap-1 px-4 py-3">
-                <span>{g.gioi_thieu}</span>
-                <span className="phu">{t("Trưởng phòng")}: {g.truong.join(", ") || t("chưa có")}</span>
+                <span>{g.la_chung ? t("Tài liệu dành cho mọi thành viên.") : g.gioi_thieu}</span>
+                {!g.la_chung && <span className="phu">{t("Trưởng phòng")}: {g.truong.join(", ") || t("chưa có")}</span>}
                 <span className="phu">{t("{a} thành viên · {b} tài liệu", { a: g.so_nguoi, b: g.so_tai_lieu })}</span>
                 {vai && <span className="phu">{t("Bạn là {vai}", { vai: t(TEN_VAI_TRO[vai]).toLowerCase() })}</span>}
               </span>

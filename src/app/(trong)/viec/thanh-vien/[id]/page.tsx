@@ -23,7 +23,7 @@ export default async function SuaThanhVien({ params }: PageProps<"/viec/thanh-vi
     const [u] = await hoi<U>(
       `select n.id,n.ten,n.ten_dang_nhap dn,n.trang_thai tt,n.la_mau mau,n.la_quan_tri qt,a.ten them,n.them_luc,x.ten xoa,n.xoa_luc,(select noi_dung from ho_so_sai where nguoi_id=n.id) sai,
         exists(select 1 from de_nghi_xoa_thanh_vien q where q.nguoi_bi_xoa=n.id and q.trang_thai='cho') cho,array(select z.ten from nguoi_dung z where truong_phong_cua(z.id,n.id)) truong,
-        coalesce((select jsonb_agg(jsonb_build_object('phong',m.phong_id,'vaiTro',m.vai_tro) order by g.ten) from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id),'[]') vai,
+        coalesce((select jsonb_agg(jsonb_build_object('phong',m.phong_id,'vaiTro',m.vai_tro) order by g.ten) from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null and not g.la_chung where m.nguoi_id=n.id),'[]') vai,
         exists(select 1 from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id and m.vai_tro='truong_phong') la_truong,
         -- Người đề nghị không tự đồng ý được. Không còn trưởng phòng nhân sự nào khác thì quản trị viên duyệt
         exists(select 1 from thanh_vien m join phong g on g.id=m.phong_id and g.la_nhan_su join nguoi_dung u on u.id=m.nguoi_id and u.trang_thai='dang_dung' where m.vai_tro='truong_phong' and u.id<>n.id and u.id<>coalesce((select q.nguoi_de_nghi from de_nghi_xoa_thanh_vien q where q.nguoi_bi_xoa=n.id and q.trang_thai='cho'),toi())) con_ns

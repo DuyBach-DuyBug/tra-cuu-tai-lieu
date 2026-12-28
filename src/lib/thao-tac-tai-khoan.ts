@@ -139,7 +139,6 @@ export async function suaHoSo(v: { gioiTinh: string; ngaySinh: string; sdt: stri
 export type VaiPhong = { phong: string; vaiTro: VaiTro };
 export type CanBanGiao = { phong_id: string; phong: string; so: number; duoc: boolean; nguoi: { id: string; ten: string; nhan_su: boolean }[] };
 const kiemVai = (q: VaiPhong[]) => {
-  if (!q.length) throw new LoiO("phong", "Bạn chưa chọn phòng nào");
   if (!q.every((x) => dungMa(x.phong) && Object.hasOwn(TEN_VAI_TRO, x.vaiTro)) || new Set(q.map((x) => x.phong)).size !== q.length) throw new Error("THIEU_THONG_TIN");
 };
 const kiemTen = (ten: string) => {
@@ -182,16 +181,12 @@ export const luuTaiKhoan = async (u: string, v: MauTaiKhoan, goc: MauTaiKhoan) =
     await hoi("select pg_advisory_xact_lock(hashtext($1))", [`thanh-vien:${u}`]);
     const [n] = await hoi<{ ten: string; qt: boolean }>("select ten,la_quan_tri qt from nguoi_dung where id=$1", [u]);
     if (!n) throw new Error("KHONG_TIM_THAY");
-    if (!(v.quanTri ?? n.qt)) kiemVai(v.vai);
+    kiemVai(v.vai);
     if (goc.ten !== v.ten && n.ten !== v.ten.trim()) await hoi("select sua_ten($1,$2)", [u, v.ten]);
     if (v.quanTri !== null && v.quanTri !== goc.quanTri && v.quanTri !== n.qt) await hoi("select dat_quan_tri($1,$2)", [u, v.quanTri]);
-    const cu = await hoi<{ phong_id: string; vai_tro: VaiTro }>("select m.phong_id,m.vai_tro from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=$1", [u]);
-    // Hai người cùng bỏ mỗi người một phòng thì không để người này đứng ngoài mọi phòng
+    const cu = await hoi<{ phong_id: string; vai_tro: VaiTro }>("select m.phong_id,m.vai_tro from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null and not g.la_chung where m.nguoi_id=$1", [u]);
     const bo = (id: string) => goc.vai.some((q) => q.phong === id) && !v.vai.some((q) => q.phong === id);
-    const them = v.vai.some((q) => !goc.vai.some((c) => c.phong === q.phong && c.vaiTro === q.vaiTro));
-    if (cu.some((c) => bo(c.phong_id)) && !them && cu.every((c) => bo(c.phong_id)) && !(v.quanTri ?? n.qt)) throw new Error("DA_CO_NGUOI_LUU");
     let choDuyet = false;
-    // Thêm phòng mới trước rồi mới bỏ phòng cũ, để người này không có lúc nào đứng ngoài mọi phòng
     for (const q of v.vai)
       if (!goc.vai.some((c) => c.phong === q.phong && c.vaiTro === q.vaiTro) && !cu.some((c) => c.phong_id === q.phong && c.vai_tro === q.vaiTro)) choDuyet = (await hoi<{ k: string }>("select dat_vai_tro($1,$2,$3) k", [u, q.phong, q.vaiTro]))[0].k === "cho_duyet" || choDuyet;
     for (const c of cu) if (bo(c.phong_id)) await hoi("select dat_vai_tro($1,$2,null)", [u, c.phong_id]);

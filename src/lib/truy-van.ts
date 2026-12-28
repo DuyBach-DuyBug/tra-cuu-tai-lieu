@@ -33,13 +33,13 @@ export async function danhSach(hoi: Hoi, loc: Loc, moiTrang: number) {
 }
 
 export type MotTaiLieu = DongTaiLieu & {
-  ma_loai: string; ma_phong: string; ban_id: string; loai_file: LoaiFile; doi_gi: string; mo_ta: string; tu_khoa: string; phu_trach_id: string; sua: boolean; quyet_xem: boolean; xoa: boolean; quan_ly: boolean; cho_xuat_ban: boolean;
+  ma_loai: string; ma_phong: string; ban_id: string; loai_file: LoaiFile; doi_gi: string; mo_ta: string; tu_khoa: string; phu_trach_id: string; sua: boolean; quyet_xem: boolean; xoa: boolean; quan_ly: boolean; cho_xuat_ban: boolean; phong_chung: boolean;
 };
 export async function motTaiLieu(hoi: Hoi, id: string): Promise<MotTaiLieu | null> {
   if (!dungMa(id)) return null;
   const [d] = await hoi<MotTaiLieu>(
     `select ${COT},d.loai ma_loai,d.phong_id ma_phong,p.id ban_id,p.loai_file,p.doi_gi,d.mo_ta,d.tu_khoa,d.phu_trach_id,sua_duoc(d.id) sua,quyet_nguoi_xem(d.id) quyet_xem,xoa_bai_duoc(d.id) xoa,
-     quan_ly_phong(d.phong_id) quan_ly,exists(select 1 from sua_doi s where s.tai_lieu_id=d.id) cho_xuat_ban from ${TU} where d.id=$1`, [id]);
+     quan_ly_phong(d.phong_id) quan_ly,coalesce(g.la_chung,false) phong_chung,exists(select 1 from sua_doi s where s.tai_lieu_id=d.id) cho_xuat_ban from ${TU} where d.id=$1`, [id]);
   return d ?? null;
 }
 /** Trang quản lý tài liệu: người không có quyền nhận đúng màn hình như khi link không tồn tại. */
@@ -53,27 +53,27 @@ export async function canTaiLieu<X extends object>(id: string, quyen: "sua" | "q
 }
 
 export type Phong = {
-  id: string; ten: string; loai: LoaiPhong; gioi_thieu: string; mau: string; rieng_tu: boolean; la_nhan_su: boolean; xoa_luc: Date | null; so_nguoi: number; so_tai_lieu: number; truong: string[];
+  id: string; ten: string; loai: LoaiPhong; gioi_thieu: string; mau: string; rieng_tu: boolean; la_nhan_su: boolean; la_chung: boolean; xoa_luc: Date | null; so_nguoi: number; so_tai_lieu: number; truong: string[];
 };
-const COT_PHONG = `g.id,g.ten,g.loai,g.gioi_thieu,g.mau,g.rieng_tu,g.la_nhan_su,g.xoa_luc,
+const COT_PHONG = `g.id,g.ten,g.loai,g.gioi_thieu,g.mau,g.rieng_tu,g.la_nhan_su,g.la_chung,g.xoa_luc,
   (select count(*)::int from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai<>'da_xoa' where m.phong_id=g.id) so_nguoi,
   (select count(*)::int from tai_lieu d where d.phong_id=g.id) so_tai_lieu,
   array(select n.ten from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai<>'da_xoa' where m.phong_id=g.id and m.vai_tro='truong_phong' order by n.ten) truong`;
-export const dsPhong = (hoi: Hoi, dk = "g.xoa_luc is null", ts: unknown[] = []) => hoi<Phong>(`select ${COT_PHONG} from phong g where ${dk} order by g.loai,g.ten`, ts);
+export const dsPhong = (hoi: Hoi, dk = "g.xoa_luc is null", ts: unknown[] = []) => hoi<Phong>(`select ${COT_PHONG} from phong g where ${dk} order by g.la_chung desc,g.loai,g.ten`, ts);
 
-export type MucChon = { loai: "phong" | "nguoi"; id: string; ten: string; phu: string; rieng?: boolean; mau?: string; chiTen?: boolean };
-/** Phòng người này đăng tài liệu vào được, cũng là các phòng chọn được trong Người xem. */
+export type MucChon = { loai: "phong" | "nguoi"; id: string; ten: string; phu: string; rieng?: boolean; mau?: string; chiTen?: boolean; laChung?: boolean };
+/** Phòng người này đăng tài liệu vào được, cũng là các phòng chọn được trong Người xem, trừ phòng Chung chỉ để đăng. */
 export const dsPhongDang = (hoi: Hoi) =>
-  hoi<{ id: string; ten: string; rieng_tu: boolean; mau: string }>("select id,ten,rieng_tu,mau from phong where xoa_luc is null and (not la_quan_tri() or vai_tro_cua_toi(id) is not null) order by loai,ten");
+  hoi<{ id: string; ten: string; rieng_tu: boolean; mau: string; la_chung: boolean }>("select id,ten,rieng_tu,mau,la_chung from phong where xoa_luc is null and (not la_quan_tri() or vai_tro_cua_toi(id) is not null) order by la_chung desc,loai,ten");
 export async function dsChon(hoi: Hoi): Promise<MucChon[]> {
   const phong = await dsPhongDang(hoi);
   const nguoi = await hoi<{ id: string; ten: string; phu: string }>(
-    `select n.id,n.ten,coalesce(string_agg(g.ten,', ' order by g.ten),'') phu from nguoi_dung n left join thanh_vien m on m.nguoi_id=n.id left join phong g on g.id=m.phong_id and g.xoa_luc is null
+    `select n.id,n.ten,coalesce(string_agg(g.ten,', ' order by g.ten),'') phu from nguoi_dung n left join thanh_vien m on m.nguoi_id=n.id left join phong g on g.id=m.phong_id and g.xoa_luc is null and not g.la_chung
      where n.trang_thai<>'da_xoa' and not n.la_quan_tri group by n.id order by n.ten`);
   xepTen(nguoi);
   // Quản trị viên thấy mọi phòng nhưng chỉ chọn được phòng mình thuộc về. Phòng còn lại chỉ để hiện đúng tên khi tài liệu đang dùng
   const chiTen = await hoi<{ id: string; ten: string; rieng_tu: boolean; mau: string }>("select id,ten,rieng_tu,mau from phong where xoa_luc is null and la_quan_tri() and vai_tro_cua_toi(id) is null");
-  return [...chiTen.map((g) => ({ loai: "phong" as const, id: g.id, ten: g.ten, phu: "", rieng: g.rieng_tu, mau: g.mau, chiTen: true })), ...phong.map((g) => ({ loai: "phong" as const, id: g.id, ten: g.ten, phu: "", rieng: g.rieng_tu, mau: g.mau })), ...nguoi.map((n) => ({ loai: "nguoi" as const, ...n }))];
+  return [...chiTen.map((g) => ({ loai: "phong" as const, id: g.id, ten: g.ten, phu: "", rieng: g.rieng_tu, mau: g.mau, chiTen: true })), ...phong.map((g) => ({ loai: "phong" as const, id: g.id, ten: g.ten, phu: "", rieng: g.rieng_tu, mau: g.mau, laChung: g.la_chung })), ...nguoi.map((n) => ({ loai: "nguoi" as const, ...n }))];
 }
 export const dsLoai = (hoi: Hoi) => hoi<{ ma: string; ten: string }>("select ma,ten from loai_tai_lieu order by array_position(array['quy_trinh','chinh_sach','bieu_mau','huong_dan'],ma),ten");
 

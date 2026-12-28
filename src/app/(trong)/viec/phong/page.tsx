@@ -33,14 +33,14 @@ export default async function QuanLyPhong() {
             return { chu: g.ten, o: (
               <tr key={g.id}>
                 <th scope="row"><span className="flex flex-wrap items-center gap-2.5"><span className="size-5 rounded border border-vien" style={{ background: mauPhong(g.mau) }} />{g.ten}{g.rieng_tu && <Nhan kieu="cu"><BieuTuong ten="khoa" co={14} />{t("Riêng tư")}</Nhan>}</span></th>
-                <td data-ten={t("Loại")}>{t(TEN_LOAI_PHONG[g.loai])}</td><td data-ten={t("Trưởng phòng")}>{g.truong.join(", ") || t("chưa có")}</td><td data-ten={t("Thành viên|nhiều")}>{g.so_nguoi}</td>
-                <td>
+                <td data-ten={t("Loại")}>{g.la_chung ? t("Mặc định") : t(TEN_LOAI_PHONG[g.loai])}</td><td data-ten={t("Trưởng phòng")}>{g.la_chung ? t("không có") : g.truong.join(", ") || t("chưa có")}</td><td data-ten={t("Thành viên|nhiều")}>{g.so_nguoi}</td>
+                <td>{g.la_chung ? <span className="phu">{t("Không sửa, không xóa được")}</span> : (
                   <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     {g.xoa_luc && <Nhan kieu="den">{t("Đã xóa")}</Nhan>}{x && <Nhan kieu="cho">{t("Chờ đồng ý xóa")}</Nhan>}
                     <Link href={`/viec/phong/${g.id}`} className="nut-chu" aria-label={`${g.xoa_luc ? t("Khôi phục") : t("Sửa")} ${g.ten}`}>{g.xoa_luc ? t("Khôi phục") : t("Sửa")}</Link>
                     {x && (x.toi || n.quanTri || n.truongNhanSu) && <NutViec viec={quyetDinh.bind(null, "xoa_phong", x.id, false)} xong={t("Đã hủy đề nghị")} className="nut-chu">{t("Hủy đề nghị")}</NutViec>}
                   </span>
-                </td>
+                )}</td>
               </tr>
             ) };
           })} />

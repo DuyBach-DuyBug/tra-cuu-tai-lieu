@@ -6,8 +6,8 @@
 
 | Phép kiểm tra | Kết quả |
 |---|---|
-| Quyền và quy tắc trong database | 405 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
-| Bấm thử app bằng Chromium | 340 đạt, 0 hỏng |
+| Quyền và quy tắc trong database | 438 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
+| Bấm thử app bằng Chromium | 365 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -65,7 +65,7 @@
 | L45 | Điện thoại: chữ tab dưới xuống hai dòng, nút Sau rơi xuống dòng, ô lọc bị cắt. Máy tính: nhãn trong bảng gãy hai dòng ở 1440px | Thử bằng tay |
 | L46 | Đường dẫn ở tài liệu đã xóa ghi Đã xóa hai lần. Tên tab trang Nhật ký tải ghi Nhật ký mở | Thử bằng tay |
 | L47 | Bấm nút quay lại của trình duyệt lúc đang viết thì mất chữ, app không hỏi | `npm run test:app -- "Không mất chữ đang viết"` |
-| L48 | Hai người mỗi người bỏ một phòng của cùng một thành viên thì người đó không còn phòng nào | `npm run test:app -- "Form đã mở từ trước"` |
+| L48 | Hai người mỗi người bỏ một phòng của cùng một thành viên thì người đó không còn phòng nào. Từ khi có phòng Chung thì người đó vẫn ở phòng Chung | `npm run test:app -- "Form đã mở từ trước"` |
 | L49 | Nhiều máy đăng nhập đúng cùng lúc một tài khoản thì có máy bị báo nhập sai nhiều lần | `npm run test:app -- "Đăng nhập"` |
 | L50 | Đăng bằng file, rớt mạng, bỏ bớt người xem rồi bấm lại: app trả về tài liệu cũ, người vừa bỏ vẫn xem được | Đọc mã |
 | L51 | Mở app bằng địa chỉ mạng nội bộ (http) thì form Đăng và Sửa không mở được | Thử bằng tay |
@@ -150,6 +150,11 @@
 | TC-46 | Quản trị viên | Đặt vai trò hoặc quyền quản trị cho người đã xóa | Bị từ chối | Đạt (tự động, database) |
 | TC-47 | Quản trị viên | Xóa loại tài liệu đang dùng | Không có nút Xóa | Đạt (tự động) |
 | TC-48 | Quản trị viên | Khôi phục phòng, đặt tên "Chung" | Báo không đặt được tên này | Đạt (tự động, database) |
+| TC-49 | Mai, Quản trị viên | Mở tab Phòng | Phòng Chung đứng đầu, không có trưởng phòng, không có nút sửa | Đạt (tự động) |
+| TC-50 | Mai | Đăng tài liệu, chọn phòng Chung | Chỉ còn mức Chung, chọn sẵn. Người phòng khác thấy tài liệu | Đạt (tự động) |
+| TC-51 | Quản trị viên | Đăng vào phòng Chung, sửa tài liệu người khác đăng ở đó | Làm được. Thành viên khác không sửa được | Đạt (tự động) |
+| TC-52 | Quản trị viên, Hà | Đổi tên, xóa, đặt trưởng phòng, đưa người ra khỏi phòng Chung | Không có nút, và database từ chối | Đạt (tự động, database) |
+| TC-53 | Hà | Thêm thành viên mà không chọn phòng | Tạo được, người đó ở phòng Chung | Đạt (tự động) |
 
 ## Thử trên máy thật
 

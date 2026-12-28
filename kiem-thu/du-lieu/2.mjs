@@ -83,7 +83,7 @@ chk('Thông báo giao lại không nêu tên hay số tài liệu',(await as('du
 chk('Không giao cho người ngoài phòng',await one('duc',`select giao_phu_trach('${LG}','${id(4)}')`)==='NGUOI_KHONG_PHU_HOP');await as('duc',`select giao_phu_trach('${LG}','${id(3)}')`);chk('AF-12.2 chọn xong thì hết chờ',(await as('duc',`select 1 from tai_lieu where cho_giao_lai_tu is not null`)).length===0);
 await db.exec(`insert into rieng.tai_khoan values('${id(22)}')`);await as('admin',`select tao_ho_so('${id(22)}','Cúc','cuc',array['${id(11)}']::uuid[],array['thanh_vien']::vai_tro[])`);await jwt(id(22),id(122),'select mo_phien()');await jwt(id(22),id(122),`select bao_ho_so_sai('Sai phòng')`);
 chk('AF-2.1 Nhân sự và quản trị viên thấy câu báo hồ sơ sai',(await as('admin','select 1 from ho_so_sai')).length===1&&(await as('ha','select 1 from ho_so_sai')).length===1&&(await as('nam','select 1 from ho_so_sai')).length===0);
-const dx=await one('lan',`select dang_tai_lieu('Bảng tính xe','bieu_mau','${id(14)}','chung','f','xlsx','')`);await db.exec(`update thanh_vien set vai_tro='truong_phong' where nguoi_id='${id(5)}'`);
+const dx=await one('lan',`select dang_tai_lieu('Bảng tính xe','bieu_mau','${id(14)}','chung','f','xlsx','')`);await db.exec(`update thanh_vien set vai_tro='truong_phong' where nguoi_id='${id(5)}' and phong_id not in (select id from phong where la_chung)`);
 chk('BR-2.11.3 không chuyển file XLSX sang Nội bộ',await one('lan',`select doi_pham_vi('${dx}','bao_mat',array['${id(14)}']::uuid[])`)==='BAO_MAT_CHI_NHAN_PDF');
 console.log(ok,'đạt',bad,'hỏng');
 await dong();

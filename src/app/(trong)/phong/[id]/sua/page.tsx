@@ -17,7 +17,7 @@ export default async function SuaTrangPhong({ params }: PageProps<"/phong/[id]/s
   if (!dungMa(id)) notFound();
   const t = await layT();
   const kq = await voiPhien(n.phien, async (hoi) => {
-    const [g] = await dsPhong(hoi, "g.id=$1 and g.xoa_luc is null and quan_ly_phong(g.id)", [id]);
+    const [g] = await dsPhong(hoi, "g.id=$1 and g.xoa_luc is null and not g.la_chung and quan_ly_phong(g.id)", [id]);
     return g && {
       g, chon: (await hoi<{ id: string }>("select x.tai_lieu_id id from doc_truoc x join tai_lieu d on d.id=x.tai_lieu_id where x.phong_id=$1 order by x.thu_tu", [id])).map((x) => x.id),
       ds: await hoi<{ id: string; ten: string; phong: string | null }>("select d.id,d.ten,g.ten phong from tai_lieu d left join phong g on g.id=d.phong_id order by (d.phong_id=$1) desc,d.ten", [id]),

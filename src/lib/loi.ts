@@ -14,6 +14,8 @@ const CAU: Record<string, string> = {
   TRUNG_TEN_DANG_NHAP: "Tên đăng nhập này đã có. Hãy chọn tên khác.",
   TRUNG_TEN_PHONG: "Đã có phòng tên này. Hãy đặt tên khác.",
   TEN_DANH_RIENG: "Không đặt tên phòng là Chung, vì Chung là mức xem của mọi thành viên.",
+  PHONG_CHUNG_CO_DINH: "Phòng Chung là phòng mặc định của mọi thành viên nên không thay đổi được.",
+  PHONG_CHUNG_MUC_CHUNG: "Tài liệu trong phòng Chung luôn cho mọi thành viên xem.",
   TRUNG_TEN_LOAI: "Đã có loại tên này.",
   LOAI_DANG_DUNG: "Loại này đang có tài liệu nên không xóa được.",
   KHONG_CO_LOAI: "Bạn chưa chọn loại tài liệu",

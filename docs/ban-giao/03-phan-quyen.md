@@ -4,13 +4,15 @@ Quyền đặt trong database, giao diện chỉ ẩn nút cho gọn. Một tran
 
 ## Ai làm được gì
 
+Ai cũng ở phòng Chung, phòng này không có trưởng phòng. "Mọi phòng" trong bảng không gồm phòng Chung ở các việc sửa giới thiệu, Đọc trước, đặt trưởng phòng, thêm, sửa, xóa phòng: không ai làm được các việc đó với phòng Chung.
+
 | Việc | Thành viên | Trưởng phòng | Thành viên nhân sự | Trưởng phòng nhân sự | Quản trị viên |
 |---|---|---|---|---|---|
 | Tìm, xem và tải tài liệu Chung | Có | Có | Có | Có | Có |
 | Xem và tải tài liệu Giới hạn | Khi được chọn | Cả phòng mình | Khi được chọn | Cả phòng mình | Khi phòng mình được xem |
 | Xem tài liệu Bảo mật cao | Khi được chọn | Cả phòng mình | Khi được chọn | Cả phòng mình | Khi phòng mình được xem |
 | Tải tài liệu Bảo mật cao | Không | Không | Không | Không | Không |
-| Viết và đăng tài liệu | Phòng công khai và phòng mình | Phòng công khai và phòng mình | Mọi phòng | Mọi phòng | Phòng mình thuộc về |
+| Viết và đăng tài liệu | Phòng công khai và phòng mình | Phòng công khai và phòng mình | Mọi phòng | Mọi phòng | Phòng Chung và phòng mình thuộc về |
 | Lưu và xem bản nháp của mình | Có | Có | Có | Có | Có |
 | Thêm loại tài liệu | Có | Có | Có | Có | Có |
 | Đổi tên, xóa loại tài liệu | Không | Không | Không | Không | Có |

@@ -31,7 +31,7 @@ export default async function ThanhVien() {
       q.id is not null and exists(select 1 from thanh_vien m join phong g on g.id=m.phong_id and g.la_nhan_su join nguoi_dung u on u.id=m.nguoi_id and u.trang_thai='dang_dung' where m.vai_tro='truong_phong' and u.id not in (n.id,q.nguoi_de_nghi)) con_ns
      from nguoi_dung n left join nguoi_dung x on x.id=n.nguoi_xoa left join de_nghi_xoa_thanh_vien q on q.nguoi_bi_xoa=n.id and q.trang_thai='cho'
      left join lateral (select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu,'vai_tro',m.vai_tro) order by g.ten) phong,bool_or(g.la_nhan_su) nhan_su,bool_or(m.vai_tro='truong_phong') la_truong
-       from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id) p on true`));
+       from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null and not g.la_chung where m.nguoi_id=n.id) p on true`));
   // Người báo sai thông tin lên đầu, rồi người chưa kích hoạt, người đang dùng, người đã xóa
   xepTen(ds, (u) => (u.sai ? 0 : 4) + (u.tt === "da_xoa" ? 2 : 0) + (u.tt === "dang_dung" ? 1 : 0));
   return (
@@ -45,9 +45,9 @@ export default async function ThanhVien() {
           o: (
             <tr key={u.id} className="max-md:border-l-8" style={{ borderLeftColor: mauPhong(u.phong[0]?.mau) }}>
               <th scope="row">{u.ten}</th><td className="md:min-w-[130px]">{u.dn}</td>
-              <td className="max-md:hidden"><span className="grid justify-items-start gap-1.5">{u.phong.map((g) => <NhanPhong key={g.id} ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} />)}{!u.phong.length && !u.qt && <span className="phu">{t("Chưa ở phòng nào")}</span>}</span></td>
+              <td className="max-md:hidden"><span className="grid justify-items-start gap-1.5">{u.phong.map((g) => <NhanPhong key={g.id} ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} />)}{!u.phong.length && !u.qt && <span className="phu">{t("Phòng Chung")}</span>}</span></td>
               <td className="max-md:hidden"><span className="grid gap-1.5 leading-[27px] whitespace-nowrap">{u.qt && <span>{t("Quản trị viên")}</span>}{u.phong.map((g) => <span key={g.id}>{t(TEN_VAI_TRO[g.vai_tro])}</span>)}</span></td>
-              <td className="md:hidden"><span className="phu">{u.qt ? t("Quản trị viên") : u.phong.map((g) => `${g.ten}: ${t(TEN_VAI_TRO[g.vai_tro])}`).join(", ") || t("Chưa ở phòng nào")}</span></td>
+              <td className="md:hidden"><span className="phu">{u.qt ? t("Quản trị viên") : u.phong.map((g) => `${g.ten}: ${t(TEN_VAI_TRO[g.vai_tro])}`).join(", ") || t("Phòng Chung")}</span></td>
               <td>
                 {u.tt === "da_xoa" ? <><Nhan kieu="den">{t("Đã xóa")}</Nhan>{u.nguoi_xoa && u.xoa_luc && <span className="block text-[14px] text-phu">{t("{ten} xóa, {ngay}", { ten: u.nguoi_xoa, ngay: ngay(u.xoa_luc, nn) })}</span>}</>
                   : u.de_nghi ? <Nhan kieu="cho">{t("Chờ {ten} đồng ý xóa", { ten: u.la_truong || !u.truong.length ? t(u.con_ns ? "trưởng phòng nhân sự" : "quản trị viên") : u.truong.join(", ") })}</Nhan>

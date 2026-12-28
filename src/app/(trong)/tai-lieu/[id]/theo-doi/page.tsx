@@ -16,7 +16,7 @@ export default async function TheoDoi({ params, searchParams }: PageProps<"/tai-
   const t = await layT(), nn = await layNgonNgu();
   const { d, ds } = await canTaiLieu(id, "sua", async (hoi) => ({
     ds: await hoi<{ nguoi_id: string; ten: string; xac_nhan_luc: Date | null; nhac_luc: Date | null; phong: { id: string; ten: string; mau: string; rieng_tu: boolean }[] }>(
-      `select x.*,coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu) order by g.ten) from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=x.nguoi_id),'[]') phong from tien_do($1) x`, [id]),
+      `select x.*,coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu) order by g.ten) from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null and not g.la_chung where m.nguoi_id=x.nguoi_id),'[]') phong from tien_do($1) x`, [id]),
   }));
   const da = ds.filter((x) => x.xac_nhan_luc), chua = xepTen(ds.filter((x) => !x.xac_nhan_luc));
   const tab = (dang: boolean, ve: string, c: string) => <Link href={ve} replace scroll={false} aria-current={dang ? "page" : undefined} className={`nut ${dang ? "nut-chinh" : "nut-phu"}`}>{c}</Link>;
