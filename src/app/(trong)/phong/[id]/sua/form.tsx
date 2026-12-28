@@ -34,7 +34,7 @@ export function FormTrangPhong({ id, gioiThieu, dau, ds }: { id: string; gioiThi
         {chon.length > 0 && (
           <ol className="the divide-y divide-vien">
             {chon.map((x, i) => (
-              <li key={x} className="flex min-h-14 items-center gap-1 px-4">
+              <li key={x} className="flex min-h-14 items-center gap-1 px-4 py-1.5">
                 <span className="w-8 text-[18px] font-bold text-nhan">{i + 1}</span><span className="min-w-0 flex-1 font-medium">{ten(x)}</span>
                 <button type="button" className={nut} disabled={!i} aria-label={t("Đưa {ten} lên", { ten: ten(x) })} onClick={() => doiCho(i, i - 1)}><BieuTuong ten="len" /></button>
                 <button type="button" className={nut} disabled={i === chon.length - 1} aria-label={t("Đưa {ten} xuống", { ten: ten(x) })} onClick={() => doiCho(i, i + 1)}><BieuTuong ten="xuong" /></button>

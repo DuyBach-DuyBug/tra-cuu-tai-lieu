@@ -1324,6 +1324,23 @@ await nhom("Vừa mọi cỡ màn hình", async () => {
   await p.waitForURL("**/phong/**");
   const sang = p.locator('nav[aria-label="Menu chính"]:visible [aria-current="page"]'), dau = p.locator('main nav[aria-label="Đường dẫn"] a').first();
   chk("Tab đang sáng là tab đầu của đường dẫn", (await sang.innerText()).startsWith((await dau.innerText()).trim()));
+  // Màn nhỏ như điện thoại: chữ không vỡ, chỗ bấm đủ to
+  const q = await vao("nam", undefined, 393);
+  await q.goto("/viec/dang");
+  await q.locator(".soan").evaluate((o) => {
+    o.focus();
+    const d = new DataTransfer();
+    d.setData("text/html", `<table><tr>${"<td>Nội dung cột</td>".repeat(8)}</tr></table>`);
+    o.dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true }));
+  });
+  const cot = await q.locator(".soan td").first().evaluate((e) => [e.offsetHeight, document.documentElement.scrollWidth - innerWidth]);
+  chk("Bảng nhiều cột trong ô soạn (393): chữ không vỡ từng ký tự, trang không tràn", cot[0] < 110 && cot[1] <= 0, `ô cao ${cot[0]}px, trang thừa ${cot[1]}px`);
+  await q.goto("/tai-khoan");
+  const cao = await q.locator('main dl a[href^="/phong/"]').evaluateAll((ds) => Math.min(...ds.map((e) => e.getBoundingClientRect().height)));
+  chk("Tên phòng ở trang Tài khoản đủ to để chạm (393)", cao >= 44, `${cao}px`);
+  await q.goto(`/phong/${NUOC}/sua`);
+  const ho = await q.locator("main ol.the li").evaluateAll((ds) => Math.min(...ds.map((l) => (l.offsetHeight - l.children[1].offsetHeight) / 2)));
+  chk("Tên dài ở Đọc trước không chạm viền (393)", ho >= 5, `cách ${ho}px`);
 });
 
 await nhom("Ô soạn thảo", async () => {
