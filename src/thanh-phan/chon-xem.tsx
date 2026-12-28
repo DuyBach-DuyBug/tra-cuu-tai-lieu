@@ -20,7 +20,7 @@ function Trong({ ds, dau, xong, dong, gap }: { ds: MucChon[]; dau: Chon; xong: (
   const [q, datQ] = useState("");
   const [thu, datThu] = useState({ phong: false, nguoi: true });
   const k = kd(q.trim());
-  const hien = ds.filter((x) => kd(`${x.ten} ${x.phu}`).includes(k));
+  const hien = ds.filter((x) => !x.chiTen && kd(`${x.ten} ${x.phu}`).includes(k));
   const doi = (x: MucChon) => dat({ ...c, [x.loai]: c[x.loai].includes(x.id) ? c[x.loai].filter((i) => i !== x.id) : [...c[x.loai], x.id] });
   const so = c.phong.length + c.nguoi.length;
   const coNguoi = ds.some((x) => x.loai === "nguoi");

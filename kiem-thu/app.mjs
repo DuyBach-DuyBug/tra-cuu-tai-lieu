@@ -211,6 +211,14 @@ await nhom("Bảo mật cao", async () => {
   await mai.goto(`/tai-lieu/${KHAOSAT}/nhat-ky`);
   await mai.getByRole("table").waitFor();
   chk("Nhật ký mở có tên Nam", (await mai.locator("main").innerText()).includes("Nam"));
+  const dangXem = async () => { await mai.reload(); await mai.getByRole("table").waitFor(); return mai.locator("main").innerText(); };
+  chk("Đang mở thì nhật ký ghi Nam đang xem", /Đang xem \(1\)/.test(await dangXem()));
+  // Phải gửi bằng sendBeacon: yêu cầu thường bị trình duyệt hủy khi mạng chậm, trên máy thử thì vẫn kịp tới
+  await nam.evaluate(() => { const gui = navigator.sendBeacon.bind(navigator); navigator.sendBeacon = (u, d) => (sessionStorage.setItem("da-bao", u), gui(u, d)); });
+  await nam.goto("/tai-khoan");
+  await nam.waitForTimeout(1000);
+  chk("Đóng thẻ hay sang trang khác thì hết ghi đang xem", (await nam.evaluate(() => sessionStorage.getItem("da-bao"))) === "/api/dong-xem" && !/Đang xem \([1-9]/.test(await dangXem()));
+  chk("Trang ngoài không gọi được đường đóng phiên xem", (await mai.request.post("/api/dong-xem", { data: "ABCDEF", headers: { origin: "https://vidu.org" } })).status() === 403);
 });
 
 await nhom("Sửa, xuất bản, xác nhận", async () => {
@@ -465,6 +473,9 @@ await nhom("Bảng quản trị", async () => {
 });
 
 await nhom("Quản trị viên", async () => {
+  await qt.goto("/tai-lieu/00000003-0000-4000-8000-000000000001/sua");
+  await qt.getByRole("heading", { name: "Sửa tài liệu" }).waitFor();
+  chk("Sửa tài liệu Chung: thấy đúng tên phòng", (await qt.locator("#phong option:checked").innerText()) === "Phòng Nhân sự" && (await khong(qt, "Phòng bạn không thấy được")));
   await qt.goto("/viec/loai");
   await nut(qt, "Thêm loại").click();
   await qt.getByLabel("Tên loại").fill("Biên bản");
@@ -511,6 +522,17 @@ await nhom("Bàn giao", async () => {
     await lienKet(p, `Sửa ${ten}`).click();
     await p.getByRole("heading", { name: "Thao tác khác" }).waitFor();
   };
+  // Trưởng phòng nhân sự tự đề nghị thì không tự đồng ý được, nên người duyệt là quản trị viên
+  await ha.goto("/viec/thanh-vien");
+  await ha.getByLabel("Tìm thành viên").fill("hoa.nguyen");
+  chk("Hà đề nghị xóa: ghi đúng người duyệt là quản trị viên", await co(ha, "Chờ quản trị viên đồng ý xóa"));
+  await ha.goto("/viec/phong/moi");
+  await ha.locator("#ten").fill("Phòng chưa có trưởng");
+  await nut(ha, "Thêm phòng").click();
+  await ha.getByRole("row", { name: /Phòng chưa có trưởng/ }).getByRole("link", { name: /Sửa/ }).click();
+  await ha.getByRole("button", { name: /^Đề nghị xóa phòng/ }).click();
+  chk("Xóa phòng chưa có trưởng phòng: hộp nói rõ phải đặt trưởng phòng trước", (await co(hop(ha), "Phòng này chưa có trưởng phòng để đồng ý")) && (await khong(ha, "Phòng bị xóa khi")));
+  await nut(hop(ha), "Hủy").click();
   await mo(ha, "hoa.nguyen", "Nguyễn Thị Hoa");
   await ha.getByLabel("Vai trò").first().selectOption({ label: "Thành viên" });
   await nut(ha, "Lưu").click();

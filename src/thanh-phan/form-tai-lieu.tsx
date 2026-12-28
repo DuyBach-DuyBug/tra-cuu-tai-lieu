@@ -107,7 +107,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
     datLoi(kq);
     if (O.includes(kq.ma)) veO(kq.ma);
   };
-  const dsPhong = ds.filter((x) => x.loai === "phong");
+  const dsPhong = ds.filter((x) => x.loai === "phong" && !x.chiTen);
   const phong = dsPhong.find((g) => g.id === v.phong);
   const phongLa = v.phong && !phong;
   const nhanh: MauDang = { ten: v.ten, loai: v.loai, phong: v.phong, moTa: v.moTa, pv: v.pv, xem: v.xem, nd: the === "file" ? (v.file ? { kieu: "file", tep: v.file.tep } : null) : { kieu: "soan", html: v.soan } };
@@ -251,7 +251,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
           )}
           <OChon id="phong" nhan={t("Phòng|một")} batBuoc value={v.phong} loi={cua("phong")} onChange={(e) => sua1({ phong: e.target.value })}>
             <option value="" disabled>{t("Chọn phòng")}</option>
-            {phongLa && <option value={v.phong}>{t("Phòng hiện tại của tài liệu")}</option>}
+            {phongLa && <option value={v.phong}>{ds.find((x) => x.id === v.phong)?.ten ?? t("Phòng hiện tại của tài liệu")}</option>}
             {dsPhong.map((g) => <option key={g.id} value={g.id}>{g.ten}{g.rieng ? ` (${t("riêng tư")})` : ""}</option>)}
           </OChon>
           <ONhap id="mo-ta" nhan={t("Mô tả ngắn và từ khóa")} placeholder={t("Không bắt buộc, giúp tìm dễ hơn")} maxLength={500} value={v.moTa} onChange={(e) => sua1({ moTa: e.target.value })} />

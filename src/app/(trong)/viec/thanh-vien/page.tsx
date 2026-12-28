@@ -16,7 +16,7 @@ export const generateMetadata = () => tieuDe("Thành viên|nhiều");
 export const maxDuration = 60;
 
 type Nguoi = {
-  id: string; ten: string; dn: string; tt: TrangThai; qt: boolean; sai: boolean; sua: boolean; nhan_su: boolean; xoa_luc: Date | null; nguoi_xoa: string | null; de_nghi: string | null; cua_toi: boolean; truong: string[]; la_truong: boolean;
+  id: string; ten: string; dn: string; tt: TrangThai; qt: boolean; sai: boolean; sua: boolean; nhan_su: boolean; xoa_luc: Date | null; nguoi_xoa: string | null; de_nghi: string | null; cua_toi: boolean; truong: string[]; la_truong: boolean; con_ns: boolean;
   phong: { id: string; ten: string; mau: string; rieng_tu: boolean; vai_tro: VaiTro }[];
 };
 
@@ -27,7 +27,8 @@ export default async function ThanhVien() {
   const ds = await voiPhien(n.phien, (hoi) => hoi<Nguoi>(
     `select n.id,n.ten,n.ten_dang_nhap dn,n.trang_thai tt,n.la_quan_tri qt,exists(select 1 from ho_so_sai h where h.nguoi_id=n.id) sai,sua_duoc_nguoi(n.id) sua,n.xoa_luc,x.ten nguoi_xoa,q.id de_nghi,coalesce(q.nguoi_de_nghi=toi(),false) cua_toi,
       coalesce(p.phong,'[]') phong,coalesce(p.nhan_su,false) nhan_su,coalesce(p.la_truong,false) la_truong,
-      case when q.id is null then '{}' else array(select u.ten from nguoi_dung u where truong_phong_cua(u.id,n.id)) end truong
+      case when q.id is null then '{}' else array(select u.ten from nguoi_dung u where truong_phong_cua(u.id,n.id)) end truong,
+      q.id is not null and exists(select 1 from thanh_vien m join phong g on g.id=m.phong_id and g.la_nhan_su join nguoi_dung u on u.id=m.nguoi_id and u.trang_thai='dang_dung' where m.vai_tro='truong_phong' and u.id not in (n.id,q.nguoi_de_nghi)) con_ns
      from nguoi_dung n left join nguoi_dung x on x.id=n.nguoi_xoa left join de_nghi_xoa_thanh_vien q on q.nguoi_bi_xoa=n.id and q.trang_thai='cho'
      left join lateral (select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu,'vai_tro',m.vai_tro) order by g.ten) phong,bool_or(g.la_nhan_su) nhan_su,bool_or(m.vai_tro='truong_phong') la_truong
        from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id) p on true`));
@@ -49,7 +50,7 @@ export default async function ThanhVien() {
               <td className="md:hidden"><span className="phu">{u.qt ? t("Quản trị viên") : u.phong.map((g) => `${g.ten}: ${t(TEN_VAI_TRO[g.vai_tro])}`).join(", ") || t("Chưa ở phòng nào")}</span></td>
               <td>
                 {u.tt === "da_xoa" ? <><Nhan kieu="den">{t("Đã xóa")}</Nhan>{u.nguoi_xoa && u.xoa_luc && <span className="block text-[14px] text-phu">{t("{ten} xóa, {ngay}", { ten: u.nguoi_xoa, ngay: ngay(u.xoa_luc, nn) })}</span>}</>
-                  : u.de_nghi ? <Nhan kieu="cho">{t("Chờ {ten} đồng ý xóa", { ten: u.la_truong || !u.truong.length ? t("trưởng phòng nhân sự") : u.truong.join(", ") })}</Nhan>
+                  : u.de_nghi ? <Nhan kieu="cho">{t("Chờ {ten} đồng ý xóa", { ten: u.la_truong || !u.truong.length ? t(u.con_ns ? "trưởng phòng nhân sự" : "quản trị viên") : u.truong.join(", ") })}</Nhan>
                   : u.sai ? <Nhan kieu="cho">{t("Báo sai thông tin")}</Nhan> : u.tt === "cho_xac_nhan" ? <Nhan kieu="cu">{t("Chưa kích hoạt")}</Nhan> : <Nhan kieu="tot">{t("Đang dùng")}</Nhan>}
               </td>
               <td>

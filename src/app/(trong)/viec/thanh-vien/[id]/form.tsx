@@ -82,7 +82,7 @@ function FormSua({ u, phong, giao, quanTri, duyet, datMk }: P & { datMk: (mk: st
         {u.cho ? <p className="rounded-xl bg-can-nhat p-4">{t("Đang chờ {ten} đồng ý xóa. Hủy đề nghị ở trang Thành viên.", { ten: u.nguoiDuyet })}</p> : (
           <NutXacNhan className={`${DONG} border-[#e3b5b1] text-loi`} xoa lyDo tieuDe={quanTri ? t("Xóa {ten}?", { ten: u.ten }) : t("Đề nghị xóa {ten}?", { ten: u.ten })} dongY={quanTri ? t("Xóa thành viên") : t("Gửi đề nghị")}
             nut={<><span className="rounded-lg bg-loi-nhat p-2.5"><BieuTuong ten="thung" /></span><span className="grid flex-1"><span className="font-semibold">{quanTri ? t("Xóa thành viên") : t("Đề nghị xóa thành viên")}</span><span className="text-[14px] text-phu">{quanTri ? t("Xóa ngay, không cần ai đồng ý") : t("Chỉ xóa khi {ten} đồng ý", { ten: u.nguoiDuyet })}</span></span><BieuTuong ten="toi" /></>}
-            noiDung={<p>{quanTri ? t("Người này mất quyền vào app ngay. Lịch sử vẫn giữ tên, trưởng phòng nhận thông báo. Bạn khôi phục được sau này.") : t("{ten} đồng ý thì người này mới bị xóa. Trong lúc chờ, người này vẫn dùng app. Chỉ quản trị viên khôi phục được.", { ten: u.nguoiDuyet })}</p>}
+            noiDung={<p>{quanTri ? t("Người này mất quyền vào app ngay. Lịch sử vẫn giữ tên, trưởng phòng nhận thông báo. Bạn khôi phục được sau này.") : t("{ten} đồng ý thì người này mới bị xóa. Trong lúc chờ, người này vẫn dùng app. Chỉ quản trị viên khôi phục được.", { ten: u.nguoiDuyet[0].toUpperCase() + u.nguoiDuyet.slice(1) })}</p>}
             viec={xoaThanhVien.bind(null, u.id)} xong={quanTri ? t("Đã xóa thành viên") : t("Đã gửi đề nghị xóa")} ve="/viec/thanh-vien" />
         )}
       </section>
