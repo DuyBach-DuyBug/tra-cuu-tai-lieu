@@ -1250,6 +1250,7 @@ await nhom("Quản lý tài liệu", async () => {
   for (const rong of [320, 390, 1280]) {
     const p = await vao("nam", MK, rong);
     await p.goto(`/tai-lieu/${CHUPANH}`);
+    await p.locator(".muc-viec").first().waitFor();
     const thay = await p.locator(".muc-viec").allInnerTexts();
     chk(`Màn ${rong}px: đủ việc quản lý, đúng thứ tự`, VIEC.every((x) => thay.some((y) => y.trim() === x)) && (await lienKet(p, "Sửa tài liệu").count()) === 1 && (await lienKet(p, "Xóa tài liệu").count()) === 1, thay.join());
     const cao = await p.locator(".muc-viec").evaluateAll((ds) => ds.map((d) => [d.getBoundingClientRect().height, d.scrollWidth - d.clientWidth]));
