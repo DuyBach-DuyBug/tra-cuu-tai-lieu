@@ -51,7 +51,7 @@ export default async function TrangPhong({ params, searchParams }: PageProps<"/p
       {kq.quanLy && (
         <div className="flex flex-wrap gap-3">
           <Link href={`/phong/${id}/sua`} className="nut nut-phu">{t("Sửa giới thiệu và Đọc trước")}</Link>
-          <Link href={`/phong/${id}/thanh-vien`} className="nut nut-phu">{t("Thành viên")}</Link>
+          <Link href={`/phong/${id}/thanh-vien`} className="nut nut-phu">{t("Thành viên|nhiều")}</Link>
         </div>
       )}
       {can.map((c) => (

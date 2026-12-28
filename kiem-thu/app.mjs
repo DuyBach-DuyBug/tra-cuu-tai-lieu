@@ -855,7 +855,57 @@ await nhom("Nút quay lại", async () => {
   chk("Bấm mục đầu của đường dẫn thì về tab", await q.waitForURL("**/viec").then(() => true, () => false));
 });
 
+await nhom("Không mất chữ đang viết", async () => {
+  const p = await vao("mai"), D = `/tai-lieu/${CHUPANH}/sua`, ten = p.getByLabel("Tên tài liệu");
+  let hoi = 0, dongY = false;
+  p.on("dialog", (d) => (hoi++, dongY ? d.accept() : d.dismiss()));
+  await p.goto(D);
+  await p.getByRole("tab", { name: "Gửi file" }).click();
+  await p.getByRole("tab", { name: "Viết trong app" }).click();
+  await lienKet(p, "Hủy").click();
+  await p.waitForURL((u) => u.pathname !== D);
+  chk("Đổi thẻ rồi quay lại chưa phải là thay đổi, bấm Hủy không bị hỏi", hoi === 0, `${hoi}`);
+  await p.goto(D);
+  await ten.fill("Tên đang sửa dở");
+  await p.getByRole("navigation", { name: "Menu chính" }).getByRole("link", { name: "Trang chủ" }).click();
+  await p.waitForTimeout(500);
+  chk("Đang sửa dở mà bấm menu thì app hỏi, không rời thì chữ còn nguyên", hoi === 1 && p.url().endsWith(D) && (await ten.inputValue()) === "Tên đang sửa dở", `${hoi}`);
+  await lienKet(p, "Hủy").click();
+  await p.waitForTimeout(300);
+  chk("Bấm Hủy cũng hỏi đúng một lần", hoi === 2 && p.url().endsWith(D), `${hoi}`);
+  await nut(p, "Chèn link").click();
+  chk("Mở hộp Chèn link thì con trỏ ở ô địa chỉ", await p.evaluate(() => document.activeElement?.id === "soan-link"));
+  await p.keyboard.press("Escape");
+  dongY = true;
+  await p.getByRole("navigation", { name: "Menu chính" }).getByRole("link", { name: "Trang chủ" }).click();
+  chk("Đồng ý rời thì sang trang khác, không hỏi thêm", await p.waitForURL((u) => u.pathname === "/").then(() => hoi === 3, () => false), `${hoi}`);
+  await p.goto(`/tai-lieu/${ANTOAN}`);
+  await nut(p, "Báo lỗi").click();
+  const o = hop(p).locator("textarea");
+  await o.fill("Chữ đang gõ");
+  const k = await o.boundingBox();
+  await p.mouse.move(k.x + 60, k.y + 15);
+  await p.mouse.down();
+  await p.mouse.move(15, 15, { steps: 4 });
+  await p.mouse.up();
+  chk("Kéo chuột bôi đen ra ngoài hộp thì hộp vẫn mở, chữ còn", (await hop(p).count()) === 1 && (await o.inputValue()) === "Chữ đang gõ");
+  await p.mouse.click(15, 15);
+  await p.waitForTimeout(200);
+  chk("Bấm ra nền thì hộp đóng", (await hop(p).count()) === 0);
+  await p.goto("/thong-bao?loc=chua&trang=9");
+  chk("Trang thông báo không còn tin thì về trang cuối còn tin", (await khong(p, "Bạn đã đọc hết thông báo.")) && (await p.locator("[data-tin=chua]").count()) > 0);
+  await qt.goto("/viec/da-dang");
+  chk("Quản trị viên không ở phòng nào thì không có nút Đăng tài liệu dẫn vào trang trống", (await qt.locator('main a[href="/viec/dang"]').count()) === 0);
+});
+
 await nhom("Vừa mọi cỡ màn hình", async () => {
+  for (const rong of [320, 1152]) {
+    const p = await vao("mai", undefined, rong);
+    await p.goto(`/tai-lieu/${CHUPANH}/xoa`);
+    await p.locator("main p").first().evaluate((e) => (e.textContent = "Tenrấtdàikhôngcódấucách".repeat(9)));
+    const thua = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    chk(`Chữ rất dài không có dấu cách không đẩy trang ra ngoài màn hình (${rong})`, thua <= 0, `thừa ${thua}px`);
+  }
   for (const rong of [320, 768, 1024, 1152]) {
     for (const [ai, ds] of [["mai", ["/viec/da-dang", "/viec/da-xoa", `/tai-lieu/${CHUPANH}/lich-su`, "/tat-ca"]], ["quantri", ["/viec/thanh-vien", "/viec/phong", "/viec/bang-quan-tri", "/viec/bang-quan-tri?muc=phong", "/viec/bang-quan-tri?muc=tai-lieu"]]]) {
       const p = await vao(ai, undefined, rong);

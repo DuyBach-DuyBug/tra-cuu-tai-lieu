@@ -7,7 +7,7 @@
 | Phép kiểm tra | Kết quả |
 |---|---|
 | Quyền và quy tắc trong database | 405 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
-| Bấm thử app bằng Chromium | 274 đạt, 0 hỏng |
+| Bấm thử app bằng Chromium | 306 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -37,6 +37,16 @@
 | L17 | Sửa phòng gặp lỗi về trưởng phòng mà con trỏ nhảy vào ô tên | Thử bằng tay |
 | L18 | Danh sách, tìm kiếm, Việc của tôi, Thông báo chậm khi có nhiều tài liệu | Mục Hiệu năng |
 | L19 | `npm run kieu` báo lỗi khi vừa tải mã về, chưa build | Chạy lệnh |
+| L20 | Đang viết hoặc sửa tài liệu mà bấm menu, đường dẫn hay link khác thì mất chữ, app không hỏi | `npm run test:app -- "Không mất chữ đang viết"` |
+| L21 | Kéo chuột bôi đen chữ trong hộp thoại rồi thả ở ngoài thì hộp đóng, mất chữ đang gõ | `npm run test:app -- "Không mất chữ đang viết"` |
+| L22 | Mở thử thẻ Gửi file rồi quay lại, chưa sửa gì mà app coi là có thay đổi | `npm run test:app -- "Không mất chữ đang viết"` |
+| L23 | Thông báo: trang cuối vừa đọc hết thì app ghi đã đọc hết, dù còn tin chưa đọc ở trang trước | `npm run test:app -- "Không mất chữ đang viết"` |
+| L24 | Hộp Chèn link, Thêm loại, Đổi tên loại: con trỏ nằm ở nút đóng thay vì ô nhập | `npm run test:app -- "Không mất chữ đang viết"` |
+| L25 | Quản trị viên không ở phòng nào vẫn thấy nút Đăng tài liệu ở Đã xuất bản, bấm vào là trang trống | `npm run test:app -- "Không mất chữ đang viết"` |
+| L26 | Tên hoặc lý do rất dài không có dấu cách (ví dụ một link) đẩy trang ra ngoài màn hình | `npm run test:app -- "Vừa mọi cỡ màn hình"` |
+| L27 | Chưa chọn phòng thì câu Luôn xem được bị cụt: "trưởng phòng ." | Thử bằng tay |
+| L28 | Điện thoại: ô chọn tháng sinh bị cắt thành "Thá…". Tên tài liệu trong bảng khó bấm vì vùng chạm thấp | Thử bằng tay |
+| L29 | Tiếng Anh: Document và Member viết số ít khi nói về nhiều mục, ô lọc phòng bị cắt chữ trên điện thoại | Thử bằng tay |
 
 ## Bảng test case
 

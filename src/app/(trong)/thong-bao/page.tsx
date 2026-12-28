@@ -24,10 +24,13 @@ export default async function ThongBao({ searchParams }: PageProps<"/thong-bao">
   const n = await canNguoi();
   const t = await layT(), nn = await layNgonNgu();
   const s = await searchParams;
-  const chuaDoc = s.loc === "chua", { trang } = docLoc(s);
-  const { cho, can, biet, bai, tong } = await voiPhien(n.phien, async (hoi) => {
+  const chuaDoc = s.loc === "chua";
+  const { cho, can, biet, bai, tong, trang } = await voiPhien(n.phien, async (hoi) => {
     const tin = `${COT},dang_luc(d.id) dang,p.doi_gi`;
     const loc = chuaDoc ? " and not b.da_xem" : "";
+    const tong = (await hoi<{ so: number }>(`select count(*)::int so from thong_bao b where ${DK_DE_BIET}`))[0].so;
+    // Đọc hết tin cuối của trang này hay link cũ thì về trang cuối còn tin
+    const trang = Math.min(docLoc(s).trang, Math.max(1, Math.ceil((chuaDoc ? n.chuaXem : tong) / MOI_TRANG)));
     const biet = await hoi<Biet>(
       `select b.id,b.loai,d.id tl,d.ten,b.noi_dung,cau_chu(b.cau,$1) cau,b.luc,g.ten phong,u.ten nguoi_xem,x.mo_luc mo,x.dong_luc is null and x.het_luc>now() dang_xem,b.da_xem,
          (select k.id from kho_luu_tru() k where k.id::text=b.cau->>'tl') o_kho,(select k.id from tai_lieu k where k.id::text=b.cau->>'tl') o_bai
@@ -36,8 +39,7 @@ export default async function ThongBao({ searchParams }: PageProps<"/thong-bao">
     return {
       cho: await hoi<Cho>(`select c.*,a.ten truong,s.ten nhan_su from cho_toi_dong_y() c left join de_nghi_xoa_phong x on x.id=c.de_nghi_id left join nguoi_dung a on a.id=x.truong_phong_dong_y left join nguoi_dung s on s.id=x.nhan_su_dong_y order by c.luc`),
       can: await hoi<Tin>(`select ${tin} from thong_bao b join ${TU.replace("tai_lieu d", "tai_lieu d on d.id=b.tai_lieu_id")} where ${DK_CAN_XAC_NHAN} order by b.luc desc`),
-      biet,
-      tong: (await hoi<{ so: number }>(`select count(*)::int so from thong_bao b where ${DK_DE_BIET}`))[0].so,
+      biet, tong, trang,
       bai: new Map((await hoi<Tin>(`select ${tin} from ${TU} where d.id=any($1::uuid[])`, [biet.filter((b) => b.loai === "ban_moi" || b.loai === "dang_xem").map((b) => b.tl)])).map((d) => [d.id, d])),
     };
   });

@@ -5,9 +5,9 @@
 | Lệnh | Kiểm tra | Kết quả ngày 28/12/2026, sau khi thêm Bảng quản trị |
 |---|---|---|
 | `npm run kieu` | Kiểu dữ liệu | Đạt |
-| `npm run kiem-chu` | Bản tiếng Anh | 802 câu, không thiếu, không thừa |
+| `npm run kiem-chu` | Bản tiếng Anh | 804 câu, không thiếu, không thừa |
 | `npm run test:du-lieu` | Quyền và quy tắc trong database | 405 đạt, 0 hỏng |
-| `npm run test:app` | Bấm thử app bằng trình duyệt | 295 đạt, 0 hỏng |
+| `npm run test:app` | Bấm thử app bằng trình duyệt | 306 đạt, 0 hỏng |
 
 - `test:app` cần `npm run build` trước và cần Chrome. Máy không có Chrome thì đặt `CHROMIUM` là đường dẫn tới trình duyệt. Đổi cổng bằng `CONG` (mặc định 3177).
 - `test:app` tự tạo dữ liệu trong thư mục tạm với mật khẩu ngẫu nhiên. **Không đặt `POSTGRES_URL` của database thật khi chạy**, vì bộ thử sẽ ghi và xóa dữ liệu ở đó.

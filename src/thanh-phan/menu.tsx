@@ -11,7 +11,7 @@ export function Menu({ tab, doc }: { tab: Tab[]; doc?: boolean }) {
   const t = useT();
   const dang = useTab();
   return (
-    <nav aria-label={t("Menu chính")} className={doc ? "grid gap-1" : "grid h-[72px] grid-cols-5"}>
+    <nav aria-label={t("Menu chính")} className={doc ? "grid gap-1" : "grid h-[72px] grid-cols-5 wrap-normal"}>
       {tab.map((m) => {
         const chon = m.ve === dang;
         const kieu = doc

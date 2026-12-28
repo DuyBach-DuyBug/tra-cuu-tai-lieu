@@ -40,21 +40,21 @@ export default async function BangQuanTri({ searchParams }: PageProps<"/viec/ban
     tl: muc === "tai-lieu" ? await danhSach(hoi, loc, MOI_TRANG) : null,
   }));
   const dau = (cot: string[]) => <thead><tr>{cot.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>;
-  const the = [["nguoi", t("Thành viên|nhiều"), kq.dem.nguoi], ["phong", t("Phòng"), kq.dem.phong], ["tai-lieu", t("Tài liệu"), kq.dem.tl]] as const;
+  const the = [["nguoi", t("Thành viên|nhiều"), kq.dem.nguoi], ["phong", t("Phòng"), kq.dem.phong], ["tai-lieu", t("Tài liệu|nhiều"), kq.dem.tl]] as const;
   return (
     <div className="grid gap-5">
       <DauTrang ten={t("Bảng quản trị")} phu={t("Chỉ để xem. Danh sách và số tài liệu chỉ tính tài liệu bạn được xem.")} t={t} />
       <nav aria-label={t("Bảng quản trị")} className="grid grid-cols-3 gap-3">
         {the.map(([ma, ten, so]) => (
           <Link key={ma} href={`${GOC}?muc=${ma}`} aria-current={muc === ma ? "page" : undefined}
-            className={`the grid gap-0.5 px-4 py-3 text-muc no-underline hover:text-muc ${muc === ma ? "border-nhan bg-nhat shadow-[inset_0_0_0_1px_var(--color-nhan)]" : ""}`}>
-            <span className="text-[15px] font-semibold">{ten}</span><span className="text-[24px] leading-tight font-bold md:text-[28px]">{so}</span>
+            className={`the flex flex-col justify-between gap-0.5 px-2.5 py-3 text-muc no-underline hover:text-muc md:px-4 ${muc === ma ? "border-nhan bg-nhat shadow-[inset_0_0_0_1px_var(--color-nhan)]" : ""}`}>
+            <span className="text-[13px] font-semibold max-[359px]:text-[10px] md:text-[15px]">{ten}</span><span className="text-[24px] leading-tight font-bold md:text-[28px]">{so}</span>
           </Link>
         ))}
       </nav>
       {muc === "nguoi" && (
         <LocBang nhan={t("Tìm thành viên")} goiY={t("Tìm theo tên hoặc tên đăng nhập")} hep
-          dau={dau([t("Tên"), t("Tên đăng nhập"), t("Phòng|một"), t("Vai trò"), t("Trạng thái"), t("Tài liệu"), t("Ngày thêm")])}
+          dau={dau([t("Tên"), t("Tên đăng nhập"), t("Phòng|một"), t("Vai trò"), t("Trạng thái"), t("Tài liệu|nhiều"), t("Ngày thêm")])}
           dong={kq.nguoi.map((u) => ({ chu: `${u.ten} ${u.dn} ${u.phong.map((g) => g.ten).join(" ")}`, o: (
             <tr key={u.id}>
               <th scope="row">{u.ten}</th><td data-ten={t("Tên đăng nhập")}>{u.dn}</td>
@@ -62,18 +62,18 @@ export default async function BangQuanTri({ searchParams }: PageProps<"/viec/ban
               <td className="max-md:hidden"><span className="grid gap-1.5 leading-[27px] whitespace-nowrap">{u.qt && <span>{t("Quản trị viên")}</span>}{u.phong.map((g) => <span key={g.id}>{t(TEN_VAI_TRO[g.vai_tro])}</span>)}</span></td>
               <td className="md:hidden"><span className="phu">{[u.qt && t("Quản trị viên"), ...u.phong.map((g) => `${g.ten}: ${t(TEN_VAI_TRO[g.vai_tro])}`)].filter(Boolean).join(", ") || t("Chưa ở phòng nào")}</span></td>
               <td>{u.tt === "da_xoa" ? <Nhan kieu="den">{t("Đã xóa")}</Nhan> : u.tt === "cho_xac_nhan" ? <Nhan kieu="cu">{t("Chưa kích hoạt")}</Nhan> : <Nhan kieu="tot">{t("Đang dùng")}</Nhan>}</td>
-              <td data-ten={t("Tài liệu")}>{u.so}</td><td data-ten={t("Ngày thêm")} className="md:whitespace-nowrap">{ngay(u.luc, nn)}</td>
+              <td data-ten={t("Tài liệu|nhiều")}>{u.so}</td><td data-ten={t("Ngày thêm")} className="md:whitespace-nowrap">{ngay(u.luc, nn)}</td>
             </tr>
           ) }))} />
       )}
       {muc === "phong" && (
         <LocBang tim={false}
-          dau={dau([t("Tên phòng"), t("Loại"), t("Trưởng phòng"), t("Thành viên|nhiều"), t("Tài liệu"), t("Trạng thái")])}
+          dau={dau([t("Tên phòng"), t("Loại"), t("Trưởng phòng"), t("Thành viên|nhiều"), t("Tài liệu|nhiều"), t("Trạng thái")])}
           dong={kq.phong.map((g) => ({ o: (
             <tr key={g.id}>
               <th scope="row"><span className="flex flex-wrap items-center gap-2.5"><span className="size-5 rounded border border-vien" style={{ background: mauPhong(g.mau) }} />{g.ten}</span></th>
               <td data-ten={t("Loại")}>{t(TEN_LOAI_PHONG[g.loai])}</td><td data-ten={t("Trưởng phòng")}>{g.truong.join(", ") || t("chưa có")}</td>
-              <td data-ten={t("Thành viên|nhiều")}>{g.so_nguoi}</td><td data-ten={t("Tài liệu")}>{g.so_tai_lieu}</td>
+              <td data-ten={t("Thành viên|nhiều")}>{g.so_nguoi}</td><td data-ten={t("Tài liệu|nhiều")}>{g.so_tai_lieu}</td>
               <td>{g.xoa_luc ? <Nhan kieu="den">{t("Đã xóa")}</Nhan> : g.rieng_tu ? <Nhan kieu="cu">{t("Riêng tư")}</Nhan> : <Nhan kieu="tot">{t("Công khai")}</Nhan>}</td>
             </tr>
           ) }))} />

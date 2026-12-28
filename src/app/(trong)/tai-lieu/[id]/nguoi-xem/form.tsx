@@ -34,7 +34,7 @@ export function FormNguoiXem({ id, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { i
       });
     }}>
       <ChonXem pv={pv} doiPv={(x) => (datPv(x), datLoi(null))} xem={xem} doiXem={(x) => (datXem(x), datLoi(null))} ds={ds} loiXem={loi?.ma === "xem" ? loi.loi : undefined} phongRieng={rieng ? phong : undefined}
-        luon={t("Luôn xem được: {nguoi} và trưởng phòng {phong}.", { nguoi, phong })} />
+        luon={t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi, phong })} />
       {moRong && (
         <div className="grid gap-2 rounded-xl bg-can-nhat p-4">
           <p className="font-semibold">{t("Mọi thành viên sẽ tìm thấy và tải được tài liệu này.")}</p>

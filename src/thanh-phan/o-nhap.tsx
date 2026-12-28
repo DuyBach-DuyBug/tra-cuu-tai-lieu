@@ -36,7 +36,7 @@ export function ONgay({ id, name, nhan, goc, loi }: { id: string; name: string; 
   const so = (n: number) => Array.from({ length: n }, (_, i) => String(i + 1).padStart(2, "0"));
   const thang = (m: string) => (nn === "en" ? new Date(Date.UTC(2000, Number(m) - 1)).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }) : m);
   const o = (i: number, ten: string, muc: string[], hien = (x: string) => x) => (
-    <select id={i === 2 ? id : undefined} aria-label={`${nhan}: ${ten}`} value={v[i]} className="o" aria-invalid={!!loi} aria-describedby={`${id}-l`} onChange={(e) => dat(v.map((x, k) => (k === i ? e.target.value : x)))}>
+    <select id={i === 2 ? id : undefined} aria-label={`${nhan}: ${ten}`} value={v[i]} className="o max-md:pr-7! max-md:pl-2.5! max-md:bg-position-[right_6px_center]!" aria-invalid={!!loi} aria-describedby={`${id}-l`} onChange={(e) => dat(v.map((x, k) => (k === i ? e.target.value : x)))}>
       <option value="">{ten}</option>
       {muc.map((x) => <option key={x} value={x}>{hien(x)}</option>)}
     </select>

@@ -26,7 +26,7 @@ export default async function LichSu({ params }: PageProps<"/tai-lieu/[id]/lich-
             <tr key={p.id}>
               <th scope="row"><span className="md:hidden">{t("Phiên bản")} </span>{p.so}</th>
               <td>{p.id === d.ban_id ? <Nhan kieu="tot"><BieuTuong ten="dau" co={14} />{t("Bản đang dùng")}</Nhan> : <Nhan kieu="cu">{t("Bản cũ")}</Nhan>}</td>
-              <td data-ten={t("Đổi gì")}>{p.doi_gi === "Bản đầu tiên" ? t("Bản đầu tiên") : p.doi_gi}</td><td data-ten={t("Người đăng")}>{p.nguoi}</td><td data-ten={t("Ngày")}>{ngay(p.luc, nn)}</td>
+              <td data-ten={t("Đổi gì")} className="cau-dai">{p.doi_gi === "Bản đầu tiên" ? t("Bản đầu tiên") : p.doi_gi}</td><td data-ten={t("Người đăng")}>{p.nguoi}</td><td data-ten={t("Ngày")}>{ngay(p.luc, nn)}</td>
               <td>
                 <span className="flex flex-wrap gap-x-5">
                   <Link href={p.id === d.ban_id ? `/tai-lieu/${id}?tu=viec` : `/tai-lieu/${id}?ban=${p.so}`} className="nut-chu">{t("Xem")}</Link>

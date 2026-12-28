@@ -16,12 +16,13 @@ export default async function DaDang() {
   const t = await layT(), nn = await layNgonNgu();
   const ds = await voiPhien(n.phien, (hoi) => hoi<DongTaiLieu & { tu_khoa: string; mo_ta: string; cho: boolean; xem: number }>(
     `select ${COT},d.tu_khoa,d.mo_ta,exists(select 1 from sua_doi s where s.tai_lieu_id=d.id) cho,so_nguoi_xem(d.id) xem from ${TU} where d.phu_trach_id=toi() order by p.luc desc`));
+  const coBai = !n.quanTri || n.phong.length > 0;   // như trang Việc của tôi: quản trị viên không ở phòng nào thì không đăng được
   const nut = (d: DongTaiLieu, ve: string, nhan: string, bt: TenBieuTuong) => (
     <td className="max-md:hidden"><Link href={`/tai-lieu/${d.id}/${ve}`} title={nhan} aria-label={`${nhan}: ${d.ten}`} className="flex size-11 items-center justify-center rounded-lg border border-vien bg-white text-nhan hover:bg-nhat"><BieuTuong ten={bt} co={18} /></Link></td>
   );
   return (
     <div className="grid gap-5">
-      <DauTrang ten={t("Đã xuất bản")} phu={t("Tài liệu bạn đang phụ trách. Bạn giữ cho nội dung luôn đúng.")} t={t} phai={<Link href="/viec/dang" className="nut nut-chinh">{t("Đăng tài liệu")}</Link>} />
+      <DauTrang ten={t("Đã xuất bản")} phu={t("Tài liệu bạn đang phụ trách. Bạn giữ cho nội dung luôn đúng.")} t={t} phai={coBai && <Link href="/viec/dang" className="nut nut-chinh">{t("Đăng tài liệu")}</Link>} />
       <LocBang nhan={t("Tìm trong Đã xuất bản")} goiY={t("Tên tài liệu hoặc từ khóa")} hep rong={t("Bạn chưa phụ trách tài liệu nào.")}
         dau={<thead><tr>{[t("Tên"), t("Trạng thái"), t("Mức xem"), t("Đã xem"), t("Sửa tài liệu"), t("Lịch sử"), t("Người xem"), t("Theo dõi")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
         dong={ds.map((d) => ({
