@@ -7,7 +7,7 @@ import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { canTaiLieu } from "@/lib/truy-van";
-import { DauTrang, Nhan, NhanBaoMat, TieuDeMuc } from "@/thanh-phan/chung";
+import { DauBang, DauTrang, Nhan, NhanBaoMat, TieuDeMuc } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 
 /** Tên trên thanh trình duyệt giống tiêu đề trang. Không được xem trang này thì ghi như cũ. */
@@ -38,7 +38,7 @@ export default async function NhatKyMo({ params, searchParams }: PageProps<"/tai
         <section className="grid gap-3">
           <TieuDeMuc t={t} ten={t("Lượt tải ({n})", { n: tai.length })} giai={t("Mỗi lần có người tải file khi tài liệu ở mức Giới hạn.")} />
           <LocBang khoa="tai" mayChu={taiVe.mayChu} nhan={t("Tìm theo tên người tải")} goiY={t("Ví dụ: Mai")} rong={t("Chưa có lượt tải nào.")}
-            dau={<thead><tr>{[t("Người tải"), t("Phiên bản"), t("Thời gian")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
+            dau={<DauBang cot={[t("Người tải"), t("Phiên bản"), t("Thời gian")]} t={t} />}
             dong={taiVe.muc.map((x) => ({ o: <tr key={x.id}><th scope="row">{x.ten}</th><td data-ten={t("Phiên bản")}>{x.so}</td><td data-ten={t("Thời gian")}>{ngay(x.luc, nn)} {gio(x.luc)}</td></tr> }))} />
         </section>
       )}
@@ -55,7 +55,7 @@ export default async function NhatKyMo({ params, searchParams }: PageProps<"/tai
       {coMo && <section className="grid gap-3">
         <TieuDeMuc t={t} ten={t("Tất cả lượt mở")} giai={t("Mỗi lần mở có một mã riêng, trùng với mã in chìm trên tài liệu.")} />
         <LocBang mayChu={mo.mayChu} nhan={t("Tìm theo mã truy vết trên dấu chìm")} goiY={t("Ví dụ: E9P3WX")} rong={t("Chưa có lượt mở nào.")}
-          dau={<thead><tr>{[t("Người mở"), t("Phiên bản"), t("Thời gian"), t("Mã truy vết")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
+          dau={<DauBang cot={[t("Người mở"), t("Phiên bản"), t("Thời gian"), t("Mã truy vết")]} t={t} />}
           dong={mo.muc.map((x) => ({ o: <tr key={x.id}><th scope="row">{x.ten}</th><td data-ten={t("Phiên bản")}>{x.so}</td><td data-ten={t("Thời gian")}>{ngay(x.luc, nn)} {gio(x.luc)}</td><td data-ten={t("Mã truy vết")} className="font-semibold">{x.ma}</td></tr> }))} />
       </section>}
       <p className="phu">{!coMo ? t("Chỉ người viết và trưởng phòng xem được trang này.") : t("Chỉ người viết và trưởng phòng xem được trang này. Mỗi phiên xem dài 15 phút, người viết nhận một thông báo cho mỗi phiên.")}</p>

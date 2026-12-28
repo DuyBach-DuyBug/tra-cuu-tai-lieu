@@ -1,5 +1,5 @@
 import Link from "@/thanh-phan/lien-ket";
-import { mauPhong } from "@/lib/kieu";
+import { mauPhong, type PhongVaiTro, TEN_VAI_TRO } from "@/lib/kieu";
 import { ngay } from "@/lib/ngay";
 import { type NgonNgu, type T, tenLoai } from "@/lib/ngon-ngu";
 import type { DongTaiLieu } from "@/lib/truy-van";
@@ -31,6 +31,22 @@ export function ThanhLui({ ten, day = ten }: { ten: string; day?: string }) {
     </div>
   );
 }
+
+/** Hàng tên cột của bảng. `viec`: thêm cột nút bấm ở cuối, tên cột chỉ máy đọc màn hình đọc. */
+export const DauBang = ({ cot, viec, t }: { cot: string[]; viec?: boolean; t: T }) => (
+  <thead><tr>{cot.map((c) => <th key={c} scope="col">{c}</th>)}{viec && <th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th>}</tr></thead>
+);
+/** Hai ô Phòng và Vai trò của một người trong bảng, chỉ hiện trên máy tính. */
+export const OPhongVaiTro = ({ phong, quanTri, t }: { phong: PhongVaiTro[]; quanTri: boolean; t: T }) => (
+  <>
+    <td className="max-md:hidden"><span className="grid justify-items-start gap-1.5">{phong.map((g) => <NhanPhong key={g.id} ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} />)}{!phong.length && !quanTri && <span className="phu">{t("Phòng Chung")}</span>}</span></td>
+    <td className="max-md:hidden"><span className="grid gap-1.5 leading-[27px] whitespace-nowrap">{quanTri && <span>{t("Quản trị viên")}</span>}{phong.map((g) => <span key={g.id}>{t(TEN_VAI_TRO[g.vai_tro])}</span>)}</span></td>
+  </>
+);
+/** Nút chuyển giữa hai danh sách trong cùng một trang. */
+export const NutTab = ({ dang, ve, children }: { dang: boolean; ve: string; children: React.ReactNode }) => <Link href={ve} replace scroll={false} aria-current={dang ? "page" : undefined} className={`nut ${dang ? "nut-chinh" : "nut-phu"}`}>{children}</Link>;
+/** Câu cho biết ai luôn xem được, dù chọn mức xem nào. */
+export const luonXem = (t: T, nguoi: string, phong: string) => t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi, phong });
 
 /** Dấu ? bấm vào mới hiện lời giải thích. */
 export const GiaiThich = ({ ten, giai, t }: { ten: string; giai: string; t: T }) => (

@@ -1,9 +1,8 @@
 "use client";
 import Link from "@/thanh-phan/lien-ket";
 import { maMoi } from "@/lib/ma-moi";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { type Chon, type DoiXem, type KetQua, type PhamVi, SOAN_TOI_DA, TEN_PHAM_VI } from "@/lib/kieu";
+import { type Chon, type DoiXem, type KetQua, type PhamVi, SOAN_TOI_DA } from "@/lib/kieu";
 import { gio, ngayGio } from "@/lib/ngay";
 import { giuVietDo, layVietDo } from "@/lib/viet-do";
 import { tenLoai } from "@/lib/ngon-ngu";
@@ -11,10 +10,11 @@ import { boSuaDoi, dangTaiLieu, luuNhap, luuSuaDoi, type MauDang, themLoai, timT
 import type { MucChon } from "@/lib/truy-van";
 import { ChonFile, type FileGui } from "./chon-file";
 import { ChonXem, DaChon, HopChon, RONG, XacNhanMat } from "./chon-xem";
-import { LoiBao, LoiODuoi, Nhan, nguoiViet, TieuDeMuc } from "./chung";
+import { LoiBao, LoiODuoi, luonXem, Nhan, nguoiViet, TieuDeMuc } from "./chung";
 import { NutHuy } from "./duong-ve";
-import { HopThoai } from "./hop-thoai";
+import { HopDoiXem } from "./hop-doi-xem";
 import { baoXong, useLam } from "./lam";
+import { useNhacRoiTrang } from "./nhac-roi-trang";
 import { useNn, useT } from "./ngon-ngu";
 import { NutXacNhan } from "./nut-viec";
 import { OChon, ONhap, veO } from "./o-nhap";
@@ -49,7 +49,6 @@ function FormTrong({ goc: gocRieng, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
   // Tài liệu vừa bị khóa ở mức Bảo mật cao trong lúc hết phiên thì phòng, mức xem và người xem theo tài liệu
   const goc = vietDo ? { ...vietDo.v, ...(sua?.daKhoa && { phong: gocTrang.phong, pv: gocTrang.pv, xem: gocTrang.xem }) } : gocTrang;
   const t = useT(), nn = useNn();
-  const duong = useRouter();
   const { dang, lam } = useLam();
   const [v, dat] = useState(goc);
   const [theGoc, datTheGoc] = useState<"soan" | "file">(vietDo?.the ?? (goc.file ? "file" : "soan"));
@@ -70,51 +69,10 @@ function FormTrong({ goc: gocRieng, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
   const [nhan, datNhan] = useState(vietDo?.nhan ?? { deBiet: sua?.deBiet ?? RONG, quanTrong: sua?.quanTrong ?? RONG, imLang: sua?.imLang ?? false });
   const [xong, datXong] = useState<{ so: number; soNguoi: number; luc: string } | null>(null);
   const [doiXem, datDoiXem] = useState<DoiXem | null>(null);
-  const daRoi = useRef(false);
   const lanDang = useRef("");
   useEffect(() => void (lanDang.current = maMoi()), [v]);   // đổi gì trong form thì là một lần đăng khác
 
-  // Nhắc trước khi đóng trang, hoặc bấm sang trang khác trong app, lúc còn thay đổi chưa lưu
-  // Nút quay lại của trình duyệt rời trang trước khi app kịp hỏi, nên khi bắt đầu có thay đổi thì thêm một bước đệm cùng địa chỉ
-  const dem = useRef(false);
-  const coDoi = useRef(doi);
-  const diaChi = useRef("");   // địa chỉ đang mở, có thể vừa thêm mã bản nháp
-  useEffect(() => {
-    coDoi.current = doi;
-    if (doi && !dem.current && !daRoi.current) {
-      diaChi.current = location.href;
-      history.pushState(history.state, "", diaChi.current);
-      dem.current = true;
-    }
-  }, [doi]);
-  useEffect(() => {
-    const lui = () => {
-      if (!dem.current || daRoi.current || location.hash) return;
-      if (coDoi.current && !confirm(t("Bạn có thay đổi chưa lưu. Rời trang này?"))) return history.pushState(history.state, "", diaChi.current);
-      dem.current = false;
-      daRoi.current = true;
-      history.back();
-    };
-    addEventListener("popstate", lui);
-    return () => removeEventListener("popstate", lui);
-  }, [t]);
-  useEffect(() => {
-    if (!doi) return;
-    const chan = (e: BeforeUnloadEvent) => !daRoi.current && e.preventDefault();
-    const bam = (e: MouseEvent) => {
-      const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
-      if (!a || a.target === "_blank" || a.closest("[contenteditable]") || a.hash || e.ctrlKey || e.metaKey || e.shiftKey || daRoi.current) return;
-      if (!confirm(t("Bạn có thay đổi chưa lưu. Rời trang này?"))) return e.preventDefault(), e.stopPropagation();
-      daRoi.current = true;
-      if (a.origin !== location.origin || a.hasAttribute("download") || /^\/(api|dang-xuat)/.test(a.pathname)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      duong.replace(a.pathname + a.search);   // thay bước đệm, để nút quay lại không về form hai lần
-    };
-    addEventListener("beforeunload", chan);
-    addEventListener("click", bam, true);
-    return () => (removeEventListener("beforeunload", chan), removeEventListener("click", bam, true));
-  }, [doi, t, duong]);
+  const nhac = useNhacRoiTrang(doi);
 
   const sua1 = (x: Partial<GiaTri>, noiDung = false) => {
     dat((c) => ({ ...c, ...x }));
@@ -129,7 +87,7 @@ function FormTrong({ goc: gocRieng, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
   const hetPhien = () => {
     const bai: VietDo = { v, the, doiND, doiGi, nhan, nhapId, ban: sua && (vietDo?.ban ?? sua.ban), lan: luu.lan };
     if (!giuVietDo(toi, bai)) return false;
-    daRoi.current = true;
+    nhac.thoi();
     location.replace(`/dang-nhap?tiep=${encodeURIComponent(location.pathname + location.search)}&het=1&do=1`);
     return true;
   };
@@ -153,11 +111,10 @@ function FormTrong({ goc: gocRieng, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
     return !!s;
   };
   const roi = (ve: string, cau: string) => {
-    daRoi.current = true;
+    nhac.thoi();
     datDoi(false);
     baoXong(cau);
-    if (dem.current) duong.replace(ve);
-    else duong.push(ve);
+    nhac.sang(ve);
   };
   const mauSua = () => ({ ...nhanh, taiLieu: sua!.id, ban: vietDo?.ban ?? sua!.ban, lan: luu.lan, doiNoiDung: doiND, doiGi });
 
@@ -181,8 +138,7 @@ function FormTrong({ goc: gocRieng, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
       datDoi(false);
       datTheGoc(the);
       baoXong(t("Đã lưu bản nháp"));
-      history.replaceState(null, "", `/viec/dang?nhap=${kq.id}`);
-      diaChi.current = location.href;
+      nhac.doiDiaChi(`/viec/dang?nhap=${kq.id}`);
     });
   };
   // Mở lại phần viết dở thì lưu ngay thành bản nháp hoặc thay đổi chưa xuất bản. Không tự đăng, không tự xuất bản
@@ -219,7 +175,7 @@ function FormTrong({ goc: gocRieng, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
     );
 
   const coCho = !!luu.luc;
-  const luon = t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi: !sua || sua.cuaToi ? t("bạn") : sua.phuTrach, phong: phong?.ten ?? "" });
+  const luon = luonXem(t, !sua || sua.cuaToi ? t("bạn") : sua.phuTrach, phong?.ten ?? "");
   const nutTab = (k: "soan" | "file", c: string) => (
     <button type="button" role="tab" id={`tab-${k}`} aria-selected={the === k} aria-controls={`o-${k}`} onClick={() => the !== k && (datThe(k), datLoi(null))} className={`min-h-11 rounded-lg font-semibold ${the === k ? "bg-white text-nhan shadow-sm" : ""}`}>{c}</button>
   );
@@ -236,34 +192,10 @@ function FormTrong({ goc: gocRieng, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
   };
   const mucNhan = (k: "deBiet" | "quanTrong", ten: string, giai: string, hop: string) => <MucNhan ten={ten} giai={giai} hop={hop} ds={ds} chon={nhan[k]} doi={(x) => (datNhan({ ...nhan, [k]: x }), datDoi(true))} />;
 
-  const tenXem = (x: DoiXem["nay"]) => {
-    if (x.pv === "chung") return t("mọi thành viên");
-    const an = t("một mục bạn không thấy tên");
-    return [...x.xem.phong, ...x.xem.nguoi].map((id) => ds.find((m) => m.id === id)?.ten ?? an).join(", ");
-  };
-
   return (
     <form noValidate className="grid gap-5" onSubmit={(e) => (e.preventDefault(), gui())}>
       <XacNhanMat mo={hoiMat} dong={() => datHoiMat(false)} tieuDe={t("Đăng tài liệu Bảo mật cao?")} ds={ds} xem={v.xem} luon={luon} nut={t("Vẫn đăng")} dang={dang} dongY={() => gui("mat")} />
-      <HopThoai mo={!!doiXem} dong={() => datDoiXem(null)} tieuDe={t("Xuất bản sẽ đổi người xem")}>
-        {doiXem && (
-          <>
-            <dl className="grid gap-3">
-              {([["Hiện nay", doiXem.nay], ["Sau khi xuất bản", doiXem.sau]] as const).map(([c, x]) => (
-                <div key={c} className="rounded-xl bg-nhat p-3"><dt className="phu">{t(c)}</dt><dd className="[overflow-wrap:anywhere]"><b>{t(TEN_PHAM_VI[x.pv])}</b>: {tenXem(x)}</dd></div>
-              ))}
-            </dl>
-            {doiXem.lan && <p>{t("{ten} đã đổi người xem lúc {luc}.", { ten: doiXem.lan.ten, luc: ngayGio(doiXem.lan.luc, nn) })}</p>}
-            {doiXem.sau.pv === "chung" && <p className="font-semibold text-loi">{t("Mọi thành viên sẽ đọc được tài liệu này.")}</p>}
-            {doiXem.sau.pv === "bao_mat" && <p>{t("Sau bước này, không ai đổi được mức xem, người xem và phòng nữa. Chọn sai thì phải xóa rồi đăng tài liệu mới.")}</p>}
-            <p>{t("Nếu chưa đúng, bấm Xem lại rồi sửa mục Ai được xem.")}</p>
-            <div className="flex flex-wrap justify-end gap-3">
-              <button type="button" className="nut nut-phu" onClick={() => datDoiXem(null)}>{t("Xem lại")}</button>
-              <button type="button" className="nut nut-chinh" disabled={dang} onClick={() => gui(doiXem.ma)}>{t("Vẫn xuất bản")}</button>
-            </div>
-          </>
-        )}
-      </HopThoai>
+      <HopDoiXem doiXem={doiXem} dong={() => datDoiXem(null)} ds={ds} dang={dang} dongY={(ma) => gui(ma)} />
       {vietDo && (
         <div role="status" className="rounded-xl bg-can-nhat p-4 text-[15px]">
           <p className="font-semibold">{t("Bạn đang viết dở tài liệu này")}</p>

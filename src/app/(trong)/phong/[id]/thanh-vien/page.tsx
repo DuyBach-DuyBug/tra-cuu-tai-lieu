@@ -7,7 +7,7 @@ import { canNguoi } from "@/lib/phien";
 import { duaKhoiPhong } from "@/lib/thao-tac";
 import { tieuDe } from "@/lib/tieu-de";
 import { dsPhong, xepTen } from "@/lib/truy-van";
-import { DauTrang } from "@/thanh-phan/chung";
+import { DauBang, DauTrang } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutXacNhan } from "@/thanh-phan/nut-viec";
 import { TenTrang } from "@/thanh-phan/duong-ve";
@@ -33,7 +33,7 @@ export default async function ThanhVienPhong({ params }: PageProps<"/phong/[id]/
       <TenTrang duong={`/phong/${id}`} ten={g.ten} />
       <DauTrang ten={t("Thành viên của phòng")} phu={`${g.ten} · ${t("{n} thành viên", { n: ds.length })}`} t={t} />
       <LocBang nhan={t("Tìm thành viên")} goiY={t("Tìm theo tên")} rong={t("Phòng chưa có ai.")}
-        dau={<thead><tr>{[t("Tên"), t("Vai trò"), t("Vào phòng ngày")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>}
+        dau={<DauBang cot={[t("Tên"), t("Vai trò"), t("Vào phòng ngày")]} viec t={t} />}
         dong={ds.map((u) => ({
           chu: u.ten,
           o: (

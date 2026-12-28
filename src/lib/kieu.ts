@@ -1,5 +1,6 @@
 export type LoaiFile = "pdf" | "docx" | "xlsx";
 export type VaiTro = "thanh_vien" | "truong_phong";
+export type PhongVaiTro = { id: string; ten: string; mau: string; rieng_tu: boolean; vai_tro: VaiTro };
 export type PhamVi = "chung" | "gioi_han" | "bao_mat";
 export type MucBao = "de_biet" | "can_xac_nhan";
 export type TrangThai = "cho_xac_nhan" | "dang_dung" | "da_xoa";

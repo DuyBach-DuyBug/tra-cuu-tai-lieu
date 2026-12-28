@@ -6,8 +6,8 @@
 
 | Phép kiểm tra | Kết quả |
 |---|---|
-| Quyền và quy tắc trong database | 475 đạt, 0 hỏng, chạy trên PGlite |
-| Bấm thử app bằng Chromium | 427 đạt, 0 hỏng |
+| Quyền và quy tắc trong database | 482 đạt, 0 hỏng, chạy trên PGlite |
+| Bấm thử app bằng Chromium | 435 đạt, 0 hỏng, chạy chia làm ba phần |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -237,6 +237,25 @@ Bộ file thử gồm PDF, Word, Excel hợp lệ, PDF 9 MB, PDF quá 10 MB, fil
 
 - 20 người bấm liên tục cùng lúc, 300 lượt trên máy thử: một nửa dưới 0,51 giây, 95% dưới 0,68 giây, không lượt nào lỗi.
 - Mức nên giữ: mỗi trang dưới 0,3 giây ở máy thử với 3.000 tài liệu. Đổi chính sách đọc hoặc câu tìm thì đo lại.
+
+### Sau khi tối ưu mã ngày 28/12/2026
+
+Cùng máy thử, 241 người và 3.060 tài liệu, giá trị giữa của 7 đến 9 lần, tính bằng mili giây. Trước và sau cho cùng nội dung trang ở cả 27 trang đã so.
+
+| Trang | Trước | Sau |
+|---|---|---|
+| Trang chủ | 89 | 77 |
+| Tất cả tài liệu | 168 | 83 |
+| Tìm "tạm ứng" | 365 | 179 |
+| Danh sách phòng | 213 | 63 |
+| Phòng Chung | 179 | 105 |
+| Đăng tài liệu | 127 | 44 |
+| Thông báo | 119 | 93 |
+| Thành viên, quản trị viên mở | 758 | 76 |
+| Thành viên, người của Phòng Nhân sự mở | 684 | 149 |
+| Bảng quản trị | 606 | 60 |
+
+- Mã trình duyệt phải tải ở trang chủ: từ 204 KB xuống 186 KB sau khi nén. Người dùng tiếng Anh tải thêm phần từ điển.
 
 ## Giới hạn còn lại
 

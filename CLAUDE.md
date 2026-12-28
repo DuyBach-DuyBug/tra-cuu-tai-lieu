@@ -46,7 +46,7 @@ Nếu có thư mục `tai-lieu-rieng/` thì đọc `tai-lieu-rieng/BAT-DAU.md` n
 
 ## Quy tắc kỹ thuật
 
-- **Database đang chạy:** chỉ thêm file mới `sql/cap-nhat/NNN_ten.sql` với số kế tiếp (hiện đã có 001 đến 011). Không sửa `sql/00_rieng.sql`, `sql/02_luoc_do.sql` hay file cập nhật đã đưa lên mạng.
+- **Database đang chạy:** chỉ thêm file mới `sql/cap-nhat/NNN_ten.sql` với số kế tiếp (hiện đã có 001 đến 012). Không sửa `sql/00_rieng.sql`, `sql/02_luoc_do.sql` hay file cập nhật đã đưa lên mạng.
 - **Đọc** qua chính sách từng dòng (RLS). **Ghi** chỉ qua hàm `security definer` tự kiểm tra quyền. Hàm mới phải thu quyền gọi mặc định rồi cấp lại cho `authenticated`, mẫu ở `05-database.md`.
 - Dùng `voiPhien` cho mọi việc của người dùng. `voiMayChu` bỏ qua RLS, chỉ dành cho đăng nhập, mật khẩu, kho file, dữ liệu mẫu.
 - Thao tác ghi từ giao diện đi qua `lam` hoặc `lamTruoc` trong `src/lib/lam.ts`.

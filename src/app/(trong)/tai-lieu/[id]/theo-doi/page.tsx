@@ -4,7 +4,7 @@ import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { nhacXacNhan } from "@/lib/thao-tac";
 import { tieuDe } from "@/lib/tieu-de";
 import { canTaiLieu, xepTen } from "@/lib/truy-van";
-import { DauTrang, NhanPhong, Trong } from "@/thanh-phan/chung";
+import { DauBang, DauTrang, NhanPhong, NutTab, Trong } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutViec } from "@/thanh-phan/nut-viec";
 
@@ -19,7 +19,6 @@ export default async function TheoDoi({ params, searchParams }: PageProps<"/tai-
       `select x.*,coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu) order by g.ten) from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null and not g.la_chung where m.nguoi_id=x.nguoi_id),'[]') phong from tien_do($1) x`, [id]),
   }));
   const da = ds.filter((x) => x.xac_nhan_luc), chua = xepTen(ds.filter((x) => !x.xac_nhan_luc));
-  const tab = (dang: boolean, ve: string, c: string) => <Link href={ve} replace scroll={false} aria-current={dang ? "page" : undefined} className={`nut ${dang ? "nut-chinh" : "nut-phu"}`}>{c}</Link>;
   const goc = `/tai-lieu/${id}/theo-doi`;
   return (
     <div className="grid gap-5">
@@ -31,9 +30,9 @@ export default async function TheoDoi({ params, searchParams }: PageProps<"/tai-
             <p className="flex items-baseline gap-3"><b className="text-[36px] leading-none text-nhan">{da.length}/{ds.length}</b>{t("người đã xác nhận")}</p>
             <div aria-hidden="true" className="h-3 overflow-hidden rounded bg-vien"><div className="h-full bg-nhan" style={{ width: `${(da.length / ds.length) * 100}%` }} /></div>
           </div>
-          <nav aria-label={t("Nhóm người")} className="flex flex-wrap gap-3">{tab(!xong, goc, t("Chưa xác nhận ({n})", { n: chua.length }))}{tab(!!xong, `${goc}?xong=1`, t("Đã xác nhận ({n})", { n: da.length }))}</nav>
+          <nav aria-label={t("Nhóm người")} className="flex flex-wrap gap-3"><NutTab dang={!xong} ve={goc}>{t("Chưa xác nhận ({n})", { n: chua.length })}</NutTab><NutTab dang={!!xong} ve={`${goc}?xong=1`}>{t("Đã xác nhận ({n})", { n: da.length })}</NutTab></nav>
           <LocBang key={xong ? "da" : "chua"} nhan={t("Tìm thành viên")} goiY={t("Tìm theo tên")} rong={xong ? t("Chưa có ai xác nhận.") : t("Mọi người đã xác nhận.")}
-            dau={<thead><tr><th scope="col">{t("Tên")}</th><th scope="col">{t("Phòng|một")}</th><th scope="col">{xong ? t("Lúc xác nhận") : t("Nhắc gần nhất")}</th></tr></thead>}
+            dau={<DauBang cot={[t("Tên"), t("Phòng|một"), xong ? t("Lúc xác nhận") : t("Nhắc gần nhất")]} t={t} />}
             dong={(xong ? da : chua).map((x) => {
               const l = xong ? x.xac_nhan_luc : x.nhac_luc;
               return { chu: x.ten, o: <tr key={x.nguoi_id}><th scope="row">{x.ten}</th><td><span className="flex flex-wrap gap-1.5">{x.phong.map((g) => <NhanPhong key={g.id} ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} />)}</span></td><td data-ten={xong ? t("Lúc xác nhận") : t("Nhắc gần nhất")}>{l ? `${ngay(l, nn)} ${gio(l)}` : t("Chưa nhắc")}</td></tr> };

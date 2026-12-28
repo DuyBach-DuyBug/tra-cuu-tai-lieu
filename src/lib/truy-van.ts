@@ -91,3 +91,5 @@ export const layCaNhan = async (hoi: Hoi): Promise<CaNhan> =>
 /** Người chọn được làm trưởng phòng: đang dùng app, sửa được, không phải tài khoản dùng thử (trừ trưởng phòng hiện tại). */
 export const dsUngVien = async (hoi: Hoi, hienTai = "") =>
   xepTen(await hoi<{ id: string; ten: string }>("select id,ten from nguoi_dung n where trang_thai='dang_dung' and ((not la_mau and not la_quan_tri and sua_duoc_nguoi(id)) or id::text=$1)", [hienTai]));
+/** Trong câu hỏi có `thanh_vien m join phong g`: gom các phòng và vai trò của một người, xếp theo tên phòng. */
+export const GOP_PHONG = `jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu,'vai_tro',m.vai_tro) order by g.ten)`;

@@ -1,17 +1,24 @@
 "use client";
-import { createContext, useContext, useMemo, useOptimistic, useTransition } from "react";
-import { type NgonNgu, taoT } from "@/lib/ngon-ngu";
+import { createContext, use, useContext, useMemo, useOptimistic, useTransition } from "react";
+import { type NgonNgu, type T, taoT, type TuDien } from "@/lib/ngon-ngu";
 import { datNgonNgu } from "@/lib/thao-tac-tai-khoan";
 import { BieuTuong } from "./bieu-tuong";
 import { useCho } from "./thanh-cho";
 
-const Khung = createContext<NgonNgu>("vi");
-export const KhungNgonNgu = ({ nn, children }: { nn: NgonNgu; children: React.ReactNode }) => <Khung value={nn}>{children}</Khung>;
-export const useNn = () => useContext(Khung);
-export function useT() {
-  const nn = useNn();
-  return useMemo(() => taoT(nn), [nn]);
+const Khung = createContext<{ nn: NgonNgu; t: T }>({ nn: "vi", t: taoT(null) });
+let tuDien: Promise<TuDien> | undefined;
+/** Từ điển tiếng Anh nặng bằng cả một phần app, nên chỉ tải khi cần và tải một lần. Tải hỏng thì lần sau tải lại. */
+const taiTuDien = () => (tuDien ??= import("@/lib/tieng-anh").then((x) => x.TIENG_ANH, (e) => {
+  tuDien = undefined;
+  throw e;
+}));
+export function KhungNgonNgu({ nn, children }: { nn: NgonNgu; children: React.ReactNode }) {
+  const td = nn === "en" ? use(taiTuDien()) : null;
+  const gt = useMemo(() => ({ nn, t: taoT(td) }), [nn, td]);
+  return <Khung value={gt}>{children}</Khung>;
 }
+export const useNn = () => useContext(Khung).nn;
+export const useT = () => useContext(Khung).t;
 
 /** Ô chọn ngôn ngữ. Tên mỗi ngôn ngữ viết bằng chính ngôn ngữ đó để ai cũng nhận ra. */
 export function ChonNgonNgu({ kieu = "o" }: { kieu?: "o" | "gon" | "menu" }) {

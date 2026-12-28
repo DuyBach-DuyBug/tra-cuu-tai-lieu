@@ -6,7 +6,7 @@ import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
-import { DauTrang } from "@/thanh-phan/chung";
+import { DauBang, DauTrang } from "@/thanh-phan/chung";
 import { type Kho, NutKho, O_BAM, TrangThaiKho } from "@/thanh-phan/kho";
 import { LocBang } from "@/thanh-phan/loc-bang";
 
@@ -20,7 +20,7 @@ export default async function DaXoa() {
     <div className="grid gap-5">
       <DauTrang ten={t("Đã xóa")} phu={t("Tài liệu của bạn đã bị xóa. Chỉ bạn thấy.")} giai={t("Tài liệu bạn tự xóa thì đăng lại được ngay. Tài liệu do người khác xóa thì người đó phải xác nhận. Đăng lại thì tài liệu giữ nguyên mức xem, người xem và các phiên bản. Tài liệu Bảo mật cao phải đăng lại rồi mới mở được.")} t={t} />
       <LocBang nhan={t("Tìm trong Đã xóa")} goiY={t("Tên tài liệu")} hep rong={t("Chưa có tài liệu nào bị xóa.")}
-        dau={<thead><tr>{[t("Tên tài liệu"), t("Trạng thái"), t("Mức xem"), t("Ngày xóa"), t("Lý do"), t("Xem"), t("Đăng lại")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
+        dau={<DauBang cot={[t("Tên tài liệu"), t("Trạng thái"), t("Mức xem"), t("Ngày xóa"), t("Lý do"), t("Xem"), t("Đăng lại")]} t={t} />}
         dong={ds.map((k) => ({
           chu: k.ten,
           o: (

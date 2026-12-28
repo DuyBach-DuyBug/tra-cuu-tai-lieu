@@ -1,4 +1,5 @@
 "use client";
+import { kd } from "@/lib/loc-dong";
 import { useState } from "react";
 import { type Chon, mauPhong, type PhamVi, TEN_PHAM_VI } from "@/lib/kieu";
 import type { MucChon } from "@/lib/truy-van";
@@ -7,7 +8,6 @@ import { LoiODuoi } from "./chung";
 import { HopThoai } from "./hop-thoai";
 import { useT } from "./ngon-ngu";
 
-const kd = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 export const RONG: Chon = { phong: [], nguoi: [] };
 
 /** Hộp chọn phòng và người, tìm được khi gõ không dấu. Chỉ áp dụng khi bấm Xong. `gap`: nhóm Phòng và nhóm Người thu gọn được. */

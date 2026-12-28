@@ -7,7 +7,7 @@ import type { T } from "@/lib/ngon-ngu";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
-import { DauTrang } from "@/thanh-phan/chung";
+import { DauBang, DauTrang } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { ChonLoc } from "./loc";
 
@@ -51,7 +51,7 @@ export default async function NhatKyQuyen({ searchParams }: PageProps<"/viec/tha
       <DauTrang ten={t("Nhật ký thay đổi quyền")} phu={t("Chỉ Phòng Nhân sự và quản trị viên thấy trang này.")} t={t} />
       <ChonLoc loai={loai} ngay={String(ngayQua)} q={kq.mayChu.q} />
       <LocBang mayChu={kq.mayChu} nhan={t("Tìm trong nhật ký")} goiY={t("Tên người, tên phòng hoặc việc đã làm")} rong={t("Không có thay đổi nào trong thời gian này.")}
-        dau={<thead><tr>{[t("Lúc nào"), t("Ai đổi"), t("Đổi gì")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
+        dau={<DauBang cot={[t("Lúc nào"), t("Ai đổi"), t("Đổi gì")]} t={t} />}
         dong={kq.muc.map((k) => ({ o: <tr key={k.id}><td className="whitespace-nowrap">{ngay(k.luc, nn)} {gio(k.luc)}</td><td data-ten={t("Ai đổi")}>{k.ai}</td><td className="cau-dai font-medium">{k.c}</td></tr> }))} />
     </div>
   );

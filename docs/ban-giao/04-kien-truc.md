@@ -24,7 +24,7 @@ App chạy cùng một mã ở hai nơi. Có `POSTGRES_URL` hoặc `DATABASE_URL
 |---|---|
 | `csdl.ts` | Kết nối, tạo database lần đầu, chạy cập nhật cấu trúc, `voiPhien`, `voiMayChu` |
 | `phien.ts` | Cookie, người đang đăng nhập, số đếm cho menu |
-| `lam.ts` | Khung chung của mọi thao tác ghi: kiểm tra phiên, giao dịch, đổi lỗi thành câu dễ hiểu, làm mới trang |
+| `lam.ts` | Khung chung của mọi thao tác ghi: kiểm tra phiên và làm việc trong cùng một giao dịch, đổi lỗi thành câu dễ hiểu, làm mới trang |
 | `loi.ts` | Bảng mã lỗi sang câu tiếng Việt. SQL dùng `raise exception 'MA_LOI'`. Mã mới phải thêm vào đây |
 | `kieu.ts` | Kiểu, nhãn, màu phòng, giới hạn 10 MB, 12 mục một trang |
 | `truy-van.ts` | Câu đọc dùng chung |
@@ -34,7 +34,7 @@ App chạy cùng một mã ở hai nơi. Có `POSTGRES_URL` hoặc `DATABASE_URL
 | `doi-sang-pdf.ts`, `pdf-tu-chu.ts` | Word, Excel và chữ soạn trong app thành PDF |
 | `chu-soan.ts` | Lọc HTML của ô soạn, chỉ giữ các thẻ cho phép |
 | `chu-trong-file.ts` | Nhận loại file theo nội dung, lấy chữ để tìm kiếm |
-| `ngon-ngu.ts`, `ngon-ngu-may-chu.ts`, `tieng-anh.ts` | Dịch giao diện |
+| `ngon-ngu.ts`, `ngon-ngu-may-chu.ts`, `tieng-anh.ts` | Dịch giao diện. Trình duyệt chỉ tải `tieng-anh.ts` khi người dùng chọn tiếng Anh, nên mã chạy ở trình duyệt không nạp thẳng file này mà dùng `useT` |
 | `duong-ve.ts` | Dấu đường để nút quay lại về đúng trang vừa mở |
 | `du-lieu-mau.ts` | Dữ liệu giả của lần chạy đầu |
 

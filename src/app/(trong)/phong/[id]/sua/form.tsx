@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { kd } from "@/lib/loc-dong";
 import { luuTrangPhong } from "@/lib/thao-tac";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
 import { LoiBao } from "@/thanh-phan/chung";
@@ -9,7 +10,6 @@ import { baoXong, useLam } from "@/thanh-phan/lam";
 import { useT } from "@/thanh-phan/ngon-ngu";
 import { NutHuy } from "@/thanh-phan/duong-ve";
 
-const kd = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 export function FormTrangPhong({ id, gioiThieu, dau, ds }: { id: string; gioiThieu: string; dau: string[]; ds: { id: string; ten: string; phong: string | null }[] }) {
   const t = useT();
   const duong = useRouter();
