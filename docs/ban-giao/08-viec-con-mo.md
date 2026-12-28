@@ -1,5 +1,7 @@
 # Việc còn mở
 
+> **Đọc khi** chọn việc tiếp theo.
+
 Không tự làm các việc dưới đây. Chủ dự án chọn việc nào thì làm việc đó. Ngày 27/12/2026 chủ dự án yêu cầu không thêm tính năng.
 
 ## Chờ chủ dự án quyết định

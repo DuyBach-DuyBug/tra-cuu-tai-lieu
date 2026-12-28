@@ -1,5 +1,7 @@
 # Phân quyền
 
+> **Đọc khi** đụng tới quyền xem, sửa, xóa, duyệt hoặc bàn giao.
+
 Quyền đặt trong database, giao diện chỉ ẩn nút cho gọn. Một trang viết sót kiểm tra vẫn không lấy được dữ liệu của người khác, miễn là trang đó dùng `voiPhien`.
 
 ## Ai làm được gì
@@ -18,8 +20,6 @@ Quyền đặt trong database, giao diện chỉ ẩn nút cho gọn. Một tran
 | Đổi người được xem | Tài liệu mình phụ trách | Cả phòng mình | Tài liệu mình phụ trách | Cả phòng mình | Không |
 | Xem nhật ký mở, nhật ký tải và ai đang xem | Tài liệu mình phụ trách | Cả phòng mình | Tài liệu mình phụ trách | Cả phòng mình | Không |
 | Xóa tài liệu | Tài liệu mình phụ trách | Cả phòng mình | Tài liệu mình phụ trách, và mọi tài liệu Chung | Cả phòng mình, và mọi tài liệu Chung | Mọi tài liệu Chung |
-| Xem tài liệu trong mục Đã xóa | Tài liệu của mình | Tài liệu của mình | Tài liệu của mình | Tài liệu của mình | Tài liệu của mình |
-| Đăng lại tài liệu đã xóa | Tự xóa: ngay. Người khác xóa: chờ người đó đồng ý | Tự xóa: ngay. Người khác xóa: chờ người đó đồng ý | Tự xóa: ngay. Người khác xóa: chờ người đó đồng ý | Tự xóa: ngay. Người khác xóa: chờ người đó đồng ý | Đồng ý với tài liệu mình đã xóa |
 | Sửa câu giới thiệu phòng, sắp danh sách “Đọc trước” | Không | Có | Không | Có | Mọi phòng |
 | Giao lại tài liệu của người đã xóa | Không | Có | Không | Có | Mọi phòng |
 | Thêm, sửa thành viên | Không | Không | Phòng khác | Mọi người trừ quản trị viên | Mọi người |
@@ -34,6 +34,8 @@ Quyền đặt trong database, giao diện chỉ ẩn nút cho gọn. Một tran
 | Đưa người ra khỏi phòng | Không | Phòng mình | Có | Có | Có |
 | Thấy phòng riêng tư | Phòng mình thuộc về | Phòng mình thuộc về | Có | Có | Để quản lý |
 | Bàn giao tài liệu khi có người rời phòng | Không | Không | Trừ tài liệu của trưởng phòng | Có | Có |
+
+**Tài liệu đã xóa:** mọi vai trò chỉ thấy tài liệu của chính mình trong mục Đã xóa. Tự xóa thì đăng lại ngay, người khác xóa thì chờ người đó đồng ý.
 
 Quản trị viên vượt mọi quyền **quản lý**, nhưng không đọc nội dung tài liệu Giới hạn và Bảo mật cao, trừ khi là thành viên của phòng được xem. Khi phải giao lại tài liệu mình không được xem, quản trị viên không thấy tên tài liệu và không giao cho chính mình được.
 

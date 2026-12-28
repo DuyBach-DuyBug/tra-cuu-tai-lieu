@@ -1,5 +1,7 @@
 # Quy định đã chốt
 
+> **Đọc khi** định đổi bất kỳ hành vi nào của app.
+
 Bản gộp cuối cùng. Các bản nháp, tin nhắn hay bản vẽ cũ nói khác thì theo bản này. Dấu **(chờ duyệt)** là quy tắc Claude tự đặt khi làm, đang chạy trong app nhưng chủ dự án chưa duyệt riêng.
 
 ## Tài khoản và đăng nhập

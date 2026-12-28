@@ -1,5 +1,7 @@
 # Kiến trúc
 
+> **Đọc khi** thêm trang, thêm thao tác, hoặc tìm chỗ sửa trong mã.
+
 ```
 Trình duyệt
   ├─ Trang (Server Component)  → canNguoi() → voiPhien → chính sách RLS → database

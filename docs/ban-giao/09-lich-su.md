@@ -1,5 +1,7 @@
 # Lịch sử và nguồn
 
+> **Đọc khi** gặp tài liệu hoặc tên gọi cũ nói khác bản hiện nay.
+
 | Ngày | Việc |
 |---|---|
 | 24/12/2026 | Nhận đề bài, viết BRD. Chủ dự án chốt: AI để giai đoạn 2, đăng nhập bằng tài khoản riêng |
