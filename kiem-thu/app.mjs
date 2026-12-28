@@ -473,6 +473,9 @@ await nhom("Bảng quản trị", async () => {
 });
 
 await nhom("Quản trị viên", async () => {
+  await qt.goto("/tai-lieu/00000003-0000-4000-8000-000000000001/sua");
+  await qt.getByRole("heading", { name: "Sửa tài liệu" }).waitFor();
+  chk("Sửa tài liệu Chung: thấy đúng tên phòng", (await qt.locator("#phong option:checked").innerText()) === "Phòng Nhân sự" && (await khong(qt, "Phòng bạn không thấy được")));
   await qt.goto("/viec/loai");
   await nut(qt, "Thêm loại").click();
   await qt.getByLabel("Tên loại").fill("Biên bản");

@@ -61,7 +61,7 @@ const COT_PHONG = `g.id,g.ten,g.loai,g.gioi_thieu,g.mau,g.rieng_tu,g.la_nhan_su,
   array(select n.ten from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai<>'da_xoa' where m.phong_id=g.id and m.vai_tro='truong_phong' order by n.ten) truong`;
 export const dsPhong = (hoi: Hoi, dk = "g.xoa_luc is null", ts: unknown[] = []) => hoi<Phong>(`select ${COT_PHONG} from phong g where ${dk} order by g.loai,g.ten`, ts);
 
-export type MucChon = { loai: "phong" | "nguoi"; id: string; ten: string; phu: string; rieng?: boolean; mau?: string };
+export type MucChon = { loai: "phong" | "nguoi"; id: string; ten: string; phu: string; rieng?: boolean; mau?: string; chiTen?: boolean };
 /** Phòng người này đăng tài liệu vào được, cũng là các phòng chọn được trong Người xem. */
 export const dsPhongDang = (hoi: Hoi) =>
   hoi<{ id: string; ten: string; rieng_tu: boolean; mau: string }>("select id,ten,rieng_tu,mau from phong where xoa_luc is null and (not la_quan_tri() or vai_tro_cua_toi(id) is not null) order by loai,ten");
@@ -71,7 +71,9 @@ export async function dsChon(hoi: Hoi): Promise<MucChon[]> {
     `select n.id,n.ten,coalesce(string_agg(g.ten,', ' order by g.ten),'') phu from nguoi_dung n left join thanh_vien m on m.nguoi_id=n.id left join phong g on g.id=m.phong_id and g.xoa_luc is null
      where n.trang_thai<>'da_xoa' and not n.la_quan_tri group by n.id order by n.ten`);
   xepTen(nguoi);
-  return [...phong.map((g) => ({ loai: "phong" as const, id: g.id, ten: g.ten, phu: "", rieng: g.rieng_tu, mau: g.mau })), ...nguoi.map((n) => ({ loai: "nguoi" as const, ...n }))];
+  // Quản trị viên thấy mọi phòng nhưng chỉ chọn được phòng mình thuộc về. Phòng còn lại chỉ để hiện đúng tên khi tài liệu đang dùng
+  const chiTen = await hoi<{ id: string; ten: string; rieng_tu: boolean; mau: string }>("select id,ten,rieng_tu,mau from phong where xoa_luc is null and la_quan_tri() and vai_tro_cua_toi(id) is null");
+  return [...chiTen.map((g) => ({ loai: "phong" as const, id: g.id, ten: g.ten, phu: "", rieng: g.rieng_tu, mau: g.mau, chiTen: true })), ...phong.map((g) => ({ loai: "phong" as const, id: g.id, ten: g.ten, phu: "", rieng: g.rieng_tu, mau: g.mau })), ...nguoi.map((n) => ({ loai: "nguoi" as const, ...n }))];
 }
 export const dsLoai = (hoi: Hoi) => hoi<{ ma: string; ten: string }>("select ma,ten from loai_tai_lieu order by array_position(array['quy_trinh','chinh_sach','bieu_mau','huong_dan'],ma),ten");
 
