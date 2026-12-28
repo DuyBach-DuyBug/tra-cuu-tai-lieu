@@ -1,0 +1,20 @@
+// Tài liệu mẫu cho từng phòng (bản 011): chỉ thêm, chạy lại không nhân đôi, người viết đã nghỉ thì giao người khác trong phòng, phòng đã xóa thì bỏ qua.
+const {db,doc,dong}=await import('./khung.mjs');
+const chk=(n,c,x='')=>console.log(c?'ĐẠT ':'HỎNG',n,c?'':typeof x==='string'?x:JSON.stringify(x));
+const id=(l,n)=>`0000000${l}-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const sql=async q=>(await db.query(q)).rows,F='cap-nhat/011_tai_lieu_mau_cho_phong.sql';
+chk('Database không có phòng mẫu thì không thêm gì',(await sql('select 1 from tai_lieu')).length===0);
+const them=async(n,dn,tt='dang_dung')=>db.exec(`insert into rieng.tai_khoan values('${id(2,n)}');insert into nguoi_dung(id,ten,ten_dang_nhap,trang_thai) values('${id(2,n)}','${dn}','${dn}','${tt}')`);
+await them(1,'mai','da_xoa');await them(2,'nam');await them(3,'duc');await them(4,'lan');
+await db.exec(`insert into phong(id,ten,loai) values('${id(1,1)}','Nước','du_an'),('${id(1,3)}','HC','phong_ban'),('${id(1,5)}','TC','phong_ban');update phong set xoa_luc=now() where id='${id(1,5)}';
+insert into thanh_vien values('${id(1,1)}','${id(2,1)}','thanh_vien'),('${id(1,1)}','${id(2,2)}','truong_phong'),('${id(1,5)}','${id(2,3)}','truong_phong'),('${id(1,3)}','${id(2,4)}','thanh_vien')`);
+await db.exec(`begin;insert into tai_lieu(id,ten,loai,phong_id,pham_vi,phu_trach_id,ban_hieu_luc_id) values('${id(3,1)}','tài liệu test','huong_dan','${id(1,1)}','chung','${id(2,1)}','${id(4,1)}');insert into phien_ban(id,tai_lieu_id,so,duong_dan_file,loai_file,doi_gi,nguoi_dang) values('${id(4,1)}','${id(3,1)}',1,'x','pdf','x','${id(2,1)}');commit`);
+const cu=JSON.stringify(await sql(`select * from tai_lieu where id='${id(3,1)}'`));
+await db.exec(doc(F));const n1=(await sql('select 1 from tai_lieu')).length;await db.exec(doc(F));
+const moi=await sql(`select d.ten,d.pham_vi pv,d.phong_id p,u.ten ai,(select count(*)::int from duoc_xem x where x.tai_lieu_id=d.id and x.phong_id=d.phong_id) x from tai_lieu d join nguoi_dung u on u.id=d.phu_trach_id where d.id<>'${id(3,1)}'`);
+chk('Thêm tài liệu Giới hạn cho chính phòng đó, chạy lại không nhân đôi',moi.length>=8&&moi.length+1===n1&&moi.every(d=>d.pv==='gioi_han'&&d.x===1),moi);
+chk('Người viết đã nghỉ thì trưởng phòng nhận',moi.filter(d=>d.p===id(1,1)).every(d=>d.ai==='nam'));
+chk('Phòng đã xóa hay không có thì bỏ qua',!moi.some(d=>d.p===id(1,5)||d.p===id(1,4)));
+chk('Tài liệu đang có giữ nguyên',JSON.stringify(await sql(`select * from tai_lieu where id='${id(3,1)}'`))===cu);
+chk('Tìm được chữ bên trong',(await sql(`select 1 from phien_ban where chu_kd like '%loi loc%' and chu_trong_file not like '%<%'`)).length>=1);
+await dong();

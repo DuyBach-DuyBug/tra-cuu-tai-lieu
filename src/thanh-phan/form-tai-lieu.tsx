@@ -11,7 +11,7 @@ import { boSuaDoi, dangTaiLieu, luuNhap, luuSuaDoi, type MauDang, themLoai, timT
 import type { MucChon } from "@/lib/truy-van";
 import { ChonFile, type FileGui } from "./chon-file";
 import { ChonXem, DaChon, HopChon, RONG, XacNhanMat } from "./chon-xem";
-import { LoiBao, LoiODuoi, Nhan, TieuDeMuc } from "./chung";
+import { LoiBao, LoiODuoi, Nhan, nguoiViet, TieuDeMuc } from "./chung";
 import { NutHuy } from "./duong-ve";
 import { HopThoai } from "./hop-thoai";
 import { baoXong, useLam } from "./lam";
@@ -38,7 +38,14 @@ export function FormTaiLieu(p: P) {
   }, [p.toi]);
   return <FormTrong key={vietDo ? "viet-do" : "goc"} {...p} vietDo={vietDo} />;
 }
-function FormTrong({ goc: gocTrang, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vietDo }: P & { vietDo: VietDo | null }) {
+function FormTrong({ goc: gocRieng, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vietDo }: P & { vietDo: VietDo | null }) {
+  const dsPhong = ds.filter((x) => x.loai === "phong" && !x.chiTen);
+  /** Ô Thuộc phòng: các phòng người đăng ở trong, không có phòng Chung vì ai cũng ở đó. */
+  const dsThuoc = dsPhong.filter((g) => g.cuaToi && !g.laChung), chungId = dsPhong.find((g) => g.laChung)?.id ?? "";
+  // Người chỉ ở phòng Chung thì không có gì để chọn. Người khác sửa tài liệu chưa ghi phòng thì không chọn hộ người viết. Cả hai: ẩn ô này, tài liệu giữ ở phòng Chung
+  const gocChung = !gocRieng.phong || gocRieng.phong === chungId;
+  const anPhong = gocChung && (!dsThuoc.length || (!!sua && !sua.cuaToi));
+  const gocTrang: GiaTri = !gocChung ? gocRieng : anPhong ? { ...gocRieng, phong: chungId, pv: "chung", xem: RONG } : { ...gocRieng, phong: "" };
   // Tài liệu vừa bị khóa ở mức Bảo mật cao trong lúc hết phiên thì phòng, mức xem và người xem theo tài liệu
   const goc = vietDo ? { ...vietDo.v, ...(sua?.daKhoa && { phong: gocTrang.phong, pv: gocTrang.pv, xem: gocTrang.xem }) } : gocTrang;
   const t = useT(), nn = useNn();
@@ -131,12 +138,8 @@ function FormTrong({ goc: gocTrang, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
     datLoi(kq);
     if (O.includes(kq.ma)) veO(kq.ma);
   };
-  const dsPhong = ds.filter((x) => x.loai === "phong" && !x.chiTen);
   const phong = dsPhong.find((g) => g.id === v.phong);
-  const phongLa = v.phong && !phong;
-  /** Vào phòng Chung thì mức xem luôn là Chung. Rời phòng Chung thì người đăng tự chọn lại, app không giữ sẵn mức Chung. */
-  const chonPhong = (id: string) =>
-    sua1({ phong: id, ...(sua && !sua.quyetXem ? {} : dsPhong.find((g) => g.id === id)?.laChung ? { pv: "chung" as const, xem: RONG } : phong?.laChung ? { pv: null } : {}) });
+  const phongLa = v.phong && !dsThuoc.some((g) => g.id === v.phong);
   const nhanh: MauDang = { ten: v.ten, loai: v.loai, phong: v.phong, moTa: v.moTa, pv: v.pv, xem: v.xem, nd: the === "file" ? (v.file ? { kieu: "file", tep: v.file.tep } : null) : { kieu: "soan", html: v.soan } };
   /** Kiểm ngay trên máy các ô bắt buộc, theo thứ tự trên trang. */
   const thieu = (dayDu: boolean) => {
@@ -293,13 +296,13 @@ function FormTrong({ goc: gocTrang, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
               <div className="flex gap-3"><button type="button" className="nut nut-chinh" disabled={dang} onClick={luuLoai}>{t("Thêm loại")}</button><button type="button" className="nut nut-phu" onClick={() => datThemMoi(null)}>{t("Hủy")}</button></div>
             </div>
           )}
-          <OChon id="phong" nhan={t("Phòng|một")} batBuoc disabled={sua?.daKhoa} value={v.phong} loi={cua("phong")} onChange={(e) => chonPhong(e.target.value)}>
+          {!anPhong && <OChon id="phong" nhan={t("Thuộc phòng")} batBuoc disabled={sua?.daKhoa} value={v.phong} loi={cua("phong")} onChange={(e) => sua1({ phong: e.target.value })}>
             <option value="" disabled>{t("Chọn phòng")}</option>
             {phongLa && <option value={v.phong}>{ds.find((x) => x.id === v.phong)?.ten ?? t("Phòng hiện tại của tài liệu")}</option>}
-            {dsPhong.map((g) => <option key={g.id} value={g.id}>{g.ten}{g.rieng ? ` (${t("riêng tư")})` : ""}</option>)}
-          </OChon>
+            {dsThuoc.map((g) => <option key={g.id} value={g.id}>{g.ten}{g.rieng ? ` (${t("riêng tư")})` : ""}</option>)}
+          </OChon>}
           <ONhap id="mo-ta" nhan={t("Mô tả ngắn và từ khóa")} placeholder={t("Không bắt buộc, giúp tìm dễ hơn")} maxLength={500} value={v.moTa} onChange={(e) => sua1({ moTa: e.target.value })} />
-          <p className="phu">{t("Người phụ trách: {ten}.", { ten: sua?.phuTrach ?? nguoi })}</p>
+          <p className="phu">{t("Người viết: {ten}.", { ten: nguoiViet({ nguoi_viet: sua?.phuTrach ?? nguoi, phong: ds.find((x) => x.id === v.phong)?.ten ?? null }, t) })}</p>
         </div>
         {sua && (
           <section className="the grid gap-3 p-4 max-lg:order-last lg:col-start-1">

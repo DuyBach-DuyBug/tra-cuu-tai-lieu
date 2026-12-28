@@ -1,7 +1,7 @@
 import { layT } from "@/lib/ngon-ngu-may-chu";
 import { tieuDe } from "@/lib/tieu-de";
 import { canTaiLieu, dsChon } from "@/lib/truy-van";
-import { DauTrang } from "@/thanh-phan/chung";
+import { DauTrang, nguoiViet } from "@/thanh-phan/chung";
 import { FormNguoiXem } from "./form";
 
 export const generateMetadata = () => tieuDe("Người được xem");
@@ -15,7 +15,7 @@ export default async function NguoiXem({ params }: PageProps<"/tai-lieu/[id]/ngu
   }));
   return (
     <div className="grid max-w-[640px] gap-5">
-      <DauTrang ten={t("Người được xem")} phu={`${d.ten} · ${t("Người phụ trách: {ten}", { ten: d.nguoi_viet })}`} t={t} />
+      <DauTrang ten={t("Người được xem")} phu={`${d.ten} · ${t("Người viết: {ten}", { ten: nguoiViet(d, t) })}`} t={t} />
       <FormNguoiXem id={id} chiChung={d.phong_chung} pvGoc={d.pham_vi} ds={ds} phong={d.phong ?? ""} rieng={ds.find((x) => x.id === d.phong_id)?.rieng ?? false} nguoi={d.phu_trach_id === n.id ? t("bạn") : d.nguoi_viet}
         xemGoc={{ phong: xem.flatMap((x) => x.phong_id ?? []), nguoi: xem.flatMap((x) => x.nguoi_id ?? []) }} />
     </div>

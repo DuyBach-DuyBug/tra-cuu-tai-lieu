@@ -28,10 +28,10 @@ export default async function TrangPhong({ params, searchParams }: PageProps<"/p
       g, loai: await dsLoai(hoi), ...(await danhSach(hoi, loc, MOI_TRANG)),
       quanLy: (await hoi<{ q: boolean }>("select quan_ly_phong($1) q", [id]))[0].q,
       can: await hoi<{ id: string; ten: string }>(`select d.id,d.ten from thong_bao b join tai_lieu d on d.id=b.tai_lieu_id where ${DK_CAN_XAC_NHAN}
-        and (d.phong_id=$1 or exists(select 1 from doc_truoc x where x.phong_id=$1 and x.tai_lieu_id=d.id)) order by b.luc desc`, [id]),
+        and (d.id in (select h.tai_lieu_id from tai_lieu_theo_phong($1) h) or exists(select 1 from doc_truoc x where x.phong_id=$1 and x.tai_lieu_id=d.id)) order by b.luc desc`, [id]),
       truoc: await hoi<{ id: string; ten: string; da_doc: boolean }>(
         `select d.id,d.ten,exists(select 1 from luot_xem v where v.tai_lieu_id=d.id and v.nguoi_id=toi()) da_doc from doc_truoc x join tai_lieu d on d.id=x.tai_lieu_id where x.phong_id=$1 order by x.thu_tu`, [id]),
-      dem: await hoi<{ ma: string; ten: string; so: number }>("select l.ma,l.ten,count(*)::int so from tai_lieu d join loai_tai_lieu l on l.ma=d.loai where d.phong_id=$1 group by 1,2 order by so desc,l.ten", [id]),
+      dem: await hoi<{ ma: string; ten: string; so: number }>("select l.ma,l.ten,count(*)::int so from tai_lieu d join loai_tai_lieu l on l.ma=d.loai where d.id in (select h.tai_lieu_id from tai_lieu_theo_phong($1) h) group by 1,2 order by so desc,l.ten", [id]),
     };
   });
   if (!kq) notFound();

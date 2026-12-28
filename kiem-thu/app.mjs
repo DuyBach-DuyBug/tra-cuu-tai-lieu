@@ -57,9 +57,10 @@ async function dangMoi(p, ten, muc, nguoi = [], hoiLai) {
   await p.goto("/viec/dang");
   await p.getByLabel("Tên tài liệu").fill(ten);
   await p.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
-  await p.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
+  await p.getByLabel("Thuộc phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
   await p.locator("[contenteditable]").fill("Nội dung thử");
   await p.getByLabel(muc).check();
+  if (nguoi.length) await hop(p).getByRole("button", { name: /^Người/ }).click();   // nhóm Người đóng sẵn
   for (const x of nguoi) await hop(p).getByRole("checkbox", { name: new RegExp(`^${x} `) }).check();
   if (nguoi.length) await hop(p).getByRole("button", { name: /^Xong/ }).click();
   await nut(p, "Lưu và đăng tài liệu").click();
@@ -141,7 +142,7 @@ await nhom("Đăng tài liệu viết trong app", async () => {
   chk("Thiếu tên thì báo ngay dưới ô", await co(mai, "Bạn chưa nhập tên tài liệu"));
   await mai.getByLabel("Tên tài liệu").fill("Cách ghi nhật ký bơm nước");
   await mai.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
-  await mai.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
+  await mai.getByLabel("Thuộc phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
   await mai.getByLabel("Giới hạn").check();
   chk("Chọn Giới hạn thì mở luôn popup chọn người", await hop(mai).getByRole("searchbox").waitFor().then(() => true, () => false));
   await mai.keyboard.press("Escape");
@@ -199,7 +200,7 @@ await nhom("Bản nháp và gửi file", async () => {
   await mai.getByLabel("Tên loại mới").fill("Đơn từ");
   await nut(mai, "Thêm loại").click();
   chk("Thêm loại ngay khi đăng", await co(mai, "Đã thêm loại Đơn từ"));
-  await mai.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
+  await mai.getByLabel("Thuộc phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
   await mai.getByLabel("Bảo mật cao").check();
   await hop(mai).getByLabel("Dự án Nước sạch").first().check();
   await hop(mai).getByRole("button", { name: "Xong, đã chọn 1" }).click();
@@ -592,7 +593,7 @@ await nhom("File lớn", async () => {
   await lan.getByRole("button", { name: "Chọn file khác" }).waitFor({ timeout: 20000 });
   await lan.getByLabel("Tên tài liệu").fill("Bản vẽ khổ lớn");
   await lan.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
-  await lan.getByLabel("Phòng", { exact: true }).selectOption({ label: "Phòng Hành chính" });
+  await lan.getByLabel("Thuộc phòng", { exact: true }).selectOption({ label: "Phòng Hành chính" });
   await lan.getByLabel("Chung", { exact: false }).first().check();
   await nut(lan, "Lưu và đăng tài liệu").click();
   await lan.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/);
@@ -686,7 +687,7 @@ await nhom("Form đã mở từ trước", async () => {
   await m2.getByLabel("Tên tài liệu").fill("Mạng rớt khi đăng");
   await m2.getByLabel(/^Mô tả/).fill("Có cả mô tả");
   await m2.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
-  await m2.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
+  await m2.getByLabel("Thuộc phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
   await m2.locator("[contenteditable]").fill("Nội dung thử");
   await m2.getByLabel(/^Chung/).check();
   // Máy chủ ghi xong rồi mạng mới rớt: người đăng không nhận được câu trả lời
@@ -736,47 +737,57 @@ await nhom("Phòng Chung", async () => {
     await p.goto("/phong");
     const the = p.locator('main a[href^="/phong/"]').first();
     const chu = await the.innerText();
-    chk(`${ten} thấy phòng Chung đứng đầu, không có dòng trưởng phòng và vai trò`, chu.startsWith("Chung") && chu.includes("Tài liệu dành cho mọi thành viên.") && /\d+ thành viên · 0 tài liệu/.test(chu) && !/Trưởng phòng|Bạn là/.test(chu), chu);
+    chk(`${ten} thấy phòng Chung đứng đầu, không có dòng trưởng phòng và vai trò`, chu.startsWith("Chung") && chu.includes("Tài liệu dành cho mọi thành viên.") && /\d+ thành viên · [1-9]\d* tài liệu/.test(chu) && !/Trưởng phòng|Bạn là/.test(chu), chu);
     chk(`${ten}: đầu trang không ghi phòng Chung`, (await p.locator("header").getByText("Chung", { exact: true }).count()) === 0);
     await the.click();
     await p.waitForURL(/\/phong\/[0-9a-f-]{36}$/);
-    chk(`${ten} mở phòng Chung, không có nút sửa và nút thành viên`, (await co(p, "Tất cả tài liệu (0)")) && (await p.locator("main").getByRole("link", { name: /^(Sửa giới thiệu|Thành viên$)/ }).count()) === 0 && !(await p.locator("main").innerText()).includes("Trưởng phòng"));
+    chk(`${ten} mở phòng Chung, không có nút sửa và nút thành viên`, (await co(p, /^Tất cả tài liệu \([1-9]\d*\)$/)) && (await p.locator("main").getByRole("link", { name: /^(Sửa giới thiệu|Thành viên$)/ }).count()) === 0 && !(await p.locator("main").innerText()).includes("Trưởng phòng"));
   }
   const trang = new URL(mai.url()).pathname;
+  const dem = async (p, ve = trang) => { await p.goto(ve); return Number((await p.getByText(/^Tất cả tài liệu \(\d+\)$/).first().innerText()).match(/\d+/)[0]); };
+  const truoc = await dem(lan);
   for (const ve of [`${trang}/sua`, `${trang}/thanh-vien`, `/viec${trang}`]) {
     await qt.goto(ve);
     chk(`Quản trị viên không mở được trang sửa phòng Chung: ${ve.replace(/[0-9a-f-]{36}/, "…")}`, await co(qt, "Không mở được trang này"));
   }
 
-  const dang = async (p, ten) => {
+  const dang = async (p, ten, phong) => {
     await p.goto("/viec/dang");
     await p.getByLabel("Tên tài liệu").fill(ten);
     await p.getByLabel("Loại tài liệu").selectOption({ label: "Chính sách" });
-    await p.locator("#phong").selectOption({ label: "Chung" });
+    if (phong) await p.locator("#phong").selectOption({ label: phong });
     await p.getByRole("textbox", { name: "Nội dung" }).click();
     await p.keyboard.type("Nội dung cho mọi người");
   };
-  await dang(mai, "Nội quy chung");
-  chk("Phòng Chung là lựa chọn đầu tiên khi đăng", (await mai.locator("#phong option:not([disabled])").first().textContent()) === "Chung");
-  const muc = mai.locator('input[name="pv"]');
-  chk("Chọn phòng Chung thì chỉ còn mức Chung, đã chọn sẵn", (await muc.count()) === 1 && (await muc.first().isChecked()) && (await co(mai, CHUNG)));
-  await mai.locator("#phong").selectOption({ label: "Dự án Nước sạch" });
-  chk("Đổi sang phòng khác thì đủ ba mức và phải tự chọn lại", (await muc.count()) === 3 && (await mai.locator('input[name="pv"]:checked').count()) === 0 && (await khong(mai, CHUNG)));
-  await mai.getByLabel("Giới hạn").check();
-  await hop(mai).getByRole("searchbox").fill("chung");
-  chk("Phòng Chung không có trong danh sách phòng được xem", (await hop(mai).getByRole("checkbox", { name: /^Chung/ }).count()) === 0);
-  await nut(hop(mai), "Xong").click();
-  await mai.locator("#phong").selectOption({ label: "Chung" });
+  await dang(mai, "Nội quy chung", "Dự án Nước sạch");
+  chk("Ô Thuộc phòng chỉ có phòng mình ở trong, không có phòng Chung", (await mai.locator("#phong option:not([disabled])").allTextContents()).join() === "Dự án Nước sạch,Dự án Thư viện xã (riêng tư)");
+  chk("Form ghi người viết thuộc phòng đã chọn", await co(mai, "Người viết: Mai - thuộc phòng Dự án Nước sạch."));
+  await mai.getByLabel(/^Chung/).check();
   await nut(mai, "Lưu và đăng tài liệu").click();
   await mai.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/);
-  const tl = mai.url().match(/tai-lieu\/([0-9a-f-]{36})/)[1];
-  await lan.goto(trang);
-  chk("Người phòng khác thấy tài liệu trong phòng Chung", (await co(lan, "Tất cả tài liệu (1)")) && (await co(lan, "Mai (Chung)")));
+  chk("Trang tài liệu ghi Người viết và phòng", await co(mai, /^Người viết: Mai - thuộc phòng Dự án Nước sạch ·/));
+  chk("Tài liệu mức Chung hiện ở phòng Chung cho người phòng khác", (await dem(lan)) === truoc + 1 && (await co(lan, "Nội quy chung")) && (await co(lan, "Mai - thuộc phòng Dự án Nước sạch")));
+  const nuoc = await dem(mai, `/phong/${NUOC}`);
+  chk("Tài liệu mức Chung không hiện ở phòng của người viết", await khong(mai, "Nội quy chung"));
+  // Giới hạn, chọn phòng Chung làm phòng được xem
+  await dang(mai, "Giới hạn cho mọi người", "Dự án Nước sạch");
+  await mai.getByLabel("Giới hạn").check();
+  const mau = (ten) => hop(mai).locator("label", { hasText: ten }).locator(".nhan").evaluate((e) => getComputedStyle(e).backgroundColor);
+  chk("Popup người xem: có phòng Chung, thu gọn được, phòng có màu riêng", (await nut(hop(mai), "Phòng").getAttribute("aria-expanded")) === "true" && (await nut(hop(mai), "Người").getAttribute("aria-expanded")) === "false" && (await mau("Phòng Tài chính")) === "rgb(205, 233, 220)" && (await mau("Dự án Nước sạch")) === "rgb(205, 226, 248)");
+  await hop(mai).getByRole("checkbox", { name: "Chung", exact: true }).check();
+  await nut(hop(mai), "Xong, đã chọn 1").click();
+  await nut(mai, "Lưu và đăng tài liệu").click();
+  await mai.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/);
+  chk("Giới hạn chia sẻ cho phòng Chung: mọi người thấy ở phòng Chung, không thấy ở phòng của người viết", (await dem(lan)) === truoc + 2 && (await co(lan, "Giới hạn cho mọi người")) && (await dem(mai, `/phong/${NUOC}`)) === nuoc);
   await dang(qt, "Thông báo từ quản trị viên");
+  chk("Người chỉ ở phòng Chung: không có ô Thuộc phòng, mức Chung chọn sẵn", (await qt.locator("#phong").count()) === 0 && (await qt.locator('input[name="pv"]').count()) === 1 && (await qt.locator('input[name="pv"]').isChecked()) && (await co(qt, "Người viết: Quản trị viên.")) && (await co(qt, CHUNG)));
   await nut(qt, "Lưu và đăng tài liệu").click();
   chk("Quản trị viên đăng được vào phòng Chung", await qt.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/).then(() => true, () => false));
-  await mai.goto(`/tai-lieu/${tl}/nguoi-xem`);
-  chk("Trang Người được xem của tài liệu trong phòng Chung chỉ có mức Chung", (await co(mai, CHUNG)) && (await muc.count()) === 1);
+  const cuaQt = qt.url().match(/tai-lieu\/([0-9a-f-]{36})/)[1];
+  chk("Trang tài liệu không ghi phòng khi người viết chỉ ở phòng Chung", await co(qt, /^Người viết: Quản trị viên ·/));
+  await qt.goto(`/tai-lieu/${cuaQt}/nguoi-xem`);
+  chk("Trang Người được xem của tài liệu trong phòng Chung chỉ có mức Chung", (await co(qt, CHUNG)) && (await qt.locator('input[name="pv"]').count()) === 1);
+  const tl = (await lan.goto(trang), await lan.locator('main a[href^="/tai-lieu/"]', { hasText: "Nội quy chung" }).first().getAttribute("href")).match(/[0-9a-f-]{36}/)[0];
   await qt.goto(`/tai-lieu/${tl}/sua`);
   await qt.getByLabel("Tên tài liệu").fill("Nội quy chung 2027");
   await nut(qt, "Lưu và xuất bản").click();
@@ -842,7 +853,7 @@ await nhom("Word và Excel sang PDF", async () => {
     await lan.getByRole("button", { name: "Chọn file khác" }).waitFor();
     await lan.getByLabel("Tên tài liệu").fill(ten);
     await lan.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
-    await lan.getByLabel("Phòng", { exact: true }).selectOption({ label: "Phòng Hành chính" });
+    await lan.getByLabel("Thuộc phòng", { exact: true }).selectOption({ label: "Phòng Hành chính" });
     await lan.getByLabel("Chung", { exact: false }).first().check();
     const [r] = await Promise.all([lan.waitForResponse((x) => x.url().includes("/api/tep/")), nut(lan, "Lưu và đăng tài liệu").click()]);
     await lan.locator("[data-trinh-xem=xong]").waitFor();
@@ -1374,7 +1385,7 @@ await nhom("Vừa mọi cỡ màn hình", async () => {
   await p.goto("/viec/dang");
   await p.getByLabel("Tên tài liệu").fill("Thiếu nội dung");
   await p.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
-  await p.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
+  await p.getByLabel("Thuộc phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
   await p.getByLabel("Chung").check();
   await nut(p, "Lưu và đăng tài liệu").click();
   await co(p, "Bạn chưa viết nội dung");

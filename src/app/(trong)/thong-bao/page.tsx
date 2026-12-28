@@ -59,7 +59,7 @@ export default async function ThongBao({ searchParams }: PageProps<"/thong-bao">
           <LocBang tim={false} khoa="can" dong={can.map((c) => ({ o: (
             <article key={c.id} className="grid gap-1 rounded-xl bg-can p-4 text-[15px] md:px-5">
               <h3 className="text-[17px]">{c.ten}</h3>
-              <p>{nguoiViet(c)} · {t("Đăng")} {ngay(c.dang, nn)}</p>
+              <p>{nguoiViet(c, t)} · {t("Đăng")} {ngay(c.dang, nn)}</p>
               {c.so > 1 && <><p>{t("Phiên bản {n}", { n: c.so })} · {t("Cập nhật")} {ngay(c.ngay, nn)}</p><p>{t("Đổi gì:")} {c.doi_gi}</p></>}
               <Link href={`/tai-lieu/${c.id}?tu=thong-bao`} className="nut nut-den mt-2 justify-self-start">{t("Mở để đọc")}</Link>
             </article>

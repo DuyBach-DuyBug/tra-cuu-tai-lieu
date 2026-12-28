@@ -49,8 +49,9 @@ Dùng lại các thành phần này trước khi viết mới. Link trong app d�
 - Nút xóa màu đỏ và đứng tách khỏi nút khác. Nút chính ở trang đứng trước, ở popup đứng bên phải. Mỗi vùng một nút chính.
 - Mục bắt buộc có dấu * đỏ, trừ trang đăng nhập. Nút Đăng luôn bấm được, thiếu gì thì khoanh đỏ mục đó và đưa con trỏ tới.
 - Trình xem không có nút phóng to và không ghi số trang. Chủ dự án đã yêu cầu bỏ.
-- Phòng Chung luôn đứng đầu ở tab Phòng, ô Phòng khi đăng, và Quản lý phòng. Không có dòng Trưởng phòng, không có nút sửa. Bản vẽ được duyệt ngày 28/12/2026.
-- Khối tài liệu ghi: tên; người viết (phòng) và ngày; phòng được xem, trừ mức Chung, và loại. Phiên bản 1 ghi "Đăng", từ phiên bản 2 ghi "Cập nhật".
+- Phòng Chung luôn đứng đầu ở tab Phòng, popup người được xem và Quản lý phòng. Ô Thuộc phòng không có phòng Chung. Không có dòng Trưởng phòng, không có nút sửa. Bản vẽ được duyệt ngày 28/12/2026.
+- Popup chọn phòng và người: nhóm Phòng và Người thu gọn được, mỗi phòng có màu của phòng.
+- Khối tài liệu ghi: tên; người viết - thuộc phòng và ngày; phòng được xem, trừ mức Chung, và loại. Phiên bản 1 ghi "Đăng", từ phiên bản 2 ghi "Cập nhật".
 - Chuẩn tiếp cận WCAG 2.2 AA: vùng chạm từ 44px, dùng được bằng bàn phím, tắt hiệu ứng khi máy đặt giảm chuyển động.
 - iPhone: ô nhập có chữ từ 16px, có dải màu cố định ở đầu màn hình, menu dưới chừa chỗ cho vạch vuốt. Đừng bỏ các phần này, chúng sửa lỗi đã gặp trên máy thật.
 - Ngày sinh là ba ô chọn Ngày, Tháng, Năm, để giống nhau trên mọi máy.

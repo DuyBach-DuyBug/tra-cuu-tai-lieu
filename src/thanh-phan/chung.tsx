@@ -61,7 +61,9 @@ export function phongXem(d: Pick<DongTaiLieu, "pham_vi" | "phong_xem">, t: T) {
   return `${[a, b].filter(Boolean).join(", ")}${con.length ? ` ${t("và {n} phòng khác", { n: con.length })}` : ""}`;
 }
 export const ngayBan = (d: { so: number; ngay: Date | string }, t: T, nn: NgonNgu) => `${d.so === 1 ? t("Đăng") : t("Cập nhật")} ${ngay(d.ngay, nn)}`;
-export const nguoiViet = (d: { nguoi_viet: string; phong: string | null }) => `${d.nguoi_viet}${d.phong ? ` (${d.phong})` : ""}`;
+/** "Mai - thuộc phòng Dự án Nước sạch". Ai cũng ở phòng Chung nên không ghi phòng này, tên Chung không đặt được cho phòng khác. Phòng riêng tư mà người xem không thấy thì `phong` trống. */
+export const nguoiViet = (d: { nguoi_viet: string; phong: string | null }, t: T) =>
+  !d.phong || d.phong === "Chung" ? d.nguoi_viet : t(/^phòng /i.test(d.phong) ? "{ten} - thuộc {phong}" : "{ten} - thuộc phòng {phong}", { ten: d.nguoi_viet, phong: d.phong });
 
 /** Hai dòng thông tin dưới tên tài liệu, dùng ở mọi nơi. */
 export function DongThongTin({ d, t, nn }: { d: DongTaiLieu; t: T; nn: NgonNgu }) {
@@ -69,7 +71,7 @@ export function DongThongTin({ d, t, nn }: { d: DongTaiLieu; t: T; nn: NgonNgu }
     <>
       <span className="block overflow-hidden">
         <span className="-ml-3.5 flex flex-wrap">
-          <span className="pl-3.5">{nguoiViet(d)}</span>
+          <span className="pl-3.5">{nguoiViet(d, t)}</span>
           <span className="inline-flex whitespace-nowrap"><span className="w-3.5 text-center">·</span>{ngayBan(d, t, nn)}</span>
         </span>
       </span>
