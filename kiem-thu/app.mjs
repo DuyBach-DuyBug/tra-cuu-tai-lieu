@@ -1245,6 +1245,26 @@ await nhom("Tìm trong nhật ký", async () => {
   await p.context().close(), await l.context().close();
 });
 
+await nhom("Quản lý tài liệu", async () => {
+  const VIEC = ["Lịch sử phiên bản", "Người xem", "Theo dõi xác nhận", "Đổi người phụ trách"];
+  for (const rong of [320, 390, 1280]) {
+    const p = await vao("nam", MK, rong);
+    await p.goto(`/tai-lieu/${CHUPANH}`);
+    const thay = await p.locator(".muc-viec").allInnerTexts();
+    chk(`Màn ${rong}px: đủ việc quản lý, đúng thứ tự`, VIEC.every((x) => thay.some((y) => y.trim() === x)) && (await lienKet(p, "Sửa tài liệu").count()) === 1 && (await lienKet(p, "Xóa tài liệu").count()) === 1, thay.join());
+    const cao = await p.locator(".muc-viec").evaluateAll((ds) => ds.map((d) => [d.getBoundingClientRect().height, d.scrollWidth - d.clientWidth]));
+    chk(`Màn ${rong}px: dòng đủ cao để chạm, chữ không tràn`, cao.every(([h, tran]) => h >= 48 && tran <= 0), JSON.stringify(cao));
+    await p.getByRole("button", { name: "Đổi người phụ trách" }).click();
+    chk(`Màn ${rong}px: mở được hộp Chọn người phụ trách`, await co(hop(p), "Người phụ trách mới"));
+    await p.keyboard.press("Escape");
+    await lienKet(p, "Lịch sử phiên bản").click();
+    chk(`Màn ${rong}px: vào được Lịch sử phiên bản`, await p.waitForURL(/lich-su/).then(() => true, () => false));
+    await p.context().close();
+  }
+  await oanh.goto(`/tai-lieu/${ANTOAN}`);
+  chk("Người không quản lý không thấy nhóm này", (await oanh.locator(".muc-viec").count()) === 0);
+});
+
 await nhom("Khóa Bảo mật cao", async () => {
   const p = await vao("mai"), LUU_Y = /Khi tài liệu đã ở mức Bảo mật cao/, CHI = "Phòng và người được xem";
   await p.goto("/viec/dang");
