@@ -1349,6 +1349,37 @@ await nhom("Khóa Bảo mật cao", async () => {
   await p.context().close();
 });
 
+await nhom("Đọc trước", async () => {
+  const p = await vao("oanh"), muc = (so) => p.locator("ol li").nth(so), chuaDoc = (so) => muc(so).getByText("Chưa đọc", { exact: true });
+  const soThe = async () => Number((await p.locator("main a", { hasText: "Phòng Nhân sự" }).first().innerText()).match(/Chưa đọc (\d+)/)?.[1] ?? 0);
+  await lienKet(p, "Phòng").first().click();
+  await p.locator("main a", { hasText: "Phòng Nhân sự" }).first().waitFor();
+  const truoc = await soThe(), chua = [];
+  await p.locator("main a", { hasText: "Phòng Nhân sự" }).first().click();
+  await p.getByRole("heading", { name: /^Đọc trước/ }).waitFor();
+  for (let i = 0; i < (await p.locator("ol li").count()); i++) if (await chuaDoc(i).count()) chua.push(i);
+  chk("Dữ liệu mẫu có hai tài liệu Đọc trước chưa đọc", chua.length === 2);
+  // Quay lại ngay, trước khi app kịp ghi lượt mở
+  const cham = async (r) => (r.request().method() === "POST" && (await new Promise((x) => setTimeout(x, 1000))), r.continue());
+  await p.route("**/tai-lieu/**", cham);
+  const ghi = p.waitForRequest((r) => r.method() === "POST" && r.url().includes("/tai-lieu/"));
+  await muc(chua[0]).getByRole("link").click();
+  await ghi;
+  await p.goBack();
+  chk("Quay lại ngay lúc đang mở thì trang phòng vẫn tự đổi thành Đã đọc", await muc(chua[0]).getByText("Đã đọc", { exact: true }).waitFor().then(() => true, () => false));
+  await p.unroute("**/tai-lieu/**", cham);
+  for (const i of chua.slice(1)) {
+    await muc(i).getByRole("link").click();
+    await p.locator("[data-trinh-xem=xong]").waitFor({ timeout: 20000 });
+    await p.goBack();
+    chk("Mở tài liệu Đọc trước rồi quay lại thì thành Đã đọc, không cần tải lại trang", await muc(i).getByText("Đã đọc", { exact: true }).waitFor().then(() => true, () => false));
+  }
+  await lienKet(p, "Phòng").first().click();
+  await p.waitForURL((u) => u.pathname === "/phong");
+  chk("Số chưa đọc trên thẻ phòng giảm theo", await p.waitForTimeout(800).then(soThe) === truoc - chua.length, `trước ${truoc}`);
+  await p.context().close();
+});
+
 await nhom("Vừa mọi cỡ màn hình", async () => {
   for (const rong of [320, 1152]) {
     const p = await vao("mai", undefined, rong);

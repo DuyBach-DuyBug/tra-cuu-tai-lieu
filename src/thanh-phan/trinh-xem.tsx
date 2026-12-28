@@ -51,7 +51,8 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
       const mo = kho ? null : await moTaiLieu(taiLieu, ban);
       if (mo && !mo.ok) return void (bo || datLoi(mo.loi));
       ma = mo?.ma ?? null;
-      if (mo?.tinVuaDoc && !bo) duong.refresh();
+      // Đã rời trang cũng làm mới, để trang vừa quay về không còn ghi Chưa đọc
+      if (mo?.canLamMoi) duong.refresh();
       if (bo) return dong();
       const f = await fetch(`/api/tep/${ban}${kho ? "?kho" : ma ? `?ma=${ma}` : ""}`, { cache: "no-store" });
       if (bo) return;

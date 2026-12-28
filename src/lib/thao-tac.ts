@@ -11,13 +11,14 @@ const RONG: Chon = { phong: [], nguoi: [] };
 const gon = (s: unknown, dai: number) => String(s ?? "").trim().slice(0, dai);
 
 // ===== Đọc =====
-/** Ghi lượt mở. Tài liệu Bảo mật cao nhận về mã truy vết để in lên dấu chìm và để lấy file trong 15 phút. */
+/** Ghi lượt mở. `canLamMoi`: lần đầu mở bản này hoặc vừa đọc một tin, nên các trang đang nhớ trong trình duyệt ghi sai số chưa đọc. Tài liệu Bảo mật cao nhận về mã truy vết để in lên dấu chìm và để lấy file trong 15 phút. */
 export const moTaiLieu = async (tl: string, pb: string) =>
   lam(async (hoi) => {
     canMa(tl, pb);
+    const [l] = await hoi<{ moi: boolean }>("select exists(select 1 from tai_lieu where id=$1 and ban_hieu_luc_id=$2) and not exists(select 1 from luot_xem where nguoi_id=toi() and phien_ban_id=$2) moi", [tl, pb]);
     const [r] = await hoi<{ ma: string | null }>("select ghi_luot_mo($1,$2) ma", [tl, pb]);
     const [d] = await hoi<{ moi: boolean }>("select doc_tin_cua($1) moi", [tl]);
-    return { ma: r.ma, luc: new Date().toISOString(), tinVuaDoc: d.moi };
+    return { ma: r.ma, luc: new Date().toISOString(), canLamMoi: l.moi || d.moi };
   }, false);
 export const dongXem = async (ma: string) => lam(async (hoi) => (await hoi("select dong_xem($1)", [String(ma)]), {}), false);
 export const xacNhanDaDoc = async (pb: string) => lam(async (hoi) => (canMa(pb), await hoi("select xac_nhan_da_doc($1)", [pb]), {}));
