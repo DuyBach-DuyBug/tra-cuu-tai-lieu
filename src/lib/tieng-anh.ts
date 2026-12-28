@@ -795,4 +795,8 @@ export const TIENG_ANH: Record<string, string> = {
   "Chưa có lượt tải nào.": "No downloads yet.",
   "Người tải": "Downloaded by",
   "Chỉ người viết và trưởng phòng xem được trang này.": "Only the author and the department head can see this page.",
+  "Bảng quản trị": "Admin dashboard",
+  "Xem dữ liệu về thành viên, phòng và tài liệu": "View data about members, departments and documents",
+  "Chỉ để xem. Danh sách và số tài liệu chỉ tính tài liệu bạn được xem.": "View only. Document lists and counts include only the documents you can see.",
+  "Ngày thêm": "Date added",
 };

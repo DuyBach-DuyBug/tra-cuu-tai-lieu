@@ -420,6 +420,30 @@ await nhom("Nhân sự", async () => {
   chk("Phòng riêng tư không hiện với người ngoài", !(await lan.content()).includes("Vườn trường"));
 });
 
+await nhom("Bảng quản trị", async () => {
+  await qt.goto("/viec");
+  await qt.locator('main a[href="/viec/bang-quan-tri"]').click();
+  await qt.waitForURL("**/viec/bang-quan-tri");
+  const bang = qt.locator("table.bang"), muc = (ten) => qt.getByRole("navigation", { name: "Bảng quản trị" }).getByRole("link", { name: ten });
+  await qt.getByLabel("Tìm thành viên").fill("oanh");
+  chk("Bảng quản trị: mục Thành viên có phòng và trạng thái", /Phòng Nhân sự[\s\S]*Đang dùng/.test(await bang.getByRole("row").filter({ hasText: "oanh" }).first().innerText()));
+  chk("Bảng quản trị chỉ để xem", (await bang.getByRole("button").count()) === 0 && (await bang.getByRole("link").count()) === 0);
+  await muc("Phòng").click();
+  await qt.waitForURL("**muc=phong");
+  chk("Bảng quản trị: mục Phòng có trưởng phòng và phòng riêng tư", /Nam[\s\S]*Riêng tư/.test(await bang.getByRole("row").filter({ hasText: "Dự án Thư viện xã" }).innerText()));
+  await muc("Tài liệu").click();
+  await qt.waitForURL("**muc=tai-lieu");
+  await qt.getByRole("searchbox").fill("tam ung");
+  await qt.waitForURL("**q=tam**");
+  chk("Bảng quản trị: tìm tài liệu không dấu, vẫn ở mục Tài liệu", (await bang.getByRole("link", { name: "Quy trình tạm ứng chi phí đi thực địa" }).waitFor().then(() => true, () => false)) && qt.url().includes("muc=tai-lieu"));
+  await qt.goto("/viec/bang-quan-tri?muc=tai-lieu&q=khung+luong");
+  chk("Bảng quản trị không lộ tài liệu Bảo mật cao", (await co(qt, "Không tìm thấy tài liệu nào")) && (await khong(qt, "Khung lương 2027")));
+  for (const [p, ten] of [[mai, "Mai"], [nam, "Nam"], [oanh, "Oanh"], [ha, "Hà"]]) {
+    await p.goto("/viec/bang-quan-tri");
+    chk(`${ten} không vào được Bảng quản trị`, await co(p, "Không mở được trang này"));
+  }
+});
+
 await nhom("Quản trị viên", async () => {
   await qt.goto("/viec/loai");
   await nut(qt, "Thêm loại").click();
@@ -833,7 +857,7 @@ await nhom("Nút quay lại", async () => {
 
 await nhom("Vừa mọi cỡ màn hình", async () => {
   for (const rong of [320, 768, 1024, 1152]) {
-    for (const [ai, ds] of [["mai", ["/viec/da-dang", "/viec/da-xoa", `/tai-lieu/${CHUPANH}/lich-su`, "/tat-ca"]], ["quantri", ["/viec/thanh-vien", "/viec/phong"]]]) {
+    for (const [ai, ds] of [["mai", ["/viec/da-dang", "/viec/da-xoa", `/tai-lieu/${CHUPANH}/lich-su`, "/tat-ca"]], ["quantri", ["/viec/thanh-vien", "/viec/phong", "/viec/bang-quan-tri", "/viec/bang-quan-tri?muc=phong", "/viec/bang-quan-tri?muc=tai-lieu"]]]) {
       const p = await vao(ai, undefined, rong);
       for (const d of ds) {
         await p.goto(d);
