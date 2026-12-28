@@ -1,4 +1,5 @@
 import "server-only";
+import { moGoi } from "./goi-nen";
 import type { LoaiFile } from "./kieu";
 
 const TOI_DA = 400_000;
@@ -22,6 +23,7 @@ export async function layChu(b: Buffer, loai: LoaiFile): Promise<string> {
     const { excelThanhChu } = await import("./doi-sang-pdf");
     chu = (await excelThanhChu(b)).replace(/<[^>]+>/g, " ").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
   } else if (loai === "docx") {
+    await moGoi(b, "docx");
     const { default: mammoth } = await import("mammoth");
     chu = (await mammoth.extractRawText({ buffer: b })).value;
   } else {

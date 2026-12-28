@@ -1,4 +1,5 @@
 import "server-only";
+import { moGoi } from "./goi-nen";
 import type { LoaiFile } from "./kieu";
 import { pdfTuChu } from "./pdf-tu-chu";
 
@@ -45,9 +46,11 @@ const chuTrong = (xml: string) => {
 };
 
 const HANG_TOI_DA = 5_000, COT_TOI_DA = 200, COT_MOT_BANG = 7;
+/** Một chữ dùng chung có thể được nhắc lại ở hàng nghìn ô, nên giới hạn cả lượng chữ sau khi ghép. */
+const CHU_TOI_DA = 40_000_000;
 /** Excel lưu ngày và phần trăm dưới dạng số, kiểu hiện nằm trong styles.xml. Trả về kiểu của từng số thứ tự kiểu ô. */
 function docKieuO(xml: string): ("ngay" | "phan-tram" | "")[] {
-  const rieng = new Map([...moiTheMo(xml, "numFmt")].map((m) => [thuocTinh(m, "numFmtId"), boThoat(thuocTinh(m, "formatCode") ?? "")]));
+  const rieng = new Map([...moiTheMo(xml, "numFmt")].map((m) => [thuocTinh(m, "numFmtId"), boThoat((thuocTinh(m, "formatCode") ?? "").slice(0, 1000))]));
   return [...moiTheMo(mot(xml, "cellXfs"), "xf")].map((m) => {
     const ma = thuocTinh(m, "numFmtId") ?? "0", so = Number(ma);
     const cau = (rieng.get(ma) ?? "").replace(/"[^"]*"|\[[^\]]*\]|\\.|_./g, "");
@@ -67,8 +70,7 @@ const gonSo = (n: number) => String(Number(n.toPrecision(15)));
 
 /** Mỗi trang tính thành một bảng, bảng rộng thì tách thành nhiều bảng. Công thức lấy giá trị đã tính sẵn trong file. */
 async function excelThanhChu(b: Buffer) {
-  const { default: JSZip } = await import("jszip");
-  const zip = await JSZip.loadAsync(b);
+  const zip = await moGoi(b, "xlsx");
   // Vài phần mềm viết tên thẻ có tiền tố, ví dụ <x:row>
   const doc = async (p: string) => {
     const xml = (await zip.file(p)?.async("string")) ?? "", dau = xml.match(/<(\w+):(?:workbook|worksheet|sst|styleSheet)[\s>]/)?.[1];
@@ -86,13 +88,22 @@ async function excelThanhChu(b: Buffer) {
     return k === "ngay" ? ngayExcel(Number(v), goc1904) : k === "phan-tram" ? `${gonSo(Number((Number(v) * 100).toPrecision(12)))}%` : gonSo(Number(v));
   };
   const duong = new Map([...moiTheMo(await doc("xl/_rels/workbook.xml.rels"), "Relationship")].map((m) => [thuocTinh(m, "Id"), thuocTinh(m, "Target")]));
-  let ra = "";
+  const daDoc = new Set<string>();
+  let ra = "", chu = 0;
+  const demChu = (n: number) => {
+    chu += n;
+    if (chu > CHU_TOI_DA) throw new Error("FILE_HONG");
+  };
   for (const m of moiTheMo(so, "sheet")) {
     const ten = boThoat(thuocTinh(m, "name") ?? ""), d = duong.get(thuocTinh(m, "r:id"));
     // Trang tính, hàng và cột đang ẩn trong Excel thì cũng không hiện và không tìm được trong app
     if (!d || /^(hidden|veryHidden)$/.test(thuocTinh(m, "state") ?? "")) continue;
-    const xml = await doc(d.startsWith("/") ? d.slice(1) : `xl/${d}`), cotAn = new Set<number>();
-    for (const c of moiTheMo(mot(xml, "cols"), "col")) if (dangAn(c)) for (let i = Number(thuocTinh(c, "min")); i <= Math.min(COT_TOI_DA, Number(thuocTinh(c, "max"))); i++) cotAn.add(i - 1);
+    // Mỗi trang tính có file riêng. Trỏ lại file đã đọc là file cố ý làm sai, đọc lại hàng trăm lần thì máy chủ đứng
+    const o = d.startsWith("/") ? d.slice(1) : `xl/${d}`;
+    if (daDoc.has(o)) continue;
+    daDoc.add(o);
+    const xml = await doc(o), cotAn = new Set<number>();
+    for (const c of moiTheMo(mot(xml, "cols"), "col")) if (dangAn(c)) for (let i = Math.max(1, Math.trunc(Number(thuocTinh(c, "min")))); i <= Math.min(COT_TOI_DA, Number(thuocTinh(c, "max"))); i++) cotAn.add(i - 1);
     const dong: string[] = [];
     for (const r of moiThe(xml, "row")) {
       if (dong.length >= HANG_TOI_DA) break;
@@ -102,12 +113,15 @@ async function excelThanhChu(b: Buffer) {
       const o: string[] = [];
       for (const c of moiThe(r, "c")) {
         const cot = !/(?:^|\s)r="/.test(c.thuoc) ? o.length : [...(c.thuoc.match(/(?:^|\s)r="([A-Z]+)/)?.[1] ?? "A")].reduce((a, x) => a * 26 + x.charCodeAt(0) - 64, 0) - 1;
-        if (cot < COT_TOI_DA) o[cot] = giaTri(c.thuoc, c.trong);
+        if (cot >= COT_TOI_DA) continue;
+        o[cot] = giaTri(c.thuoc, c.trong);
+        demChu(o[cot].length);
       }
       return Array.from(o, (x) => x ?? "").filter((_, i) => !cotAn.has(i));
     });
     // Cột chỉ có định dạng mà không có chữ ở bên phải bảng thì bỏ
     const cot = hang.reduce((m, h) => Math.max(m, h.findLastIndex((x) => x !== "") + 1), 0);
+    demChu(hang.length * cot * 9);   // mỗi ô thêm một cặp thẻ td
     if (cot) ra += `<h4>${thoat(ten)}</h4>`;
     for (let dau = 0; dau < cot; dau += COT_MOT_BANG) {
       const n = Math.min(COT_MOT_BANG, cot - dau);
@@ -120,6 +134,7 @@ async function excelThanhChu(b: Buffer) {
 export async function fileThanhPdf(b: Buffer, loai: LoaiFile, tieuDe = ""): Promise<Buffer> {
   if (loai === "pdf") return b;
   if (loai === "xlsx") return pdfTuChu(await excelThanhChu(b), tieuDe);
+  await moGoi(b, "docx");
   const { default: mammoth } = await import("mammoth");
   return pdfTuChu((await mammoth.convertToHtml({ buffer: b })).value, tieuDe);
 }
