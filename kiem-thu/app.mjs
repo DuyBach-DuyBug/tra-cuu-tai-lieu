@@ -53,7 +53,7 @@ const khong = async (p, chu) => (await p.getByText(chu).count()) === 0;
 const hop = (p) => p.locator("dialog[open]");
 
 /** Đăng một tài liệu viết trong app ở phòng Dự án Nước sạch, xong thì đang ở trang tài liệu đó. `muc` là mức xem, `nguoi` là tên người được chọn. */
-async function dangMoi(p, ten, muc, nguoi = []) {
+async function dangMoi(p, ten, muc, nguoi = [], hoiLai) {
   await p.goto("/viec/dang");
   await p.getByLabel("Tên tài liệu").fill(ten);
   await p.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
@@ -63,6 +63,7 @@ async function dangMoi(p, ten, muc, nguoi = []) {
   for (const x of nguoi) await hop(p).getByRole("checkbox", { name: new RegExp(`^${x} `) }).check();
   if (nguoi.length) await hop(p).getByRole("button", { name: /^Xong/ }).click();
   await nut(p, "Lưu và đăng tài liệu").click();
+  await hoiLai?.();
   await p.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/, { timeout: 20000 });
 }
 
@@ -201,6 +202,7 @@ await nhom("Bản nháp và gửi file", async () => {
   await hop(mai).getByLabel("Dự án Nước sạch").first().check();
   await hop(mai).getByRole("button", { name: "Xong, đã chọn 1" }).click();
   await nut(mai, "Lưu và đăng tài liệu").click();
+  await nut(mai, "Vẫn đăng").click();
   await mai.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/);
   chk("File Word Bảo mật cao xem được trong app", (await co(mai, "Phiên xem còn")) && (await co(mai.getByLabel("Trang 1 trên 1"), /nghỉ phép/)));
   chk("Bảo mật cao không có nút tải", (await lienKet(mai, "Tải về").count()) === 0);
@@ -873,6 +875,7 @@ await nhom("Word và Excel sang PDF", async () => {
   await hop(lan).getByLabel("Phòng Hành chính").first().check();
   await hop(lan).getByRole("button", { name: /^Xong/ }).click();
   await nut(lan, "Lưu").click();
+  await nut(lan, "Vẫn lưu").click();
   await co(lan, "Đã lưu người được xem");
   await lan.goto(`/tai-lieu/${d.id}/lich-su`);
   await nut(lan, "Lấy lại").first().click();
@@ -1243,7 +1246,7 @@ await nhom("Tìm trong nhật ký", async () => {
 });
 
 await nhom("Khóa Bảo mật cao", async () => {
-  const p = await vao("mai"), LUU_Y = /Khi tài liệu đã ở mức Bảo mật cao/, KHOA = "Tài liệu Bảo mật cao đã đăng thì không đổi được";
+  const p = await vao("mai"), LUU_Y = /Khi tài liệu đã ở mức Bảo mật cao/, CHI = "Phòng và người được xem";
   await p.goto("/viec/dang");
   chk("Chưa chọn Bảo mật cao thì chưa có lưu ý", await khong(p, LUU_Y));
   await p.getByLabel(/^Bảo mật cao/).check();
@@ -1252,12 +1255,21 @@ await nhom("Khóa Bảo mật cao", async () => {
   await p.getByLabel(/^Giới hạn/).check();
   chk("Chọn mức khác thì lưu ý mất", await khong(p, LUU_Y));
   await p.goto(`/tai-lieu/${KHAOSAT}/nguoi-xem`);
-  chk("Trang Người được xem của tài liệu Bảo mật cao chỉ để xem", (await co(p, KHOA)) && (await nut(p, "Lưu").count()) === 0 && (await p.getByRole("button", { name: /^Bỏ |Thêm, bớt/ }).count()) === 0 && (await p.getByLabel(/^Chung/).isDisabled()));
+  chk("Trang Người được xem của tài liệu Bảo mật cao chỉ để xem", (await co(p, CHI)) && (await co(p, "Dự án Nước sạch")) && (await nut(p, "Lưu").count()) === 0 && (await p.getByRole("button", { name: /^Bỏ |Thêm, bớt/ }).count()) === 0);
+  chk("Tài liệu đã khóa không còn hiện ba mức để chọn", (await p.locator("input[name=pv]").count()) === 0);
   await p.goto(`/tai-lieu/${KHAOSAT}/sua`);
-  chk("Trang Sửa khóa phòng, mức xem và người xem", (await co(p, KHOA)) && (await p.locator("#phong").isDisabled()) && (await p.getByLabel(/^Giới hạn/).isDisabled()));
+  chk("Trang Sửa khóa phòng, mức xem và người xem", (await co(p, CHI)) && (await p.locator("#phong").isDisabled()) && (await p.locator("input[name=pv]").count()) === 0);
   await p.getByLabel("Tên tài liệu").fill("Ghi chú khảo sát hộ dân, sửa tên");
   await nut(p, "Lưu và xuất bản").click();
   chk("Vẫn sửa được tên và nội dung", await co(p, "Đã xuất bản thay đổi"));
+  await dangMoi(p, "Mật cần hỏi lại", /^Bảo mật cao/, ["Lan"], async () => {
+    chk("Đăng Bảo mật cao thì hỏi lại, nêu người được xem", (await co(hop(p), "Đăng tài liệu Bảo mật cao?")) && (await co(hop(p), /^Lan/)));
+    await nut(p, "Xem lại").click();
+    await p.waitForTimeout(400);
+    chk("Bấm Xem lại thì chưa đăng", p.url().includes("/viec/dang"));
+    await nut(p, "Lưu và đăng tài liệu").click();
+    await nut(p, "Vẫn đăng").click();
+  });
   await dangMoi(p, "Chuyển lên mật", /^Giới hạn/, ["Lan"]);
   // Trang mở từ trước lúc khóa: máy chủ phải chặn
   const X = `${new URL(p.url()).pathname}/nguoi-xem`, cu = await p.context().newPage();
@@ -1266,13 +1278,15 @@ await nhom("Khóa Bảo mật cao", async () => {
   await hop(p).getByRole("button", { name: /^Xong/ }).click();
   chk("Đổi từ Giới hạn sang Bảo mật cao cũng có lưu ý", await co(p, LUU_Y));
   await nut(p, "Lưu").click();
+  chk("Lưu sang Bảo mật cao thì hỏi lại, nêu người được xem", (await co(hop(p), "Chuyển tài liệu sang Bảo mật cao?")) && (await co(hop(p), /^Lan/)));
+  await nut(p, "Vẫn lưu").click();
   await co(p, "Đã lưu người được xem");
   await cu.getByLabel(/^Chung/).check();
   await cu.getByLabel("Tôi hiểu ai sẽ thấy tài liệu").check();
   await nut(cu, "Lưu").click();
   chk("Lưu từ trang mở trước lúc khóa thì bị từ chối", await co(cu, /Có người khác vừa lưu|đã đăng thì không đổi được/));
   await cu.goto(X);
-  chk("Tài liệu vẫn ở mức Bảo mật cao", await cu.getByLabel(/^Bảo mật cao/).isChecked());
+  chk("Tài liệu vẫn ở mức Bảo mật cao", (await co(cu, CHI)) && (await cu.locator("input[name=pv]").count()) === 0);
   await p.context().close();
 });
 

@@ -10,7 +10,7 @@ import { tenLoai } from "@/lib/ngon-ngu";
 import { boSuaDoi, dangTaiLieu, luuNhap, luuSuaDoi, type MauDang, themLoai, timTrungTen, xuatBanSuaDoi } from "@/lib/thao-tac";
 import type { MucChon } from "@/lib/truy-van";
 import { ChonFile, type FileGui } from "./chon-file";
-import { ChonXem, DaChon, HopChon, RONG } from "./chon-xem";
+import { ChonXem, DaChon, HopChon, RONG, XacNhanMat } from "./chon-xem";
 import { LoiBao, LoiODuoi, Nhan, TieuDeMuc } from "./chung";
 import { NutHuy } from "./duong-ve";
 import { HopThoai } from "./hop-thoai";
@@ -58,6 +58,7 @@ function FormTrong({ goc: gocTrang, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
   const [suaND, datDoiND] = useState(vietDo?.doiND ?? sua?.doiNoiDung ?? false);
   // Mở thử thẻ kia rồi quay lại thì chưa phải là thay đổi
   const doi = daSua || the !== theGoc, doiND = suaND || the !== theGoc;
+  const [hoiMat, datHoiMat] = useState(false);
   const [doiGi, datDoiGi] = useState(vietDo?.doiGi ?? sua?.doiGi ?? "");
   const [nhan, datNhan] = useState(vietDo?.nhan ?? { deBiet: sua?.deBiet ?? RONG, quanTrong: sua?.quanTrong ?? RONG, imLang: sua?.imLang ?? false });
   const [xong, datXong] = useState<{ so: number; soNguoi: number; luc: string } | null>(null);
@@ -191,7 +192,8 @@ function FormTrong({ goc: gocTrang, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
   const gui = (dongY?: string) => {
     datLoi(null);
     if (thieu(true) || quaDai()) return;
-    if (!sua) return lam(() => dangTaiLieu({ ...nhanh, nhap: nhapId, lan: lanDang.current }), (kq) => (kq.ok ? roi(`/tai-lieu/${kq.id}?tu=viec`, t("Đã đăng tài liệu")) : hong(kq)));
+    if (!sua && v.pv === "bao_mat" && !dongY) return datHoiMat(true);
+    if (!sua) return lam(() => dangTaiLieu({ ...nhanh, nhap: nhapId, lan: lanDang.current }), (kq) => (datHoiMat(false), kq.ok ? roi(`/tai-lieu/${kq.id}?tu=viec`, t("Đã đăng tài liệu")) : hong(kq)));
     lam(() => xuatBanSuaDoi(mauSua(), nhan, dongY), (kq) => {
       if (!kq.ok && kq.doiXem) return datDoiXem(kq.doiXem);
       datDoiXem(null);
@@ -214,6 +216,7 @@ function FormTrong({ goc: gocTrang, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
     );
 
   const coCho = !!luu.luc;
+  const luon = t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi: !sua || sua.cuaToi ? t("bạn") : sua.phuTrach, phong: phong?.ten ?? "" });
   const nutTab = (k: "soan" | "file", c: string) => (
     <button type="button" role="tab" id={`tab-${k}`} aria-selected={the === k} aria-controls={`o-${k}`} onClick={() => the !== k && (datThe(k), datLoi(null))} className={`min-h-11 rounded-lg font-semibold ${the === k ? "bg-white text-nhan shadow-sm" : ""}`}>{c}</button>
   );
@@ -238,6 +241,7 @@ function FormTrong({ goc: gocTrang, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
 
   return (
     <form noValidate className="grid gap-5" onSubmit={(e) => (e.preventDefault(), gui())}>
+      <XacNhanMat mo={hoiMat} dong={() => datHoiMat(false)} tieuDe={t("Đăng tài liệu Bảo mật cao?")} ds={ds} xem={v.xem} luon={luon} nut={t("Vẫn đăng")} dang={dang} dongY={() => gui("mat")} />
       <HopThoai mo={!!doiXem} dong={() => datDoiXem(null)} tieuDe={t("Xuất bản sẽ đổi người xem")}>
         {doiXem && (
           <>
@@ -248,6 +252,7 @@ function FormTrong({ goc: gocTrang, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
             </dl>
             {doiXem.lan && <p>{t("{ten} đã đổi người xem lúc {luc}.", { ten: doiXem.lan.ten, luc: ngayGio(doiXem.lan.luc, nn) })}</p>}
             {doiXem.sau.pv === "chung" && <p className="font-semibold text-loi">{t("Mọi thành viên sẽ đọc được tài liệu này.")}</p>}
+            {doiXem.sau.pv === "bao_mat" && <p>{t("Sau bước này, không ai đổi được mức xem, người xem và phòng nữa. Chọn sai thì phải xóa rồi đăng tài liệu mới.")}</p>}
             <p>{t("Nếu chưa đúng, bấm Xem lại rồi sửa mục Ai được xem.")}</p>
             <div className="flex flex-wrap justify-end gap-3">
               <button type="button" className="nut nut-phu" onClick={() => datDoiXem(null)}>{t("Xem lại")}</button>
@@ -324,8 +329,7 @@ function FormTrong({ goc: gocTrang, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vi
             </div>
           </div>
           {sua && !sua.quyetXem ? <p className="the phu p-4">{t("Người phụ trách và trưởng phòng quyết định ai được xem.")}</p> : (
-            <ChonXem khoa={sua?.daKhoa} pv={v.pv} doiPv={(pv) => sua1({ pv })} xem={v.xem} doiXem={(xem) => sua1({ xem: xem ?? RONG })} ds={ds} chiChung={phong?.laChung} loiPv={cua("pv")} loiXem={cua("xem")} phongRieng={phong?.rieng ? phong.ten : undefined}
-              luon={t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi: !sua || sua.cuaToi ? t("bạn") : sua.phuTrach, phong: phong?.ten ?? "" })} />
+            <ChonXem khoa={sua?.daKhoa} pv={v.pv} doiPv={(pv) => sua1({ pv })} xem={v.xem} doiXem={(xem) => sua1({ xem: xem ?? RONG })} ds={ds} chiChung={phong?.laChung} loiPv={cua("pv")} loiXem={cua("xem")} phongRieng={phong?.rieng ? phong.ten : undefined} luon={luon} />
           )}
         </div>
       </div>

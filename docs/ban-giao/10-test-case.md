@@ -7,7 +7,7 @@
 | Phép kiểm tra | Kết quả |
 |---|---|
 | Quyền và quy tắc trong database | 446 đạt, 0 hỏng, chạy trên PGlite |
-| Bấm thử app bằng Chromium | 399 đạt, 0 hỏng |
+| Bấm thử app bằng Chromium | 403 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -167,7 +167,7 @@
 | TC-53 | Hà | Thêm thành viên mà không chọn phòng | Tạo được, người đó ở phòng Chung | Đạt (tự động) |
 | TC-54 | Mai | Ô soạn đang trống, bấm Đậm, Nghiêng, Gạch chân rồi bấm lại | Nút sáng khi bật, tắt khi bấm lại | Đạt (tự động) |
 | TC-55 | Mọi vai | Mở mọi trang, mọi hộp thoại ở màn 393 × 852 có chạm, bản tiếng Việt và tiếng Anh | Không tràn ngang, không cắt chữ, thanh dưới không che nội dung cuối, có bàn phím vẫn tới được nút | Đạt (giả lập, 28/12/2026) |
-| TC-56 | Mai | Đăng tài liệu, chọn Bảo mật cao | Hiện lưu ý sẽ không đổi được người xem | Đạt (tự động) |
+| TC-56 | Mai | Đăng tài liệu, chọn Bảo mật cao | Hiện lưu ý, bấm đăng thì hỏi xác nhận và nêu người được xem | Đạt (tự động) |
 | TC-57 | Mai, Nam | Mở Người xem và Sửa của tài liệu Bảo mật cao đã đăng | Mức xem, người xem, phòng chỉ để xem. Database từ chối mọi cách đổi | Đạt (tự động) |
 | TC-58 | Mai | Đang viết thì phiên hết, bấm lưu, đăng nhập lại | Báo có tài liệu viết dở, mở tiếp đủ chữ, chưa đăng | Đạt (tự động) |
 

@@ -44,7 +44,7 @@ Bản gộp cuối cùng. Các bản nháp, tin nhắn hay bản vẽ cũ nói k
 
 **Bảo mật cao:** mỗi lần mở là một phiên 15 phút, không hỏi lại mật khẩu, có mã riêng và dấu chìm mang tên người xem. Người phụ trách được báo khi có người khác đang xem. Chặn in, bôi đen, bấm chuột phải. Word và Excel chuyển sang mức này thì app dựng lại thành PDF.
 
-**Khóa người xem (28/12/2026):** tài liệu đã ở mức Bảo mật cao thì không ai đổi được mức xem, người xem và phòng. Chọn sai thì xóa rồi đăng tài liệu mới. Khi chọn mức này, form hiện lưu ý trước. Bản nháp vẫn đổi được, tài liệu Chung hay Giới hạn vẫn chuyển lên Bảo mật cao được rồi mới khóa. Tên, nội dung, người phụ trách vẫn đổi được. Người vào hay rời một phòng được xem, và trưởng phòng mới, vẫn có hay mất quyền xem theo phòng.
+**Khóa người xem (28/12/2026):** tài liệu đã ở mức Bảo mật cao thì không ai đổi được mức xem, người xem và phòng. Chọn sai thì xóa rồi đăng tài liệu mới. Khi chọn mức này, form hiện lưu ý, và app hỏi xác nhận trước khi đăng hoặc chuyển mức. Đã đăng thì chỉ hiện phòng và người đang được xem, không hiện ba mức để chọn. Bản nháp vẫn đổi được, tài liệu Chung hay Giới hạn vẫn chuyển lên Bảo mật cao được rồi mới khóa. Tên, nội dung, người phụ trách vẫn đổi được. Người vào hay rời một phòng được xem, và trưởng phòng mới, vẫn có hay mất quyền xem theo phòng.
 
 ## Viết, sửa, xuất bản
 

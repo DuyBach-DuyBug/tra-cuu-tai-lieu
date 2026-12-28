@@ -78,14 +78,40 @@ const MO_TA: Record<PhamVi, string> = {
   chung: "Mọi thành viên đều xem được", gioi_han: "Chỉ phòng hoặc người bạn chọn, tải về được",
   bao_mat: "Chỉ phòng hoặc người bạn chọn. Có dấu chìm, không tải được, có nhật ký mở. File xem sẽ là định dạng PDF",
 };
-/** Ai được xem: ba mức, và danh sách phòng, người khi không chọn Chung. `chiChung`: tài liệu trong phòng Chung chỉ có mức Chung. */
+/** Hỏi lại trước khi tài liệu vào mức Bảo mật cao, vì sau đó người xem bị khóa. */
+export function XacNhanMat({ mo, dong, tieuDe, ds, xem, luon, nut, dang, dongY }: { mo: boolean; dong: () => void; tieuDe: string; ds: MucChon[]; xem: Chon; luon: string; nut: string; dang: boolean; dongY: () => void }) {
+  const t = useT();
+  return (
+    <HopThoai mo={mo} dong={dong} tieuDe={tieuDe}>
+      <div className="grid gap-3 rounded-xl bg-nhat p-4">
+        <p className="nhan-o">{t("Phòng và người được xem")}</p>
+        <DaChon ds={ds} chon={xem} doi={() => {}} khoa />
+        <p className="phu">{luon}</p>
+      </div>
+      <p>{t("Sau bước này, không ai đổi được mức xem, người xem và phòng nữa. Chọn sai thì phải xóa rồi đăng tài liệu mới.")}</p>
+      <div className="flex flex-wrap justify-end gap-3">
+        <button type="button" data-tro-truoc className="nut nut-phu" onClick={dong}>{t("Xem lại")}</button>
+        <button type="button" className="nut nut-chinh" disabled={dang} onClick={dongY}>{nut}</button>
+      </div>
+    </HopThoai>
+  );
+}
+/** Ai được xem: ba mức, và danh sách phòng, người khi không chọn Chung. `khoa`: Bảo mật cao đã đăng, chỉ hiện đang cho ai xem. `chiChung`: tài liệu trong phòng Chung chỉ có mức Chung. */
 export function ChonXem({ pv, doiPv, xem, doiXem, ds, loiPv, loiXem, luon, phongRieng, khoa, chiChung }: {
   pv: PhamVi | null; doiPv: (p: PhamVi) => void; xem: Chon; doiXem: (c: Chon) => void; ds: MucChon[]; loiPv?: string; loiXem?: string; luon: string; phongRieng?: string; khoa?: boolean; chiChung?: boolean;
 }) {
   const t = useT();
   const [mo, datMo] = useState(false);
+  if (khoa)
+    return (
+      <section className="grid gap-3 rounded-xl bg-nhat p-4">
+        <h2 className="nhan-o">{t("Phòng và người được xem")}</h2>
+        <DaChon ds={ds} chon={xem} doi={doiXem} khoa />
+        <p className="phu">{luon}</p>
+      </section>
+    );
   return (
-    <fieldset className="grid gap-2.5" disabled={khoa} aria-describedby="pv-l">
+    <fieldset className="grid gap-2.5" aria-describedby="pv-l">
       <legend className="nhan-o bat-buoc mb-2">{t("Ai được xem?")}</legend>
       {(["chung", "gioi_han", "bao_mat"] as const).filter((k) => !chiChung || k === "chung").map((k, i) => (
         <label key={k} className={`flex gap-3 rounded-[10px] border-2 bg-white px-4 py-3 ${pv === k ? "border-nhan" : loiPv ? "border-loi" : "border-vien"}`}>
@@ -94,14 +120,14 @@ export function ChonXem({ pv, doiPv, xem, doiXem, ds, loiPv, loiXem, luon, phong
         </label>
       ))}
       <LoiODuoi id="pv-l">{loiPv}</LoiODuoi>
-      {pv === "bao_mat" && <p role="status" className="rounded-[10px] bg-can-nhat p-3 text-[15px]">{khoa ? t("Tài liệu Bảo mật cao đã đăng thì không đổi được mức xem, người xem và phòng.") : t("Khi tài liệu đã ở mức Bảo mật cao, không ai đổi được mức xem, người xem và phòng nữa. Chọn sai thì phải xóa rồi đăng tài liệu mới. Hãy kiểm tra kỹ trước.")}</p>}
+      {pv === "bao_mat" && <p role="status" className="rounded-[10px] bg-can-nhat p-3 text-[15px]">{t("Khi tài liệu đã ở mức Bảo mật cao, không ai đổi được mức xem, người xem và phòng nữa. Chọn sai thì phải xóa rồi đăng tài liệu mới. Hãy kiểm tra kỹ trước.")}</p>}
       {chiChung && <p className="phu">{t("Tài liệu trong phòng Chung luôn cho mọi thành viên xem.")}</p>}
       {pv === "chung" && phongRieng && <p className="rounded-[10px] bg-can-nhat p-3 text-[15px]">{t("{phong} là phòng riêng tư. Mọi người vẫn xem được tài liệu này, nhưng người ngoài phòng không thấy tên phòng.", { phong: phongRieng })}</p>}
       {pv && pv !== "chung" && (
         <div className="grid gap-3 rounded-xl bg-nhat p-4">
           <p className="nhan-o bat-buoc">{t("Phòng và người được xem")}</p>
-          <DaChon ds={ds} chon={xem} doi={doiXem} khoa={khoa} />
-          {!khoa && <button id="xem" type="button" className="nut nut-phu" aria-describedby="xem-l" onClick={() => datMo(true)}>{xem.phong.length + xem.nguoi.length ? t("Thêm, bớt người xem") : t("Chọn phòng và người")}</button>}
+          <DaChon ds={ds} chon={xem} doi={doiXem} />
+          <button id="xem" type="button" className="nut nut-phu" aria-describedby="xem-l" onClick={() => datMo(true)}>{xem.phong.length + xem.nguoi.length ? t("Thêm, bớt người xem") : t("Chọn phòng và người")}</button>
           <LoiODuoi id="xem-l">{loiXem}</LoiODuoi>
           <p className="phu">{luon}</p>
         </div>
