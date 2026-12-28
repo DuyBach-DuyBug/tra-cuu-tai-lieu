@@ -112,6 +112,7 @@ async function mo(): Promise<Csdl> {
     await capNhat(hoi, chay);
     await hoi("insert into rieng.khoa values('phien',$1)", [randomBytes(32).toString("hex")]);
     await napDuLieuMau(hoi);
+    await chay(doc("cap-nhat/011_tai_lieu_mau_cho_phong.sql"));   // cần có người và phòng mẫu nên chạy lại sau khi nạp
   });
   await capNhatDangChay(db);
   return db;

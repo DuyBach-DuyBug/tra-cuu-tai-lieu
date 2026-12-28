@@ -10,6 +10,7 @@
 | 27/12, trưa | Thông báo đã đọc và chưa đọc, chia trang. Bỏ nút phóng to và các phần tự thêm |
 | 27/12, chiều | Nút quay lại, độ rộng trang, công tắc Gửi thông báo, rà lỗi toàn app |
 | 28/12 | Bộ bàn giao này |
+| 28/12, tối | Người được xem quyết định tài liệu hiện ở phòng nào. Trường "Thuộc phòng", dòng "Người viết". Popup Ai được xem có phòng Chung, thu gọn và có màu phòng. Thêm 19 tài liệu mẫu |
 
 ## Quyết định đã đổi, đừng làm theo bản cũ
 

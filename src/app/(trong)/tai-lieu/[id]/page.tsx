@@ -47,7 +47,7 @@ export default async function TaiLieu({ params, searchParams }: PageProps<"/tai-
       <ThanhLui ten={t("Tài liệu")} />
       <div className="grid gap-1 border-l-8 pl-4 text-[15px] text-phu md:-mt-3 md:text-[16px]" style={{ borderColor: mauPhong(d.mau) }}>
         <h1 className="text-muc max-md:text-[22px]">{d.ten}</h1>
-        <p>{nguoiViet(d)} · {roBan ? `${t("Đăng")} ${ngay(b.dang, nn)}` : ngayBan(d, t, nn)}</p>
+        <p>{t("Người viết: {ten}", { ten: nguoiViet(d, t) })} · {roBan ? `${t("Đăng")} ${ngay(b.dang, nn)}` : ngayBan(d, t, nn)}</p>
         <p>{[phongXem(d, t), tenLoai(t, d.loai)].filter(Boolean).join(" · ")}</p>
         {roBan && <p>{t("Phiên bản {n}", { n: b.so })} · {t(b.so > 1 ? "Cập nhật" : "Đăng")} {ngay(b.luc, nn)}</p>}
         {roBan && b.so > 1 && <p className="text-muc"><b>{t("Đổi gì:")}</b> {b.doi_gi}</p>}

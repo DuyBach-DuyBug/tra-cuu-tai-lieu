@@ -6,8 +6,8 @@
 
 | Phép kiểm tra | Kết quả |
 |---|---|
-| Quyền và quy tắc trong database | 449 đạt, 0 hỏng, chạy trên PGlite |
-| Bấm thử app bằng Chromium | 417 đạt, 0 hỏng |
+| Quyền và quy tắc trong database | 475 đạt, 0 hỏng, chạy trên PGlite |
+| Bấm thử app bằng Chromium | 427 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -162,8 +162,8 @@
 | TC-47 | Quản trị viên | Xóa loại tài liệu đang dùng | Không có nút Xóa | Đạt (tự động) |
 | TC-48 | Quản trị viên | Khôi phục phòng, đặt tên "Chung" | Báo không đặt được tên này | Đạt (tự động, database) |
 | TC-49 | Mai, Quản trị viên | Mở tab Phòng | Phòng Chung đứng đầu, không có trưởng phòng, không có nút sửa | Đạt (tự động) |
-| TC-50 | Mai | Đăng tài liệu, chọn phòng Chung | Chỉ còn mức Chung, chọn sẵn. Người phòng khác thấy tài liệu | Đạt (tự động) |
-| TC-51 | Quản trị viên | Đăng vào phòng Chung, sửa tài liệu người khác đăng ở đó | Làm được. Thành viên khác không sửa được | Đạt (tự động) |
+| TC-50 | Mai, Lan | Mai đăng tài liệu mức Chung, thuộc Dự án Nước sạch. Lan mở phòng Chung | Lan thấy tài liệu, ghi "Mai - thuộc phòng Dự án Nước sạch". Trang Dự án Nước sạch không có tài liệu này | Đạt (tự động) |
+| TC-51 | Quản trị viên | Đăng tài liệu (không có ô Thuộc phòng), sửa tài liệu người khác đăng ở đó | Làm được. Thành viên khác không sửa được | Đạt (tự động) |
 | TC-52 | Quản trị viên, Hà | Đổi tên, xóa, đặt trưởng phòng, đưa người ra khỏi phòng Chung | Không có nút, và database từ chối | Đạt (tự động, database) |
 | TC-53 | Hà | Thêm thành viên mà không chọn phòng | Tạo được, người đó ở phòng Chung | Đạt (tự động) |
 | TC-54 | Mai | Ô soạn đang trống, bấm Đậm, Nghiêng, Gạch chân rồi bấm lại | Nút sáng khi bật, tắt khi bấm lại | Đạt (tự động) |
@@ -172,6 +172,8 @@
 | TC-57 | Mai, Nam | Mở Người xem và Sửa của tài liệu Bảo mật cao đã đăng | Mức xem, người xem, phòng chỉ để xem. Database từ chối mọi cách đổi | Đạt (tự động) |
 | TC-58 | Mai | Đang viết thì phiên hết, bấm lưu, đăng nhập lại | Báo có tài liệu viết dở, mở tiếp đủ chữ, chưa đăng | Đạt (tự động) |
 | TC-59 | Nam | Mở tài liệu của phòng mình trên điện thoại và máy tính | Quản lý tài liệu có đủ Sửa, Lịch sử phiên bản, Người xem, Theo dõi xác nhận, Đổi người phụ trách, Xóa | Đạt (tự động) |
+| TC-60 | Mai, Lan | Mai đăng mức Giới hạn, chọn phòng Chung ở popup người xem | Lan thấy ở phòng Chung, không thấy ở Dự án Nước sạch | Đạt (tự động) |
+| TC-61 | Người ngoài | Lọc theo mã của một phòng riêng tư | Không ra tài liệu nào, không lộ tên phòng | Đạt (tự động, database) |
 
 ## Thử trên máy thật
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { type LoaiPhong, MAU, type MauPhong, mauPhong, TEN_LOAI_PHONG } from "@/lib/kieu";
 import { khoiPhucPhong, type MauPhongMoi, suaPhong, themPhong, xoaPhong } from "@/lib/thao-tac-tai-khoan";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
-import { LoiBao } from "@/thanh-phan/chung";
+import { LoiBao, nguoiViet } from "@/thanh-phan/chung";
 import { baoXong, useLam } from "@/thanh-phan/lam";
 import { useT } from "@/thanh-phan/ngon-ngu";
 import { NutXacNhan } from "@/thanh-phan/nut-viec";
@@ -57,7 +57,7 @@ export function FormPhong({ id, goc, nguoi, duyet, them, homNay }: P) {
       </fieldset>
       <div className="grid gap-1.5" aria-hidden="true">
         <p className="nhan-o">{t("Xem thử")}</p>
-        <div className="grid max-w-[340px] gap-1 rounded-[10px] border border-l-8 border-vien bg-white px-4 py-3.5" style={{ borderLeftColor: mauPhong(v.mau) }}><span className="font-semibold">{t("Tên tài liệu")}</span><span className="text-[14px] text-phu">{t("Người viết")} ({v.ten || t("Tên phòng")}) · {t("Đăng")} {homNay}<br />{t("Hướng dẫn")}</span></div>
+        <div className="grid max-w-[340px] gap-1 rounded-[10px] border border-l-8 border-vien bg-white px-4 py-3.5" style={{ borderLeftColor: mauPhong(v.mau) }}><span className="font-semibold">{t("Tên tài liệu")}</span><span className="text-[14px] text-phu">{nguoiViet({ nguoi_viet: t("Người viết"), phong: v.ten || t("Tên phòng") }, t)} · {t("Đăng")} {homNay}<br />{t("Hướng dẫn")}</span></div>
       </div>
       <div className="grid gap-1.5">
         <OChon id="truong" nhan={t("Trưởng phòng")} value={v.truong} onChange={(e) => doi({ truong: e.target.value })}>

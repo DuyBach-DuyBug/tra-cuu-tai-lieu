@@ -115,8 +115,9 @@ await db.exec(`update nguoi_dung set trang_thai='dang_dung' where id in ('${id(2
 // --- danh sách bài và số chưa đọc
 s='begin;';for(let j=0;j<23;j++){const a=id(1000+j),v=id(2000+j);s+=`insert into tai_lieu(id,ten,loai,phong_id,pham_vi,phu_trach_id,ban_hieu_luc_id) values('${a}','Phiếu số ${j}','bieu_mau','${id(14)}','chung','${id(5)}','${v}');insert into phien_ban(id,tai_lieu_id,so,duong_dan_file,loai_file,doi_gi,nguoi_dang,luc) values('${v}','${a}',1,'x','pdf','x','${id(5)}',now()+interval '${j} minutes');`}await db.exec(s+'commit');
 const ds=(u,x)=>as(u,`select * from danh_sach_bai(${x})`);
+const CH7=(await db.query('select id from phong where la_chung')).rows[0].id;
 const t1=await ds('mai',`'phieu so'`),t3=await ds('mai',`'phieu so',null,null,3`);chk('Trang 1 có 10 bài mới nhất ở trên, trang 3 có 3 bài, tổng 23',t1.length===10&&t1[0].ten==='Phiếu số 22'&&Number(t1[0].tong)===23&&t3.length===3&&t3[2].ten==='Phiếu số 0');
-chk('Máy tính 12 bài một trang, lọc theo phòng và loại, tìm theo người viết',(await ds('mai',`'','${id(14)}','bieu_mau',1,12`)).length===12&&(await ds('mai',`'','${id(12)}'`)).every(x=>x.phong==='tc')&&(await ds('mai',`'ha'`)).some(x=>x.nguoi_viet==='ha'));
+chk('Máy tính 12 bài một trang, lọc theo phòng và loại, tìm theo người viết',(await ds('mai',`'','${CH7}','bieu_mau',1,12`)).length===12&&(await ds('mai',`'','${id(14)}','bieu_mau',1,12`)).length===0&&(await ds('mai',`'','${id(12)}'`)).every(x=>x.phong==='tc')&&(await ds('mai',`'ha'`)).some(x=>x.nguoi_viet==='ha'));
 const kin=(await ds('duc',`'bảng lương'`))[0];chk('Khối bài viết: bài kín có phòng được xem, bài Chung thì không; người ngoài không thấy bài kín',kin?.phong_xem.join()==='tc'&&t1[0].phong_xem.length===0&&(await ds('nam',`'bảng lương'`)).length===0&&(await as('nam',`select phong_duoc_xem('${T[L]}') n`))[0].n.length===0);
 await db.exec(`insert into thanh_vien values('${id(11)}','${id(1)}','thanh_vien') on conflict do nothing;delete from thong_bao;delete from danh_sach_nhan where tai_lieu_id='${T[U]}'`);const dem=async()=>Number((await as('mai',`select so from dem_chua_doc() where phong_id='${id(11)}'`))[0].so);
 const d0=await dem();await as('lan',`select dat_nguoi_nhan('${T[U]}','can_xac_nhan','{}',${A(1)})`);const u2=await one('lan',`select thay_ban('${T[U]}','${V[U]}','z','pdf','','Đổi')`);const d1=await dem();await as('mai',`select ghi_luot_mo('${T[U]}')`);const d2=await dem();await as('mai',`select xac_nhan_da_doc('${u2}')`);const d3=await dem();
@@ -135,7 +136,7 @@ const k1=await dang('binh',R,'Sổ tay vườn rau');
 chk('Bài mức Chung trong phòng riêng tư: mọi thành viên đọc được',la(k1)&&await thay('duc',k1)&&await thay('ha',k1)&&await thay('mai',k1)&&await thay('nam',k1)&&await thay('admin',k1));
 const dsb=async(u,c,n)=>as(u,`select * from danh_sach_bai('${c}'${n?`,'${n}'`:''})`);const m1=(await dsb('mai','vườn rau'))[0],d1_=(await dsb('duc','vườn rau'))[0];
 chk('Người ngoài thấy bài trong danh sách mà không thấy tên phòng, người trong phòng thì thấy',m1?.id===k1&&m1.nguoi_viet==='binh'&&m1.phong===null&&m1.phong_id===null&&d1_.phong==='Dự án Kín');
-chk('Người ngoài không lọc được theo phòng riêng tư',(await dsb('mai','',R)).length===0&&(await dsb('duc','',R)).length===1);
+chk('Người ngoài không lọc được theo phòng riêng tư',(await dsb('mai','',R)).length===0&&(await dsb('duc','',R)).length===0&&(await dsb('mai','vườn rau',CH7)).length===1);
 chk('Tìm kiếm thấy bài Chung của phòng riêng tư',(await tim('mai','vườn rau')).some(x=>x.ten==='Sổ tay vườn rau'));
 chk('Người ngoài và quản trị viên không đăng, không lưu nháp vào phòng riêng tư',await dang('mai',R,'X')==='KHONG_CO_QUYEN'&&await dang('admin',R,'X')==='KHONG_CO_QUYEN'&&await one('nam',`select luu_ban_nhap(null,'X','huong_dan','${R}',null)`)==='KHONG_CO_QUYEN');
 const k2=await dang('ha',R,'Bài Hà vào phòng kín');chk('Phòng Nhân sự đăng được vào phòng riêng tư',la(k2)&&await thay('binh',k2));
@@ -149,7 +150,7 @@ const hc=(await db.query(`select ten,loai,mau from phong where id='${id(14)}'`))
 const pt=async t=>(await db.query(`select phu_trach_id p from tai_lieu where id='${t}'`)).rows[0].p;
 const nhHC=u=>co(u,`select 1 from phong where id='${id(14)}'`);const tr=la(c2)&&la(c3)&&await thay('duc',c2)&&await thay('duc',c3);const kq=await doiHC(true);
 chk('Chuyển sang riêng tư: bài Chung mọi người vẫn đọc, trưởng phòng được báo',tr&&!kq.err&&await thay('duc',c2)&&(await as('lan','select coalesce(cau_chu(cau),noi_dung) n from thong_bao')).some(x=>/sang riêng tư/.test(x.n)),kq.err);
-chk('Bài của người ngoài vẫn ở trong phòng, người viết giữ nguyên',await pt(c3)===id(1)&&await pt(c1)===id(4)&&(await dsb('lan','Bài Mai ở',id(14))).length===1);
+chk('Bài của người ngoài vẫn ở trong phòng, người viết giữ nguyên',await pt(c3)===id(1)&&await pt(c1)===id(4)&&(await dsb('lan','Bài Mai ở')).length===1);
 const bh=async t=>(await db.query(`select ban_hieu_luc_id b,phong_id n from tai_lieu where id='${t}'`)).rows[0];const b3_=(await bh(c3)).b;
 const suaMai=(n,pv='chung',nx=mang())=>one('mai',`select luu_sua_doi('${c3}','${b3_}','Bài Mai sửa','huong_dan',${n?`'${n}'`:'null'},'${pv}',null,null,null,'','','',${nx})`);
 chk('Người ngoài sửa bài mà giữ phòng riêng tư thì báo chưa chọn phòng',await suaMai(id(14))==='CHUA_CHON_PHONG'&&await suaMai(null)==='CHUA_CHON_PHONG'&&await one('mai',`select thay_ban('${c3}','${b3_}','z','pdf','','Đổi')`)==='CHUA_CHON_PHONG');

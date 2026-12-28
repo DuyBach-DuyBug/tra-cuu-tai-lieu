@@ -14,16 +14,16 @@ Bản gộp cuối cùng. Các bản nháp, tin nhắn hay bản vẽ cũ nói k
 ## Phòng
 
 - Phòng là phòng ban hoặc dự án, có một màu, công khai hoặc riêng tư. Một người thuộc nhiều phòng được, vai trò tính riêng theo từng phòng.
-- Phòng công khai: mọi thành viên đăng được. Phòng riêng tư: chỉ người trong phòng và Phòng Nhân sự tìm thấy phòng và đăng được. Quản trị viên thấy phòng riêng tư để quản lý, nhưng chỉ đăng vào phòng mình thuộc về.
+- Database cho mọi thành viên đăng vào phòng công khai, nhưng form chỉ cho chọn phòng mình đang ở, xem mục "Thuộc phòng". Phòng riêng tư: chỉ người trong phòng và Phòng Nhân sự tìm thấy phòng và đăng được. Quản trị viên thấy phòng riêng tư để quản lý, nhưng chỉ đăng vào phòng mình thuộc về.
 - Tab Phòng chỉ hiện phòng của chính mình. Thêm, sửa phòng nằm ở Việc của tôi, mục Quản lý phòng.
 - Chuyển phòng sang riêng tư: tài liệu và người viết giữ nguyên. Người ngoài phòng sửa tài liệu của mình thì phải chọn phòng khác.
 - Phòng **Chung** là phòng mặc định (chủ dự án duyệt 28/12/2026):
   - Ai cũng tự động ở trong, kể cả quản trị viên. Chỉ rời khi tài khoản bị xóa.
   - Không có trưởng phòng, không đưa ai ra được, không ai đổi tên hay xóa được.
-  - Ai cũng đăng được vào đây. Tài liệu trong phòng Chung luôn ở mức Chung, không chọn Giới hạn hay Bảo mật cao.
+  - Tài liệu mức Chung của mọi phòng hiện ở đây. Tài liệu ghi thuộc phòng Chung (của Quản trị viên, người chỉ ở phòng Chung, và tài liệu đăng trước 28/12/2026) luôn ở mức Chung.
   - Người viết và quản trị viên sửa được. Phòng Nhân sự cũng xóa được, như mọi tài liệu mức Chung.
   - Thêm thành viên không bắt buộc chọn phòng khác. Người chỉ ở phòng Chung không có trưởng phòng, nên đề nghị xóa người đó do trưởng phòng nhân sự duyệt.
-  - Phòng Chung không hiện ở nhãn phòng trên đầu trang, không chọn được làm phòng được xem hay phòng nhận thông báo.
+  - Phòng Chung không hiện ở nhãn phòng trên đầu trang, không chọn được làm phòng nhận thông báo. Chọn được làm phòng được xem ở mức Giới hạn và Bảo mật cao: khi đó mọi người xem được, vẫn ghi lượt tải hay có dấu chìm như mức đã chọn.
 - Không đặt tên phòng khác là "Chung". Phòng Nhân sự không xóa được, kể cả quản trị viên (chờ duyệt).
 - Không có chức phó phòng.
 - Chọn trưởng phòng ở Sửa phòng là thay người cũ. Chọn ở Sửa thành viên là thêm một trưởng phòng (chờ duyệt).
@@ -36,7 +36,7 @@ Bản gộp cuối cùng. Các bản nháp, tin nhắn hay bản vẽ cũ nói k
 | Giới hạn | Người viết, trưởng phòng chứa tài liệu, phòng và người được chọn | Như trên, mỗi lượt tải được ghi lại |
 | Bảo mật cao | Như Giới hạn | Chỉ PDF, xem trong app, không tải |
 
-- Không chọn sẵn mức, loại, người được xem. Ô phòng chỉ điền sẵn khi người đăng thuộc đúng một phòng, không tính phòng Chung. Chọn phòng Chung thì mức xem là Chung.
+- Không chọn sẵn mức, loại, người được xem. Ô Thuộc phòng chỉ điền sẵn khi người đăng thuộc đúng một phòng, không tính phòng Chung.
 - Tài liệu Chung trong phòng riêng tư: mọi người đọc được, người ngoài phòng không thấy tên phòng. Khi đăng, app báo trước điều này.
 - Chọn Giới hạn hoặc Bảo mật cao thì popup chọn người mở ngay.
 - Phòng được xem chọn trong các phòng công khai và phòng riêng tư mình ở trong. Phòng Nhân sự chọn được mọi phòng riêng tư (chờ duyệt).
@@ -45,6 +45,17 @@ Bản gộp cuối cùng. Các bản nháp, tin nhắn hay bản vẽ cũ nói k
 **Bảo mật cao:** mỗi lần mở là một phiên 15 phút, không hỏi lại mật khẩu, có mã riêng và dấu chìm mang tên người xem. Người phụ trách được báo khi có người khác đang xem. Chặn in, bôi đen, bấm chuột phải. Word và Excel chuyển sang mức này thì app dựng lại thành PDF.
 
 **Khóa người xem (28/12/2026):** tài liệu đã ở mức Bảo mật cao thì không ai đổi được mức xem, người xem và phòng. Chọn sai thì xóa rồi đăng tài liệu mới. Khi chọn mức này, form hiện lưu ý, và app hỏi xác nhận trước khi đăng hoặc chuyển mức. Đã đăng thì chỉ hiện phòng và người đang được xem, không hiện ba mức để chọn. Bản nháp vẫn đổi được, tài liệu Chung hay Giới hạn vẫn chuyển lên Bảo mật cao được rồi mới khóa. Tên, nội dung, người phụ trách vẫn đổi được. Người vào hay rời một phòng được xem, và trưởng phòng mới, vẫn có hay mất quyền xem theo phòng.
+
+## Tài liệu hiện ở đâu (chủ dự án duyệt 28/12/2026)
+
+"Ai được xem" quyết định nơi tài liệu hiện ra. Ô "Thuộc phòng" chỉ để người đọc biết người viết đang viết với tư cách ở phòng nào.
+
+- Mức Chung: chỉ hiện ở phòng Chung.
+- Giới hạn, Bảo mật cao: hiện ở từng phòng được chọn xem. Chỉ chọn từng người, hoặc mọi phòng được chọn đã bị xóa, thì hiện ở phòng của người viết, với người được xem.
+- Số tài liệu, danh sách, lọc theo phòng ở tìm kiếm và Bảng quản trị, và số chưa đọc trên thẻ phòng đều theo quy tắc này. Đọc trước không đổi.
+- Quyền xem, quyền sửa của trưởng phòng vẫn theo phòng ghi ở "Thuộc phòng".
+- **Thuộc phòng:** chỉ liệt kê phòng người viết đang ở, không có Chung. Người đọc thấy "Người viết: Mai - thuộc phòng Dự án Nước sạch", tên phòng có sẵn chữ "Phòng" thì ghi "thuộc Phòng Nhân sự". Phòng riêng tư thì người ngoài không thấy tên phòng.
+- Quản trị viên và người chỉ ở phòng Chung không có ô này, chỉ hiện tên và chỉ đăng mức Chung. Tài liệu cũ thuộc phòng Chung thì chỉ hiện tên người viết, lần tới người viết sửa phải chọn phòng.
 
 ## Viết, sửa, xuất bản
 

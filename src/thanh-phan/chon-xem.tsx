@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { type Chon, type PhamVi, TEN_PHAM_VI } from "@/lib/kieu";
+import { type Chon, mauPhong, type PhamVi, TEN_PHAM_VI } from "@/lib/kieu";
 import type { MucChon } from "@/lib/truy-van";
 import { BieuTuong } from "./bieu-tuong";
 import { LoiODuoi } from "./chung";
@@ -11,16 +11,16 @@ const kd = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").rep
 export const RONG: Chon = { phong: [], nguoi: [] };
 
 /** Hộp chọn phòng và người, tìm được khi gõ không dấu. Chỉ áp dụng khi bấm Xong. `gap`: nhóm Phòng và nhóm Người thu gọn được. */
-export function HopChon({ mo, dong, tieuDe, ds, chon, xong, gap }: { mo: boolean; dong: () => void; tieuDe: string; ds: MucChon[]; chon: Chon; xong: (c: Chon) => void; gap?: boolean }) {
-  return <HopThoai mo={mo} dong={dong} tieuDe={tieuDe}><Trong ds={ds} dau={chon} xong={xong} dong={dong} gap={gap} /></HopThoai>;
+export function HopChon({ mo, dong, tieuDe, ds, chon, xong, gap, coChung }: { mo: boolean; dong: () => void; tieuDe: string; ds: MucChon[]; chon: Chon; xong: (c: Chon) => void; gap?: boolean; coChung?: boolean }) {
+  return <HopThoai mo={mo} dong={dong} tieuDe={tieuDe}><Trong ds={ds} dau={chon} xong={xong} dong={dong} gap={gap} coChung={coChung} /></HopThoai>;
 }
-function Trong({ ds, dau, xong, dong, gap }: { ds: MucChon[]; dau: Chon; xong: (c: Chon) => void; dong: () => void; gap?: boolean }) {
+function Trong({ ds, dau, xong, dong, gap, coChung }: { ds: MucChon[]; dau: Chon; xong: (c: Chon) => void; dong: () => void; gap?: boolean; coChung?: boolean }) {
   const t = useT();
   const [c, dat] = useState(dau);
   const [q, datQ] = useState("");
   const [thu, datThu] = useState({ phong: false, nguoi: true });
   const k = kd(q.trim());
-  const hien = ds.filter((x) => !x.chiTen && !x.laChung && kd(`${x.ten} ${x.phu}`).includes(k));
+  const hien = ds.filter((x) => !x.chiTen && (coChung || !x.laChung) && kd(`${x.ten} ${x.phu}`).includes(k));
   const doi = (x: MucChon) => dat({ ...c, [x.loai]: c[x.loai].includes(x.id) ? c[x.loai].filter((i) => i !== x.id) : [...c[x.loai], x.id] });
   const so = c.phong.length + c.nguoi.length;
   const coNguoi = ds.some((x) => x.loai === "nguoi");
@@ -42,7 +42,7 @@ function Trong({ ds, dau, xong, dong, gap }: { ds: MucChon[]; dau: Chon; xong: (
               {mo && nhom.map((x) => (
                 <label key={x.id} className="ml-5 flex min-h-12 items-center gap-3 border-l-2 border-vien pr-2 pl-4 hover:bg-nen">
                   <input type="checkbox" className="size-5 accent-nhan" checked={c[l].includes(x.id)} onChange={() => doi(x)} />
-                  <span className="grid flex-1"><span className="font-medium">{x.ten}{x.rieng && ` (${t("riêng tư")})`}</span>{x.phu && <span className="text-[14px] text-phu">{x.phu}</span>}</span>
+                  <span className="grid flex-1"><span className={x.loai === "phong" ? "nhan w-fit text-muc" : "font-medium"} style={x.loai === "phong" ? { background: mauPhong(x.mau ?? null) } : undefined}>{x.ten}{x.rieng && ` (${t("riêng tư")})`}</span>{x.phu && <span className="text-[14px] text-phu">{x.phu}</span>}</span>
                 </label>
               ))}
             </fieldset>
@@ -132,7 +132,7 @@ export function ChonXem({ pv, doiPv, xem, doiXem, ds, loiPv, loiXem, luon, phong
           <p className="phu">{luon}</p>
         </div>
       )}
-      <HopChon mo={mo} dong={() => datMo(false)} tieuDe={t("Chọn phòng và người được xem")} ds={ds} chon={xem} xong={doiXem} />
+      <HopChon mo={mo} dong={() => datMo(false)} tieuDe={t("Chọn phòng và người được xem")} ds={ds} chon={xem} xong={doiXem} gap coChung />
     </fieldset>
   );
 }
