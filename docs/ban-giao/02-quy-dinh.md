@@ -44,10 +44,13 @@ Bản gộp cuối cùng. Các bản nháp, tin nhắn hay bản vẽ cũ nói k
 
 **Bảo mật cao:** mỗi lần mở là một phiên 15 phút, không hỏi lại mật khẩu, có mã riêng và dấu chìm mang tên người xem. Người phụ trách được báo khi có người khác đang xem. Chặn in, bôi đen, bấm chuột phải. Word và Excel chuyển sang mức này thì app dựng lại thành PDF.
 
+**Khóa người xem (28/12/2026):** tài liệu đã ở mức Bảo mật cao thì không ai đổi được mức xem, người xem và phòng. Chọn sai thì xóa rồi đăng tài liệu mới. Khi chọn mức này, form hiện lưu ý, và app hỏi xác nhận trước khi đăng hoặc chuyển mức. Đã đăng thì chỉ hiện phòng và người đang được xem, không hiện ba mức để chọn. Bản nháp vẫn đổi được, tài liệu Chung hay Giới hạn vẫn chuyển lên Bảo mật cao được rồi mới khóa. Tên, nội dung, người phụ trách vẫn đổi được. Người vào hay rời một phòng được xem, và trưởng phòng mới, vẫn có hay mất quyền xem theo phòng.
+
 ## Viết, sửa, xuất bản
 
 - Mọi thành viên viết trong app hoặc gửi PDF, DOCX, XLSX tối đa 10 MB.
 - Bản nháp chỉ người viết thấy, kể cả quản trị viên cũng không thấy. Đăng xong thì bản nháp mất.
+- Phiên đăng nhập hết lúc đang viết: app về trang đăng nhập và báo có tài liệu đang viết dở. Đăng nhập lại thì mở tiếp, app lưu thành bản nháp hoặc thay đổi chưa xuất bản, chỉ đăng khi người viết bấm. Phần viết dở chỉ giữ trong thẻ trình duyệt đó, người khác đăng nhập thì bị xóa.
 - Sửa tài liệu tách **Lưu** và **Xuất bản**. Chỉ khi xuất bản thì người khác mới thấy và mới có thông báo. Bản đã lưu có nhãn "Có thay đổi chưa xuất bản" và bỏ được.
 - Chưa lưu thì nút ghi "Lưu và xuất bản" hoặc "Lưu và đăng tài liệu". Lưu rồi thì ghi "Xuất bản" hoặc "Đăng tài liệu".
 - Đổi nội dung thì có phiên bản mới và phải ghi đã đổi gì. Chỉ đổi tên, loại, mô tả, phòng hoặc người xem thì không có phiên bản mới và không gửi thông báo.
@@ -63,7 +66,7 @@ Bản gộp cuối cùng. Các bản nháp, tin nhắn hay bản vẽ cũ nói k
 - Hai mức. **Thông báo**: chưa đọc hoặc đã đọc. **Thông báo quan trọng**: phải mở tài liệu rồi bấm xác nhận.
 - Tin thành đã đọc khi bấm vào tin, khi mở tài liệu đó từ bất kỳ đâu, hoặc bấm "Đánh dấu tất cả đã đọc". Chỉ mở trang Thông báo thì chưa tính. Tin đã đọc được giữ lại.
 - Số đỏ ở menu là tổng của tin chưa đọc, tài liệu chờ xác nhận và việc chờ đồng ý.
-- Khi sửa tài liệu có công tắc "Gửi thông báo", bật sẵn. Tắt thì ẩn hai khối người nhận. Popup chọn được cả phòng và người. "Lưu thay đổi" nhớ cả người nhận.
+- Khi sửa tài liệu có công tắc "Gửi thông báo", bật sẵn. Tắt thì ẩn hai khối người nhận. Popup chọn được cả phòng và người. "Lưu thay đổi" nhớ cả người nhận và việc đã tắt công tắc.
 - Người được chọn mà không có quyền xem thì không nhận thông báo. App chưa có dòng nhắc về việc này, chủ dự án đã gác lại.
 - Người ở cả hai danh sách thì tính là quan trọng.
 - Xác nhận chỉ có giá trị cho một phiên bản. Người chưa xác nhận bản cũ mà không có trong danh sách của bản mới thì không phải xác nhận nữa.

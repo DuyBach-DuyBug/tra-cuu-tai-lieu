@@ -6,8 +6,8 @@
 
 | Phép kiểm tra | Kết quả |
 |---|---|
-| Quyền và quy tắc trong database | 438 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
-| Bấm thử app bằng Chromium | 376 đạt, 0 hỏng |
+| Quyền và quy tắc trong database | 446 đạt, 0 hỏng, chạy trên PGlite |
+| Bấm thử app bằng Chromium | 416 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -90,6 +90,9 @@
 | L70 | Màn nhỏ: tên phòng ở trang Tài khoản chỉ bấm được ở dải cao 20px | `npm run test:app -- "Vừa mọi cỡ màn hình"` |
 | L71 | Màn nhỏ: tên tài liệu dài 3 dòng ở Đọc trước chạm viền | `npm run test:app -- "Vừa mọi cỡ màn hình"` |
 | L72 | Màn nhỏ: họ tên dài ở trang kích hoạt làm nhãn "Họ tên" rớt dòng | Xem bằng mắt |
+| L73 | Tắt Gửi thông báo rồi bấm Lưu thay đổi, mở lại thì công tắc bật lại | `npm run test:app -- "Nhớ tắt thông báo"` |
+| L74 | Nhật ký mở, tải và nhật ký thay đổi quyền chỉ tìm trong 500 dòng mới nhất | `npm run test:app -- "Tìm trong nhật ký"`, thử tay với hơn 20.000 dòng |
+| L75 | Phiên đăng nhập hết lúc đang viết thì chỉ báo lỗi, đăng nhập lại là mất chữ | `npm run test:app -- "Hết phiên khi đang viết"` |
 
 ## Bảng test case
 
@@ -164,6 +167,10 @@
 | TC-53 | Hà | Thêm thành viên mà không chọn phòng | Tạo được, người đó ở phòng Chung | Đạt (tự động) |
 | TC-54 | Mai | Ô soạn đang trống, bấm Đậm, Nghiêng, Gạch chân rồi bấm lại | Nút sáng khi bật, tắt khi bấm lại | Đạt (tự động) |
 | TC-55 | Mọi vai | Mở mọi trang, mọi hộp thoại ở màn 393 × 852 có chạm, bản tiếng Việt và tiếng Anh | Không tràn ngang, không cắt chữ, thanh dưới không che nội dung cuối, có bàn phím vẫn tới được nút | Đạt (giả lập, 28/12/2026) |
+| TC-56 | Mai | Đăng tài liệu, chọn Bảo mật cao | Hiện lưu ý, bấm đăng thì hỏi xác nhận và nêu người được xem | Đạt (tự động) |
+| TC-57 | Mai, Nam | Mở Người xem và Sửa của tài liệu Bảo mật cao đã đăng | Mức xem, người xem, phòng chỉ để xem. Database từ chối mọi cách đổi | Đạt (tự động) |
+| TC-58 | Mai | Đang viết thì phiên hết, bấm lưu, đăng nhập lại | Báo có tài liệu viết dở, mở tiếp đủ chữ, chưa đăng | Đạt (tự động) |
+| TC-59 | Nam | Mở tài liệu của phòng mình trên điện thoại và máy tính | Quản lý tài liệu có đủ Sửa, Lịch sử phiên bản, Người xem, Theo dõi xác nhận, Đổi người phụ trách, Xóa | Đạt (tự động) |
 
 ## Thử trên máy thật
 

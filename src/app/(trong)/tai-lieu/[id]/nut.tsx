@@ -36,14 +36,14 @@ export function BaoSai({ id }: { id: string }) {
   );
 }
 
-export function DoiPhuTrach({ id, nguoi, nut, chinh }: { id: string; nguoi: { id: string; ten: string }[]; nut: string; chinh?: boolean }) {
+export function DoiPhuTrach({ id, nguoi, nut, chinh, lop }: { id: string; nguoi: { id: string; ten: string }[]; nut: React.ReactNode; chinh?: boolean; lop?: string }) {
   const t = useT();
   const { dang, lam } = useLam();
   const [mo, datMo] = useState(false);
   const [loi, datLoi] = useState("");
   return (
     <>
-      <button type="button" className={`nut ${chinh ? "nut-chinh" : "nut-phu"}`} onClick={() => (datLoi(""), datMo(true))}>{nut}</button>
+      <button type="button" className={lop ?? `nut ${chinh ? "nut-chinh" : "nut-phu"}`} onClick={() => (datLoi(""), datMo(true))}>{nut}</button>
       <HopThoai mo={mo} dong={() => datMo(false)} tieuDe={t("Chọn người phụ trách")}>
         <form className="grid gap-4" onSubmit={(e) => {
           e.preventDefault();

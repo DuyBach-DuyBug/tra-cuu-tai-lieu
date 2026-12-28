@@ -11,7 +11,7 @@ export type FileGui = { tep: string; ten: string };
 const PHAN = 3 * 1024 * 1024;
 
 /** Chọn file là gửi lên ngay, có thanh tiến độ. Khi bấm Đăng thì file đã ở sẵn trên máy chủ. */
-export function ChonFile({ id, file, chon, loi, dangGui }: { id: string; file: FileGui | null; chon: (f: FileGui | null) => void; loi?: string; dangGui: (dang: boolean) => void }) {
+export function ChonFile({ id, file, chon, loi, dangGui, hetPhien }: { id: string; file: FileGui | null; chon: (f: FileGui | null) => void; loi?: string; dangGui: (dang: boolean) => void; hetPhien: () => boolean }) {
   const t = useT();
   const o = useRef<HTMLInputElement>(null);
   const luot = useRef(0);
@@ -31,7 +31,7 @@ export function ChonFile({ id, file, chon, loi, dangGui }: { id: string; file: F
     dangGui(false);
     datGui(null);
     if (kq.ok) chon({ tep: kq.tep, ten: f.name });
-    else datHong({ ten: f.name, loi: kq.loi, f });
+    else if (kq.ma !== "HET_PHIEN" || !hetPhien()) datHong({ ten: f.name, loi: kq.loi, f });
   };
   return (
     <div className="grid gap-2">

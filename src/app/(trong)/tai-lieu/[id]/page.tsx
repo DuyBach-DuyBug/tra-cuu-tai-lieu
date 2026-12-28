@@ -8,7 +8,7 @@ import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { motTaiLieu, dsNguoiPhong } from "@/lib/truy-van";
-import { BieuTuong } from "@/thanh-phan/bieu-tuong";
+import { BieuTuong, type TenBieuTuong } from "@/thanh-phan/bieu-tuong";
 import { LoiBao, ngayBan, NhanBaoMat, nguoiViet, phongXem, ThanhLui } from "@/thanh-phan/chung";
 import { TrinhXem } from "@/thanh-phan/trinh-xem";
 import { BaoSai, DoiPhuTrach } from "./nut";
@@ -39,7 +39,8 @@ export default async function TaiLieu({ params, searchParams }: PageProps<"/tai-
   const conDung = b.id === d.ban_id, mat = d.pham_vi === "bao_mat";
   // Mở từ thông báo hoặc xem bản cũ thì ghi rõ phiên bản nào và đổi gì
   const roBan = !conDung || (b.so > 1 && (tu === "thong-bao" || b.can));
-  const link = (m: string, c: string, kieu = "nut-phu") => <Link href={`/tai-lieu/${d.id}/${m}`} className={`nut ${kieu}`}>{c}</Link>;
+  const trongMuc = (hinh: TenBieuTuong, c: string) => <><span className="flex text-nhan"><BieuTuong ten={hinh} /></span><span className="flex-1">{c}</span><span className="flex text-phu"><BieuTuong ten="toi" co={16} /></span></>;
+  const muc = (m: string, hinh: TenBieuTuong, c: string) => <Link href={`/tai-lieu/${d.id}/${m}`} className="muc-viec">{trongMuc(hinh, c)}</Link>;
   const quanLy = conDung && (d.sua || d.xoa);
   return (
     <div className="kho-giay co-cot grid gap-4 md:gap-5">
@@ -69,19 +70,18 @@ export default async function TaiLieu({ params, searchParams }: PageProps<"/tai-
           {quanLy && (
             <section className="grid gap-3 border-t border-vien pt-4">
               <h2 className="text-[17px]">{t("Quản lý tài liệu")}</h2>
-              <div className="flex flex-wrap justify-between gap-3 md:hidden">
-                {d.sua && link("sua", t("Sửa tài liệu"), "nut-chinh")}{d.xoa && link("xoa", t("Xóa tài liệu"), "nut-xoa-vien")}
-              </div>
-              <div className="hidden gap-3 md:grid">
-                {d.sua && link("sua", t("Sửa tài liệu"))}
-                {d.sua && link("lich-su", t("Lịch sử phiên bản"))}
-                {d.quyet_xem && link("nguoi-xem", t("Người xem"))}
-                {d.sua && !mat && link("theo-doi", t("Theo dõi xác nhận"))}
-                {d.quyet_xem && mat && link("nhat-ky", t("Nhật ký mở ({n})", { n: kq.luot }))}
-                {d.quyet_xem && d.pham_vi === "gioi_han" && link("nhat-ky", t("Nhật ký tải ({n})", { n: kq.luot }))}
-                {d.quan_ly && <DoiPhuTrach id={d.id} nguoi={kq.nguoi.filter((u) => u.id !== d.phu_trach_id)} nut={t("Đổi người phụ trách")} />}
-                {d.xoa && link("xoa", t("Xóa tài liệu"), "nut-xoa-vien mt-3")}
-              </div>
+              {d.sua && <Link href={`/tai-lieu/${d.id}/sua`} className="nut nut-chinh md:border-vien md:bg-white md:text-muc"><BieuTuong ten="but" />{t("Sửa tài liệu")}</Link>}
+              {(d.sua || d.quyet_xem || d.quan_ly) && (
+                <div className="the ds-viec">
+                  {d.sua && muc("lich-su", "dongHo", t("Lịch sử phiên bản"))}
+                  {d.quyet_xem && muc("nguoi-xem", "nhieuNguoi", t("Người xem"))}
+                  {d.sua && !mat && muc("theo-doi", "theoDoi", t("Theo dõi xác nhận"))}
+                  {d.quyet_xem && mat && muc("nhat-ky", "mat", t("Nhật ký mở ({n})", { n: kq.luot }))}
+                  {d.quyet_xem && d.pham_vi === "gioi_han" && muc("nhat-ky", "tai", t("Nhật ký tải ({n})", { n: kq.luot }))}
+                  {d.quan_ly && <DoiPhuTrach id={d.id} nguoi={kq.nguoi.filter((u) => u.id !== d.phu_trach_id)} nut={trongMuc("nguoi", t("Đổi người phụ trách"))} lop="muc-viec" />}
+                </div>
+              )}
+              {d.xoa && <Link href={`/tai-lieu/${d.id}/xoa`} className="nut nut-xoa-vien"><BieuTuong ten="thung" />{t("Xóa tài liệu")}</Link>}
             </section>
           )}
         </div>
