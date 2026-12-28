@@ -7,7 +7,7 @@
 | Phép kiểm tra | Kết quả |
 |---|---|
 | Quyền và quy tắc trong database | 405 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
-| Bấm thử app bằng Chromium | 327 đạt, 0 hỏng |
+| Bấm thử app bằng Chromium | 334 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -72,6 +72,13 @@
 | L52 | Nhiều người mở lần đầu cùng một tài liệu Word, Excel thì app dựng PDF nhiều lần. Nay chờ chung một lần | Thử bằng tay |
 | L53 | Bảng quản trị tiếng Anh trên điện thoại: chữ Departments gãy giữa từ. Thẻ xóa phòng đếm thiếu người chưa kích hoạt | Thử bằng tay |
 | L54 | Chữ ở ô Mô tả ngắn và từ khóa không hiện lại khi mở form Sửa hoặc bản nháp, lưu lần sau thì mất | `npm run test:app -- "Form đã mở từ trước"` |
+| L55 | Đang ở hộp Chèn link hoặc ô tìm người nhận, người xem mà bấm Enter thì app đăng hoặc xuất bản luôn tài liệu. Thấy trên bản online | `npm run test:app -- "Ô soạn thảo"` |
+| L56 | Ảnh nhỏ chèn vào tài liệu hiện trong ô soạn nhưng mất khi xem và tải. Thấy trên bản online. Word có ảnh nhỏ cũng vậy | `npm run test:app -- "Ô soạn thảo"` |
+| L57 | Gõ chữ rồi bấm nút danh sách thì con trỏ nhảy về đầu dòng, chữ gõ tiếp bị chèn lên trước | `npm run test:app -- "Ô soạn thảo"` |
+| L58 | Bấm Đậm rồi bấm Nghiêng trước khi gõ thì chỉ còn Nghiêng | `npm run test:app -- "Ô soạn thảo"` |
+| L59 | Chép ảnh từ trang web rồi dán vào ô soạn thì không ra gì. Ảnh chụp màn hình dán vào không được thu nhỏ | `npm run test:app -- "Ô soạn thảo"` |
+| L60 | Nội dung nhiều ảnh, quá 3,5 triệu ký tự: phần cuối có thể mất mà app vẫn báo đã lưu, dài hơn nữa thì báo nhầm là lỗi mạng | `npm run test:app -- "Ô soạn thảo"` |
+| L61 | Ảnh đã căn giữa trong ô soạn lại nằm bên trái khi xem | Đọc mã |
 
 ## Bảng test case
 

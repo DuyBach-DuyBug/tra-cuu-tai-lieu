@@ -39,6 +39,25 @@ function locDan(html: string) {
   return d.body.innerHTML;
 }
 
+/** Số chữ đứng trước con trỏ trong vùng viết. Bằng 0 khi đang bôi đen, hoặc con trỏ ở đầu dòng: khi đó không cần đặt lại con trỏ. */
+function soChuTruoc(o: HTMLElement | null) {
+  const s = getSelection();
+  if (!o || !s?.isCollapsed || s.anchorNode?.nodeType !== Node.TEXT_NODE || !s.anchorOffset || !o.contains(s.anchorNode)) return 0;
+  const r = document.createRange();
+  r.setStart(o, 0);
+  r.setEnd(s.anchorNode, s.anchorOffset);
+  return r.toString().length;
+}
+function datSauChu(o: HTMLElement | null, so: number) {
+  if (!o) return;
+  const di = document.createTreeWalker(o, NodeFilter.SHOW_TEXT);
+  for (let con = so; di.nextNode(); ) {
+    const dai = di.currentNode.nodeValue?.length ?? 0;
+    if (con <= dai) return getSelection()?.collapse(di.currentNode, con);
+    con -= dai;
+  }
+}
+
 /** Vùng viết tài liệu trong app. Nội dung ban đầu chỉ nạp một lần, sau đó vùng viết tự giữ. */
 export function Soan({ id, goc, doi, loi }: { id: string; goc: string; doi: (html: string) => void; loi?: boolean }) {
   const t = useT();
@@ -68,17 +87,36 @@ export function Soan({ id, goc, doi, loi }: { id: string; goc: string; doi: (htm
     document.addEventListener("selectionchange", xem);
     return () => document.removeEventListener("selectionchange", xem);
   }, []);
-  const veVung = () => {
+  const veVung = (nutBatTat: boolean) => {
+    const s = getSelection();
+    // Con trỏ còn trong vùng viết thì giữ nguyên: đặt lại sẽ làm mất kiểu chữ vừa bật mà chưa gõ, ví dụ bấm Đậm rồi bấm Nghiêng
+    if (nutBatTat && document.activeElement === o.current && s?.rangeCount && o.current?.contains(s.anchorNode)) return;
     o.current?.focus();
     if (!vung.current) return;
-    const s = getSelection();
     s?.removeAllRanges();
     s?.addRange(vung.current);
   };
   const lenh = (l: string, v?: string) => {
-    veVung();
+    veVung(v === undefined);
+    const viTri = /List$/.test(l) ? soChuTruoc(o.current) : 0;
     document.execCommand(l, false, v);
+    // Chrome đưa con trỏ về đầu dòng khi bật hoặc tắt danh sách
+    if (viTri) datSauChu(o.current, viTri);
     doi(o.current?.innerHTML ?? "");
+  };
+  const chenAnh = async (f: File) => {
+    try {
+      lenh("insertHTML", `<img src="${await thuAnh(f)}" alt="${f.name.replace(/[<>"&]/g, "").replace(/\.\w+$/, "")}"><p><br></p>`);
+      datAnhLoi(false);
+    } catch {
+      datAnhLoi(true);
+    }
+  };
+  const linkDung = /^(https?:\/\/|mailto:|tel:)\S{3,}/i.test(link ?? "");
+  const chenLink = () => {
+    const d = link!.replace(/["<>]/g, "");
+    datLink(null);
+    requestAnimationFrame(() => (vung.current?.collapsed === false ? lenh("createLink", d) : lenh("insertHTML", `<a href="${d}">${d}</a>`)));
   };
   const nut = (nhan: string, bt: TenBieuTuong | string, l: string | (() => void)) => {
     const bam = typeof l === "string" && l in dang ? dang[l] : undefined;
@@ -108,36 +146,29 @@ export function Soan({ id, goc, doi, loi }: { id: string; goc: string; doi: (htm
       <div ref={o} id={id} className="soan" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={t("Nội dung")} aria-required="true" aria-invalid={loi} tabIndex={0}
         onInput={(e) => doi(e.currentTarget.innerHTML)}
         onPaste={(e) => {
-          const html = e.clipboardData.getData("text/html");
-          if (!html) return;
+          const html = locDan(e.clipboardData.getData("text/html")), anh = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));
+          if (!html && !anh) return;
           e.preventDefault();
-          lenh("insertHTML", locDan(html));
+          // Ảnh chụp màn hình hay ảnh chép từ trang web: thu nhỏ như khi bấm nút Chèn ảnh. Word và Excel gửi kèm cả ảnh lẫn chữ thì lấy chữ
+          if (anh && !/[^\s]/.test(html.replace(/<[^>]*>/g, ""))) void chenAnh(anh);
+          else lenh("insertHTML", html);
         }}
         onDrop={(e) => e.dataTransfer.files.length && e.preventDefault()} />
       <input ref={chonAnh} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" tabIndex={-1} aria-hidden="true" onChange={async (e) => {
         const f = e.target.files?.[0];
         e.target.value = "";
         if (!f) return;
-        try {
-          lenh("insertHTML", `<img src="${await thuAnh(f)}" alt="${f.name.replace(/[<>"&]/g, "").replace(/\.\w+$/, "")}"><p><br></p>`);
-          datAnhLoi(false);
-        } catch {
-          datAnhLoi(true);
-        }
+        await chenAnh(f);
       }} />
       {anhLoi && <p role="alert" className="px-5 pb-3 text-[15px] text-loi">{t("Không đọc được ảnh này. Hãy chọn ảnh PNG hoặc JPG.")}</p>}
       <HopThoai mo={link !== null} dong={() => datLink(null)} tieuDe={t("Chèn link")}>
         <div className="grid gap-1.5">
           <label htmlFor="soan-link" className="nhan-o">{t("Địa chỉ")}</label>
-          <input id="soan-link" type="url" data-tro-truoc className="o" value={link ?? ""} onChange={(e) => datLink(e.target.value)} />
+          <input id="soan-link" type="url" data-tro-truoc className="o" value={link ?? ""} onChange={(e) => datLink(e.target.value)} onKeyDown={(e) => e.key === "Enter" && linkDung && (e.preventDefault(), chenLink())} />
         </div>
         <div className="flex justify-end gap-3">
           <button type="button" className="nut nut-phu" onClick={() => datLink(null)}>{t("Hủy")}</button>
-          <button type="button" className="nut nut-chinh" disabled={!/^(https?:\/\/|mailto:|tel:)\S{3,}/i.test(link ?? "")} onClick={() => {
-            const d = link!.replace(/["<>]/g, "");
-            datLink(null);
-            requestAnimationFrame(() => (vung.current?.collapsed === false ? lenh("createLink", d) : lenh("insertHTML", `<a href="${d}">${d}</a>`)));
-          }}>{t("Chèn")}</button>
+          <button type="button" className="nut nut-chinh" disabled={!linkDung} onClick={chenLink}>{t("Chèn")}</button>
         </div>
       </HopThoai>
     </div>

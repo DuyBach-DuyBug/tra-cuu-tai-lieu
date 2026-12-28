@@ -135,7 +135,8 @@ export async function pdfTuChu(html: string, tieuDe = ""): Promise<Buffer> {
   const anhDaNhung = new Map<string, PDFImage | null>();
   const nhungAnh = async (src: string) => {
     if (!anhDaNhung.has(src)) {
-      const b = Buffer.from(src.slice(src.indexOf(",") + 1), "base64");
+      // Chép ra vùng nhớ riêng: ảnh nhỏ được Node để chung vùng nhớ, pdf-lib đọc từ đầu vùng nên không nhận ra ảnh và ảnh bị mất
+      const b = new Uint8Array(Buffer.from(src.slice(src.indexOf(",") + 1), "base64"));
       anhDaNhung.set(src, await (/^data:image\/png/i.test(src) ? pdf.embedPng(b) : pdf.embedJpg(b)).catch(() => null));
     }
     return anhDaNhung.get(src)!;
@@ -219,7 +220,7 @@ export async function pdfTuChu(html: string, tieuDe = ""): Promise<Buffer> {
       if (!a) continue;
       const t = Math.min(1, (KHO[0] - 2 * LE) / a.width, 420 / a.height);
       canCho(a.height * t + 8);
-      trang.drawImage(a, { x: LE, y: y - a.height * t, width: a.width * t, height: a.height * t });
+      trang.drawImage(a, { x: k.giua ? (KHO[0] - a.width * t) / 2 : LE, y: y - a.height * t, width: a.width * t, height: a.height * t });
       y -= a.height * t + 12;
     } else {
       const cot = Math.max(1, ...k.hang.map((h) => h.length)), rong = (KHO[0] - 2 * LE) / cot, co = cot > 6 ? 8.5 : 10.5;

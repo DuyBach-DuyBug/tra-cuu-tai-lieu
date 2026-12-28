@@ -1090,6 +1090,65 @@ await nhom("Vừa mọi cỡ màn hình", async () => {
   chk("Tab đang sáng là tab đầu của đường dẫn", (await sang.innerText()).startsWith((await dau.innerText()).trim()));
 });
 
+await nhom("Ô soạn thảo", async () => {
+  const p = await vao("mai");
+  p.on("dialog", (d) => d.accept());
+  const chu = () => p.locator(".soan").evaluate((e) => e.innerHTML.replace(/base64,[^"]+/g, "").replace(/ style="[^"]*"/g, ""));
+  const moi = async () => { await p.goto("/viec/dang"); await p.waitForLoadState("networkidle"); await p.locator(".soan").click(); };
+  const go = async (c) => { await p.keyboard.type(c); await p.waitForTimeout(100); };
+  await moi();
+  await go("Một");
+  await nut(p, "Danh sách dấu chấm").click();
+  await go(" tiếp");
+  chk("Bật danh sách rồi gõ tiếp thì chữ nằm ở cuối dòng", (await chu()).replace("&nbsp;", " ") === "<ul><li>Một tiếp</li></ul>", await chu());
+  await moi();
+  await nut(p, "Đậm").click();
+  await nut(p, "Nghiêng").click();
+  await go("hai kiểu");
+  chk("Bấm Đậm rồi Nghiêng thì chữ có cả hai kiểu", /<b><i>hai kiểu|<i><b>hai kiểu/.test(await chu()), await chu());
+  await moi();
+  await go("Trước");
+  await p.locator(".soan").evaluate(async (o) => {
+    const c = document.createElement("canvas");
+    c.width = 120; c.height = 60;
+    c.getContext("2d").fillRect(0, 0, 120, 60);
+    const d = new DataTransfer();
+    d.setData("text/html", '<img src="https://vidu.org/anh.png">');
+    d.items.add(new File([await new Promise((r) => c.toBlob(r, "image/png"))], "image.png", { type: "image/png" }));
+    o.dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true }));
+  });
+  chk("Dán ảnh thì ảnh vào ô soạn, đã thu nhỏ như nút Chèn ảnh", await p.locator('.soan img[src^="data:image/jpeg"]').waitFor().then(() => true, () => false), await chu());
+
+  await p.getByLabel("Tên tài liệu").fill("Thử ô soạn thảo");
+  await p.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
+  await p.locator("#phong").selectOption({ label: "Dự án Nước sạch" });
+  await p.locator("input[name=pv]").first().check();
+  await p.locator(".soan p").first().click();
+  await nut(p, "Chèn link").click();
+  await p.locator("#soan-link").fill("https://vidu.org");
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(1500);
+  chk("Enter ở hộp Chèn link chỉ chèn link, không đăng tài liệu", p.url().endsWith("/viec/dang") && (await chu()).includes('<a href="https://vidu.org">'), `${p.url()} ${await chu()}`);
+  await nut(p, "Lưu và đăng tài liệu").click();
+  await p.waitForURL((u) => u.pathname.startsWith("/tai-lieu/"));
+  const [f] = await Promise.all([p.waitForResponse((r) => r.url().includes("/api/tep/")), p.reload()]);
+  chk("Ảnh nhỏ trong tài liệu không bị mất khi xem", (await f.body()).toString("latin1").includes("/Subtype /Image"));
+
+  await p.goto(`${new URL(p.url()).pathname}/sua`);
+  await p.locator(".soan p").first().click();
+  await go("thêm");
+  await p.getByLabel("Đổi gì so với bản cũ?").fill("Thử Enter");
+  await p.getByRole("button", { name: "Thông báo quan trọng: Chọn phòng hoặc người" }).click();
+  await hop(p).getByRole("searchbox").fill("nam");
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(1500);
+  chk("Enter ở ô tìm người nhận không xuất bản tài liệu", (await hop(p).count()) === 1 && (await khong(p, "Đã xuất bản phiên bản 2")));
+  await nut(hop(p), "Đóng").click();
+  await p.locator(".soan").evaluate((o) => (o.append("a".repeat(3_600_000)), o.dispatchEvent(new Event("input", { bubbles: true }))));
+  await nut(p, "Lưu thay đổi").click();
+  chk("Nội dung quá dài thì báo rõ, không báo lỗi mạng và không mất phần cuối", await co(p, "Nội dung quá dài. Hãy bớt ảnh, hoặc gửi file."));
+});
+
 await nhom("Tiếng Anh và điện thoại", async () => {
   await mai.goto("/");
   await mai.getByLabel("Ngôn ngữ").first().selectOption("en");

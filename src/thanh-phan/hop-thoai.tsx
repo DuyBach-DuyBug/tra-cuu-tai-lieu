@@ -16,8 +16,13 @@ export function HopThoai({ mo, dong, tieuDe, children }: { mo: boolean; dong: ()
     }
     if (!mo) r.current?.close();
   }, [mo]);
+  // Hộp mở từ trong một form: Enter ở ô nhập của hộp không được gửi luôn form bên ngoài, ví dụ đăng tài liệu khi đang chèn link
+  const chanEnter = (e: React.KeyboardEvent) => {
+    const f = e.target instanceof HTMLInputElement ? e.target.form : null;
+    if (e.key === "Enter" && f && !r.current?.contains(f)) e.preventDefault();
+  };
   return (
-    <dialog ref={r} aria-labelledby={id} onCancel={(e) => (e.preventDefault(), dong())} onPointerDown={(e) => (tuNen.current = e.target === e.currentTarget)} onClick={(e) => e.target === e.currentTarget && tuNen.current && dong()} className="w-[min(560px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white text-left text-muc">
+    <dialog ref={r} aria-labelledby={id} onCancel={(e) => (e.preventDefault(), dong())} onKeyDown={chanEnter} onPointerDown={(e) => (tuNen.current = e.target === e.currentTarget)} onClick={(e) => e.target === e.currentTarget && tuNen.current && dong()} className="w-[min(560px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white text-left text-muc">
       {mo && (
         <div className="hien grid gap-4 p-5 md:p-6">
           <div className="flex items-start justify-between gap-3">
