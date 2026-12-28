@@ -517,6 +517,93 @@ await nhom("File lớn", async () => {
   chk("Tải về đủ dung lượng", (await tai.body()).length > 7 * 1024 * 1024);
 });
 
+await nhom("Hai người cùng sửa", async () => {
+  await lan.goto(`/tai-lieu/${TAMUNG}/sua`);
+  const tenCu = await lan.getByLabel("Tên tài liệu").inputValue();
+  await qt.goto(`/tai-lieu/${TAMUNG}/sua`);
+  await qt.getByLabel("Tên tài liệu").fill("Quy trình tạm ứng, tên quản trị viên đặt");
+  await nut(qt, "Lưu và xuất bản").click();
+  await qt.waitForURL((u) => u.pathname === `/tai-lieu/${TAMUNG}`);
+  await lan.getByLabel("Mô tả ngắn và từ khóa").fill("Lan sửa mô tả từ form mở trước");
+  await nut(lan, "Lưu và xuất bản").click();
+  chk("Form mở trước không trả lại tên cũ mà báo có người vừa lưu", await co(lan, "Có người khác vừa lưu thay đổi. Hãy tải lại trang để xem trước khi lưu."));
+  await lan.goto(`/tai-lieu/${TAMUNG}`);
+  chk("Tên mới còn nguyên", (await h1(lan)) === "Quy trình tạm ứng, tên quản trị viên đặt");
+  await lan.goto(`/tai-lieu/${TAMUNG}/sua`);
+  chk("Không có gì chờ xuất bản thì không hiện nhãn chờ", await khong(lan, "Có thay đổi chưa xuất bản"));
+  await lan.getByLabel("Tên tài liệu").fill(tenCu);
+  await lan.getByRole("button", { name: /^Thông báo: / }).click();
+  await hop(lan).getByLabel("Phòng Tài chính").first().check();
+  await hop(lan).getByRole("button", { name: /^Xong/ }).click();
+  await nut(lan, "Lưu và xuất bản").click();
+  await lan.waitForURL((u) => u.pathname === `/tai-lieu/${TAMUNG}`);
+  await lan.goto(`/tai-lieu/${TAMUNG}/sua`);
+  chk("Xuất bản mà không đổi nội dung vẫn nhớ người nhận vừa chọn", await nut(lan, "Bỏ Phòng Tài chính").first().waitFor().then(() => true, () => false));
+});
+
+await nhom("Trang không còn và yêu cầu lạ", async () => {
+  await mai.goto("/tat-ca?trang=9999");
+  chk("Trang quá lớn thì về trang cuối còn tài liệu", (await co(mai, /\d+ đến \d+ trong \d+ tài liệu/)) && (await khong(mai, "Chưa có tài liệu nào.")));
+  await mai.goto("/tat-ca?trang=9999&q=khong-co-tai-lieu-nay");
+  chk("Lọc không ra gì thì vẫn báo như cũ", await co(mai, "Không tìm thấy tài liệu nào"));
+  const gui = (nguon) => mai.request.post("/api/tep?ma=00000000-0000-4000-8000-000000000001&phan=0&tong=1", { headers: { origin: nguon }, data: Buffer.from("x") }).then((r) => r.status());
+  chk("Gửi file từ trang ngoài hoặc nguồn không rõ thì bị từ chối", (await gui("https://vidu.org")) === 403 && (await gui("null")) === 403);
+  await mai.goto("/tim?q=%25%25");
+  chk("Tìm %% không ra mọi tài liệu", await co(mai, "Chưa tìm thấy tài liệu phù hợp"));
+});
+
+await nhom("Word và Excel sang PDF", async () => {
+  const { default: JSZip } = await import("jszip");
+  const { extractText } = await import("unpdf");
+  const z = new JSZip();
+  z.file("[Content_Types].xml", "<Types/>");
+  z.file("xl/workbook.xml", '<workbook><sheets><sheet name="Lịch" sheetId="1" r:id="r1"/></sheets></workbook>');
+  z.file("xl/_rels/workbook.xml.rels", '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>');
+  z.file("xl/styles.xml", '<styleSheet><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><cellXfs count="4"><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="9"/><xf numFmtId="22"/></cellXfs></styleSheet>');
+  z.file("xl/sharedStrings.xml", "<sst><si><t>Hạn nộp</t></si><si/><si><t>Tỷ lệ → đạt</t></si></sst>");
+  z.file("xl/worksheets/sheet1.xml", `<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>2</v></c><c r="AC1" t="inlineStr"><is><t>Cột thứ 29</t></is></c></row><row r="2"/>
+    <row r="3"><c r="A3" s="1"><v>46385</v></c><c r="B3" s="2"><v>0.055</v></c><c r="C3" s="3"><v>46385.5</v></c><c r="D3"><v>0.30000000000000004</v></c></row></sheetData></worksheet>`);
+  const dang = async (ten, name, buffer) => {
+    await lan.goto("/viec/dang");
+    await lan.getByRole("tab", { name: "Gửi file" }).click();
+    await lan.locator('input[type="file"][accept*=".docx"]').setInputFiles({ name, mimeType: "application/octet-stream", buffer });
+    await lan.getByRole("button", { name: "Chọn file khác" }).waitFor();
+    await lan.getByLabel("Tên tài liệu").fill(ten);
+    await lan.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
+    await lan.getByLabel("Phòng", { exact: true }).selectOption({ label: "Phòng Hành chính" });
+    await lan.getByLabel("Chung", { exact: false }).first().check();
+    const [r] = await Promise.all([lan.waitForResponse((x) => x.url().includes("/api/tep/")), nut(lan, "Lưu và đăng tài liệu").click()]);
+    await lan.locator("[data-trinh-xem=xong]").waitFor();
+    return { id: lan.url().match(/tai-lieu\/([0-9a-f-]{36})/)[1], chu: (await extractText(new Uint8Array(await (await lan.request.get(r.url())).body()), { mergePages: true })).text.replace(/\s+/g, " ") };
+  };
+  const x = await dang("Lịch nộp thử", "lich.xlsx", await z.generateAsync({ type: "nodebuffer" }));
+  chk("Excel: ngày, giờ, phần trăm, số lẻ hiện như trong Excel", ["29/12/2026", "5.5%", "29/12/2026 12:00", "0.3"].every((c) => x.chu.includes(c)) && !x.chu.includes("46385") && !x.chu.includes("0.30000"), x.chu);
+  chk("Excel: ô chữ trống không làm lệch ô khác, cột thứ 29 không mất, có mũi tên", ["Hạn nộp", "Tỷ lệ → đạt", "Cột thứ 29"].every((c) => x.chu.includes(c)), x.chu);
+  await lan.goto("/tim?q=cot+thu+29");
+  chk("Tìm được chữ nằm ở cột xa", await co(lan, "Lịch nộp thử"));
+
+  const w = new JSZip(), p = (c) => `<w:p><w:r><w:t>${c}</w:t></w:r></w:p>`;
+  w.file("[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  w.file("_rels/.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  w.file("word/document.xml", `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:tbl><w:tr><w:tc>${Array.from({ length: 150 }, (_, i) => p(`Việc số ${i + 1}.`)).join("")}</w:tc><w:tc>${p("Dòng trên") + p("Dòng dưới")}</w:tc></w:tr></w:tbl></w:body></w:document>`);
+  const d = await dang("Bảng việc dài thử", "bang.docx", await w.generateAsync({ type: "nodebuffer" }));
+  chk("Word: hàng cao hơn một trang không mất dòng nào", Array.from({ length: 150 }, (_, i) => `Việc số ${i + 1}.`).every((c) => d.chu.includes(c)));
+  chk("Word: hai đoạn trong một ô không dính chữ vào nhau", !d.chu.includes("trênDòng"));
+
+  await lan.goto(`/tai-lieu/${d.id}/nguoi-xem`);
+  await lan.getByLabel("Bảo mật cao").check();
+  await hop(lan).getByLabel("Phòng Hành chính").first().check();
+  await hop(lan).getByRole("button", { name: /^Xong/ }).click();
+  await nut(lan, "Lưu").click();
+  await co(lan, "Đã lưu người được xem");
+  await lan.goto(`/tai-lieu/${d.id}/lich-su`);
+  await nut(lan, "Lấy lại").first().click();
+  await hop(lan).getByRole("button", { name: "Lấy lại", exact: true }).click();
+  chk("Bảo mật cao vẫn lấy lại được bản Word cũ", await co(lan, "Đã đăng phiên bản 3"));
+  await lan.goto(`/tai-lieu/${d.id}`);
+  chk("Bản lấy lại xem được, có phiên xem", (await co(lan, "Phiên xem còn")) && (await lan.locator("[data-trinh-xem=xong]").waitFor().then(() => true, () => false)));
+});
+
 await nhom("Cài app", async () => {
   const c = await b.newContext({ baseURL: G, viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.0.0 Mobile/15E148 Safari/604.1" });
   const i = await c.newPage();

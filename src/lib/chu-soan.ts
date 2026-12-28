@@ -39,6 +39,6 @@ export const lamSach = (html: string) => viet(docChu(html.replaceAll("\0", "")))
 const KHOI = new Set(["p", "h3", "h4", "li", "tr", "td", "th", "br", "table", "ul", "ol"]);
 /** Chữ thuần, để tìm trong nội dung. */
 export function chuThuan(html: string) {
-  const di = (ds: Nut[]): string => ds.map((n) => (n.nodeName === "#text" ? (n as T.TextNode).value : laThe(n) ? di(n.childNodes) + (KHOI.has(n.tagName) ? " " : "") : "")).join("");
+  const di = (ds: Nut[]): string => ds.map((n) => (n.nodeName === "#text" ? (n as T.TextNode).value : laThe(n) ? (KHOI.has(n.tagName) ? ` ${di(n.childNodes)} ` : di(n.childNodes)) : "")).join("");
   return di(docChu(html)).replace(/\s+/g, " ").trim();
 }

@@ -16,6 +16,7 @@ Mục lục đầy đủ: [docs/ban-giao/README.md](docs/ban-giao/README.md). Đ
 | Trang, nút, luồng gọi máy chủ | [04-kien-truc.md](docs/ban-giao/04-kien-truc.md), [06-giao-dien.md](docs/ban-giao/06-giao-dien.md) |
 | Bảng, hàm SQL, dữ liệu mẫu | [05-database.md](docs/ban-giao/05-database.md) |
 | Chạy, kiểm thử, đưa lên mạng, sự cố | [07-kiem-thu-va-van-hanh.md](docs/ban-giao/07-kiem-thu-va-van-hanh.md) |
+| Test case, dữ liệu thử, hiệu năng | [10-test-case.md](docs/ban-giao/10-test-case.md) |
 | Chọn việc tiếp theo | [08-viec-con-mo.md](docs/ban-giao/08-viec-con-mo.md) |
 
 Nếu có thư mục `tai-lieu-rieng/` thì đọc `tai-lieu-rieng/BAT-DAU.md` ngay sau file này. Thư mục đó chứa đặc tả đầy đủ, bản vẽ từng màn và lời gốc của chủ dự án. Nó không nằm trên GitHub và không được đưa lên.
@@ -45,7 +46,7 @@ Nếu có thư mục `tai-lieu-rieng/` thì đọc `tai-lieu-rieng/BAT-DAU.md` n
 
 ## Quy tắc kỹ thuật
 
-- **Database đang chạy:** chỉ thêm file mới `sql/cap-nhat/NNN_ten.sql` với số kế tiếp (hiện đã có 001 đến 003). Không sửa `sql/00_rieng.sql`, `sql/02_luoc_do.sql` hay file cập nhật đã đưa lên mạng.
+- **Database đang chạy:** chỉ thêm file mới `sql/cap-nhat/NNN_ten.sql` với số kế tiếp (hiện đã có 001 đến 005). Không sửa `sql/00_rieng.sql`, `sql/02_luoc_do.sql` hay file cập nhật đã đưa lên mạng.
 - **Đọc** qua chính sách từng dòng (RLS). **Ghi** chỉ qua hàm `security definer` tự kiểm tra quyền. Hàm mới phải thu quyền gọi mặc định rồi cấp lại cho `authenticated`, mẫu ở `05-database.md`.
 - Dùng `voiPhien` cho mọi việc của người dùng. `voiMayChu` bỏ qua RLS, chỉ dành cho đăng nhập, mật khẩu, kho file, dữ liệu mẫu.
 - Thao tác ghi từ giao diện đi qua `lam` hoặc `lamTruoc` trong `src/lib/lam.ts`.
@@ -62,6 +63,7 @@ npm run kiem-chu       # câu tiếng Việt nào thiếu bản tiếng Anh
 npm run test:du-lieu   # quyền và quy tắc trong database
 npm run build && npm run test:app            # bấm thử app bằng trình duyệt
 npm run test:app -- "Nhân sự"                # chỉ một nhóm phép thử
+npm run tao-du-lieu -- --tai-lieu 3000       # dữ liệu giả số lượng lớn, chỉ trên máy
 ```
 
 Trước khi đưa lên `main`: cả bốn phép kiểm tra đều đạt. Đổi quyền hay quy tắc thì thêm phép thử trong `kiem-thu/`. Đẩy lên `main` là thay đổi app người khác đang dùng, nên chỉ làm khi chủ dự án đã đồng ý với thay đổi đó.

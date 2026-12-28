@@ -49,6 +49,7 @@ Các hàm này nằm ở `sql/02_luoc_do.sql`. Vài hàm đã được thay tron
 |---|---|
 | `toi()` | Ai đang gọi. NULL khi phiên hết hạn, tài khoản chưa kích hoạt hoặc đã xóa. Mọi quyền bắt đầu từ đây |
 | `nguoi_xem_duoc(u,t)`, `xem_duoc(t)` | Người này đọc được tài liệu này không |
+| `tai_lieu_toi_xem_duoc()` | Mọi tài liệu tôi đọc được, dùng trong chính sách đọc cho nhanh. Đổi quy tắc xem thì sửa cả hàm này và `nguoi_xem_duoc` |
 | `sua_duoc(t)` | Sửa, xem bản cũ, theo dõi xác nhận |
 | `quyet_nguoi_xem(t)` | Đổi người xem, xem nhật ký mở. Không gồm quản trị viên |
 | `xoa_bai_duoc(t)` | Xóa tài liệu |

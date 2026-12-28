@@ -123,6 +123,7 @@ async function chuanBiSua(phien: Phien, v: MauSua, t: T) {
 }
 async function ghiSua(hoi: Hoi, v: MauSua, { nd, doiGi }: { nd: DaDoc; doiGi: string }) {
   const [phong, nguoi] = dsMa(v.pv === "chung" ? RONG : v.xem);
+  await hoi("select kiem_lan_sua($1,$2)", [v.taiLieu, v.lan]);
   const [r] = await hoi<{ lan: number }>("select luu_sua_doi($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'',$11,$12::uuid[],$13::uuid[],$14,$15) lan",
     [v.taiLieu, v.ban, gon(v.ten, 200), v.loai, v.phong, v.pv, nd.soan, nd.tep, nd.kieu, nd.chu, gon(v.moTa, 500), phong, nguoi, doiGi, v.lan]);
   return r.lan;
@@ -165,7 +166,7 @@ export async function xuatBanSuaDoi(v: MauSua, nhan: NguoiNhan, dongY = ""): Pro
       doiXem = await soNguoiXem(hoi, v.taiLieu);
       if (doiXem && doiXem.ma !== dongY) throw new LoiO("doi-xem", "Xuất bản sẽ đổi người xem.");
       const [s] = await hoi<{ doi: boolean }>("select doi_noi_dung doi from sua_doi where tai_lieu_id=$1", [v.taiLieu]);
-      if (s.doi) await ghiNguoiNhan(hoi, v.taiLieu, nhan);
+      await ghiNguoiNhan(hoi, v.taiLieu, nhan);
       const soan = s.doi && !!c.nd.soan;
       await hoi("select xuat_ban_sua_doi($1,$2,$3,$4,$5)", [v.taiLieu, soan ? tenSoan() : null, soan ? "pdf" : null, soan ? c.nd.chu : null, !nhan.imLang]);
       return { moi: s.doi, ...(await banMoi(hoi, v.taiLieu, nhan.imLang || !s.doi)), luc: new Date().toISOString() };
@@ -178,12 +179,21 @@ async function banMoi(hoi: Hoi, tl: string, imLang: boolean) {
   const [r] = await hoi<{ so: number; nguoi: number }>("select p.so,so_nguoi_bao(d.id) nguoi from tai_lieu d join phien_ban p on p.id=d.ban_hieu_luc_id where d.id=$1", [tl]);
   return { so: r?.so ?? 0, soNguoi: imLang ? 0 : (r?.nguoi ?? 0) };
 }
-export const layLaiBan = async (tl: string, pb: string, banDangThay: string) =>
-  lam(async (hoi) => {
-    canMa(tl, pb, banDangThay);
-    await hoi("select lay_lai_ban($1,$2)", [pb, banDangThay]);
-    return banMoi(hoi, tl, false);
-  });
+/** Tài liệu đang ở mức Bảo mật cao mà bản cũ là Word, Excel thì bản cũ được đổi thành PDF trước khi lấy lại. */
+export async function layLaiBan(tl: string, pb: string, banDangThay: string) {
+  return lamTruoc(
+    async (phien) => {
+      canMa(tl, pb, banDangThay);
+      const [p] = await voiPhien(phien, (hoi) => hoi<{ so: number; file: string }>(
+        "select p.so,p.duong_dan_file file from phien_ban p join tai_lieu d on d.id=p.tai_lieu_id where p.id=$1 and d.id=$2 and sua_duoc(d.id) and d.pham_vi='bao_mat' and p.loai_file<>'pdf'", [pb, tl]));
+      return p ? { so: p.so, nd: await docNoiDung(phien, { kieu: "file", tep: p.file }, "bao_mat", [p.file]) } : null;
+    },
+    async (hoi, c) => {
+      if (c) await hoi("select thay_ban($1,$2,$3,'pdf',$4,$5)", [tl, banDangThay, c.nd.tep, c.nd.chu, `Lấy lại bản ${c.so}`]);
+      else await hoi("select lay_lai_ban($1,$2)", [pb, banDangThay]);
+      return banMoi(hoi, tl, false);
+    });
+}
 
 /** Đổi người xem có hiệu lực ngay. File Word, Excel chuyển sang Bảo mật cao thì được đổi thành PDF trong cùng một lần. */
 export async function doiNguoiXem(tl: string, pv: PhamVi, xem: Chon) {

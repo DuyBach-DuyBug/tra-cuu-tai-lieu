@@ -129,7 +129,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
       </section>
     );
 
-  const coCho = luu.lan > 0 || !!sua?.luuLuc;
+  const coCho = !!luu.luc;
   const nutTab = (k: "soan" | "file", c: string) => (
     <button type="button" role="tab" id={`tab-${k}`} aria-selected={the === k} aria-controls={`o-${k}`} onClick={() => the !== k && (datThe(k), sua1({}, true))} className={`min-h-11 rounded-lg font-semibold ${the === k ? "bg-white text-nhan shadow-sm" : ""}`}>{c}</button>
   );

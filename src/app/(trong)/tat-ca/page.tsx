@@ -17,7 +17,7 @@ export default async function TatCa({ searchParams }: PageProps<"/tat-ca">) {
   return (
     <div className="grid gap-5">
       <DauTrang ten={t("Tất cả tài liệu")} t={t} />
-      <DanhSachTaiLieu {...kq} loc={loc} goc="/tat-ca" tu="tat-ca" t={t} nn={nn} />
+      <DanhSachTaiLieu ds={kq.ds} tong={kq.tong} phong={kq.phong} loai={kq.loai} loc={{ ...loc, trang: kq.trang }} goc="/tat-ca" tu="tat-ca" t={t} nn={nn} />
     </div>
   );
 }

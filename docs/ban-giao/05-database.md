@@ -34,10 +34,12 @@ Sơ đồ: [so-do-database.png](so-do-database.png). Tổng 31 bảng: 26 bảng
 | `001_chi_muc_va_nhat_ky_tai.sql` | Chỉ mục, `ghi_luot_tai` |
 | `002_ban_giao.sql` | Bàn giao khi rời phòng, thay `tam_giao`, `xoa_thanh_vien` và các hàm duyệt |
 | `003_thong_bao_da_doc.sql` | `doc_tin`, `doc_tin_cua`, thay `xoa_bai`, `xac_nhan_dang_lai` |
+| `004_sua_loi_ra_soat.sql` | Cột `tai_lieu.lan_sua`, `sua_boi`, hàm `kiem_lan_sua` để hai người không ghi đè nhau. Sửa đổi vai trò, khôi phục phòng, tìm kiếm |
+| `005_hieu_nang.sql` | `tai_lieu_toi_xem_duoc`: lập danh sách tài liệu xem được một lần cho mỗi câu hỏi, thay chính sách đọc của `tai_lieu` |
 
 ## Đổi database đang chạy
 
-1. Thêm `sql/cap-nhat/004_ten_viec.sql`. Tên phải khớp `NNN_chu_so_gach_duoi.sql`, nếu không app bỏ qua file.
+1. Thêm `sql/cap-nhat/006_ten_viec.sql`. Tên phải khớp `NNN_chu_so_gach_duoi.sql`, nếu không app bỏ qua file.
 2. Viết sao cho dữ liệu đang có vẫn đúng. App cũ còn chạy trong lúc triển khai, nên tránh xóa cột hoặc đổi tên cột trong cùng một lần.
 3. Thay hàm bằng `create or replace` với đúng kiểu tham số và kiểu trả về. `create or replace` giữ quyền gọi cũ.
 4. Hàm mới theo mẫu dưới.
