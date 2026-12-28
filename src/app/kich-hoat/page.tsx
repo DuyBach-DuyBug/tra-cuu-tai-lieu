@@ -20,7 +20,7 @@ export default async function KichHoat() {
       <div><h1>{t("Chào {ten}", { ten: h.ten })}</h1><p className="phu mt-1">{t("Kiểm tra thông tin, rồi đặt mật khẩu của riêng bạn.")}</p></div>
       <dl className="the divide-y divide-vien">
         {[[t("Họ tên"), h.ten], [t("Tên đăng nhập"), h.ten_dang_nhap], ...phong.map((g) => [g.ten, g.vai])].map(([a, b]) => (
-          <div key={a} className="flex justify-between gap-4 px-4 py-3"><dt className="text-phu">{a}</dt><dd className="text-right font-semibold [overflow-wrap:anywhere]">{b}</dd></div>
+          <div key={a} className="flex justify-between gap-4 px-4 py-3"><dt className="max-w-[60%] shrink-0 text-phu">{a}</dt><dd className="text-right font-semibold [overflow-wrap:anywhere]">{b}</dd></div>
         ))}
       </dl>
       <FormKichHoat />
