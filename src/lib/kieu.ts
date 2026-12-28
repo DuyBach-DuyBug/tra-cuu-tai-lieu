@@ -18,6 +18,8 @@ export const MAU: Record<MauPhong, [ten: string, ma: string]> = {
 };
 export const mauPhong = (m: string | null | undefined) => MAU[(m ?? "xam") as MauPhong]?.[1] ?? MAU.xam[1];
 export const FILE_TOI_DA = 10 * 1024 * 1024;
+/** Độ dài chữ viết trong app gửi được một lần, tính cả ảnh đã chèn. Máy chủ nhận tối đa 4 MB. */
+export const SOAN_TOI_DA = 3_500_000;
 export const MOI_TRANG = 12;
 
 const laUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

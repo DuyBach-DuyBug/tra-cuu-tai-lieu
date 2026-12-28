@@ -3,7 +3,7 @@ import { chuThuan, lamSach } from "./chu-soan";
 import { layChu, nhanLoai } from "./chu-trong-file";
 import { type Hoi, type Phien, voiPhien } from "./csdl";
 import { banPdf, docFile, giuFile, laFileCuaToi, tenSoan } from "./kho-file";
-import type { Chon, DoiXem, KetQua, LoaiFile, PhamVi } from "./kieu";
+import { type Chon, type DoiXem, type KetQua, type LoaiFile, type PhamVi, SOAN_TOI_DA } from "./kieu";
 import { canMa, coChu, lam, lamTruoc, LoiO } from "./lam";
 import type { T } from "./ngon-ngu";
 
@@ -39,8 +39,9 @@ const KHONG_CO: DaDoc = { soan: null, tep: null, kieu: null, chu: "" };
 async function docNoiDung(phien: Phien, nd: NoiDung | null, pv: PhamVi | null, choPhep: string[] = []): Promise<DaDoc> {
   if (!nd) return KHONG_CO;
   if (nd.kieu === "soan") {
-    const soan = lamSach(String(nd.html).slice(0, 3_500_000));
-    if (soan.length > 3_000_000) throw new LoiO("noi-dung", "Nội dung quá dài. Hãy bớt ảnh, hoặc gửi file.");
+    // Kiểm trước khi lọc: cắt bớt rồi mới lọc thì ảnh và chữ ở cuối mất mà không ai biết
+    const tho = String(nd.html), soan = tho.length > SOAN_TOI_DA ? "" : lamSach(tho);
+    if (tho.length > SOAN_TOI_DA || soan.length > 3_000_000) throw new LoiO("noi-dung", "Nội dung quá dài. Hãy bớt ảnh, hoặc gửi file.");
     return chuThuan(soan) || soan.includes("<img") ? { soan, tep: null, kieu: null, chu: chuThuan(soan).slice(0, 400_000) } : KHONG_CO;
   }
   if (!choPhep.includes(nd.tep) && !(await laFileCuaToi(phien.sub, nd.tep))) throw new Error("FILE_MAT");

@@ -3,7 +3,7 @@ import Link from "@/thanh-phan/lien-ket";
 import { maMoi } from "@/lib/ma-moi";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { type Chon, type DoiXem, type KetQua, type PhamVi, TEN_PHAM_VI } from "@/lib/kieu";
+import { type Chon, type DoiXem, type KetQua, type PhamVi, SOAN_TOI_DA, TEN_PHAM_VI } from "@/lib/kieu";
 import { gio, ngayGio } from "@/lib/ngay";
 import { tenLoai } from "@/lib/ngon-ngu";
 import { boSuaDoi, dangTaiLieu, luuNhap, luuSuaDoi, type MauDang, themLoai, timTrungTen, xuatBanSuaDoi } from "@/lib/thao-tac";
@@ -131,8 +131,15 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   };
   const mauSua = () => ({ ...nhanh, taiLieu: sua!.id, ban: sua!.ban, lan: luu.lan, doiNoiDung: doiND, doiGi });
 
+  /** Quá dài thì máy chủ từ chối cả lần gửi và app chỉ báo được là lỗi mạng, nên kiểm trước ở đây. */
+  const quaDai = () => {
+    const dai = the === "soan" && v.soan.length > SOAN_TOI_DA;
+    if (dai) hong({ ok: false, ma: "noi-dung", loi: t("Nội dung quá dài. Hãy bớt ảnh, hoặc gửi file.") });
+    return dai;
+  };
   const luuTam = () => {
     datLoi(null);
+    if (quaDai()) return;
     if (sua) {
       if (thieu(false)) return;
       return lam(() => luuSuaDoi(mauSua(), nhan), (kq) => (kq.ok ? (datLuu(kq), datDoi(false), datDoiND(doiND), datTheGoc(the), baoXong(t("Đã lưu thay đổi"))) : hong(kq)));
@@ -150,7 +157,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   };
   const gui = (dongY?: string) => {
     datLoi(null);
-    if (thieu(true)) return;
+    if (thieu(true) || quaDai()) return;
     if (!sua) return lam(() => dangTaiLieu({ ...nhanh, nhap: nhapId, lan: lanDang.current }), (kq) => (kq.ok ? roi(`/tai-lieu/${kq.id}?tu=viec`, t("Đã đăng tài liệu")) : hong(kq)));
     lam(() => xuatBanSuaDoi(mauSua(), nhan, dongY), (kq) => {
       if (!kq.ok && kq.doiXem) return datDoiXem(kq.doiXem);
