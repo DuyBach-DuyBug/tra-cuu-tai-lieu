@@ -82,7 +82,7 @@ export async function dangTaiLieu(v: MauDang & { nhap: string | null; lan: strin
     async (hoi, nd) => {
       const [phong, nguoi] = dsMa(v.pv === "chung" ? RONG : v.xem), tep = nd.tep ?? `soan-${v.lan.toLowerCase()}.pdf`;
       await hoi("select pg_advisory_xact_lock(hashtext($1))", [tep]);
-      const [co] = await hoi<{ id: string }>(`select d.id from phien_ban p join tai_lieu d on d.id=p.tai_lieu_id where p.duong_dan_file=$1 and p.so=1 and p.nguoi_dang=toi() and d.ten=$2 and d.phong_id=$3 and d.pham_vi=$4 and d.loai=$5 and d.mo_ta=$6
+      const [co] = await hoi<{ id: string }>(`select d.id from phien_ban p join tai_lieu d on d.id=p.tai_lieu_id where p.duong_dan_file=$1 and p.so=1 and p.nguoi_dang=toi() and d.ten=$2 and d.phong_id=$3 and d.pham_vi=$4 and d.loai=$5 and d.tu_khoa=$6
          and array(select phong_id from duoc_xem where tai_lieu_id=d.id and phong_id is not null order by 1)=array(select distinct x from unnest($7::uuid[]) x order by 1)
          and array(select nguoi_id from duoc_xem where tai_lieu_id=d.id and nguoi_id is not null order by 1)=array(select distinct x from unnest($8::uuid[]) x order by 1)`, [tep, gon(v.ten, 200), v.phong, v.pv, v.loai, gon(v.moTa, 500), phong, nguoi]);
       if (co) return co;

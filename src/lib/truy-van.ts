@@ -4,6 +4,9 @@ import { type Hoi, voiPhien } from "./csdl";
 import { dungMa, type LoaiFile, type LoaiPhong, type PhamVi } from "./kieu";
 import { canNguoi, type NguoiDung } from "./phien";
 
+/** Ô "Mô tả ngắn và từ khóa" lưu vào cột tu_khoa. Tài liệu có sẵn chữ ở cột mo_ta thì gộp lại để không mất khi sửa. */
+export const moTaVaTuKhoa = (x: { mo_ta: string; tu_khoa: string }) => [x.mo_ta, x.tu_khoa].filter(Boolean).join(" ");
+
 /** Một dòng tài liệu cho khối tài liệu. Phòng riêng tư mà người xem không ở trong thì phong và mau trống. */
 export type DongTaiLieu = {
   id: string; ten: string; nguoi_viet: string; phong_id: string | null; phong: string | null; mau: string | null; loai: string; pham_vi: PhamVi; phong_xem: string[]; so: number; ngay: Date;

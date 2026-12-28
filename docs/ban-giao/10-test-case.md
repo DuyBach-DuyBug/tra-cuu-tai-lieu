@@ -7,7 +7,7 @@
 | Phép kiểm tra | Kết quả |
 |---|---|
 | Quyền và quy tắc trong database | 405 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
-| Bấm thử app bằng Chromium | 324 đạt, 0 hỏng |
+| Bấm thử app bằng Chromium | 327 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -71,6 +71,7 @@
 | L51 | Mở app bằng địa chỉ mạng nội bộ (http) thì form Đăng và Sửa không mở được | Thử bằng tay |
 | L52 | Nhiều người mở lần đầu cùng một tài liệu Word, Excel thì app dựng PDF nhiều lần. Nay chờ chung một lần | Thử bằng tay |
 | L53 | Bảng quản trị tiếng Anh trên điện thoại: chữ Departments gãy giữa từ. Thẻ xóa phòng đếm thiếu người chưa kích hoạt | Thử bằng tay |
+| L54 | Chữ ở ô Mô tả ngắn và từ khóa không hiện lại khi mở form Sửa hoặc bản nháp, lưu lần sau thì mất | `npm run test:app -- "Form đã mở từ trước"` |
 
 ## Bảng test case
 

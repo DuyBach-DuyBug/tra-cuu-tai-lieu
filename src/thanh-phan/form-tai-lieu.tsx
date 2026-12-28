@@ -56,17 +56,19 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   // Nút quay lại của trình duyệt rời trang trước khi app kịp hỏi, nên khi bắt đầu có thay đổi thì thêm một bước đệm cùng địa chỉ
   const dem = useRef(false);
   const coDoi = useRef(doi);
+  const diaChi = useRef("");   // địa chỉ đang mở, có thể vừa thêm mã bản nháp
   useEffect(() => {
     coDoi.current = doi;
     if (doi && !dem.current && !daRoi.current) {
-      history.pushState(history.state, "", location.href);
+      diaChi.current = location.href;
+      history.pushState(history.state, "", diaChi.current);
       dem.current = true;
     }
   }, [doi]);
   useEffect(() => {
     const lui = () => {
       if (!dem.current || daRoi.current || location.hash) return;
-      if (coDoi.current && !confirm(t("Bạn có thay đổi chưa lưu. Rời trang này?"))) return history.pushState(history.state, "", location.href);
+      if (coDoi.current && !confirm(t("Bạn có thay đổi chưa lưu. Rời trang này?"))) return history.pushState(history.state, "", diaChi.current);
       dem.current = false;
       daRoi.current = true;
       history.back();
@@ -143,6 +145,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
       datTheGoc(the);
       baoXong(t("Đã lưu bản nháp"));
       history.replaceState(null, "", `/viec/dang?nhap=${kq.id}`);
+      diaChi.current = location.href;
     });
   };
   const gui = (dongY?: string) => {
