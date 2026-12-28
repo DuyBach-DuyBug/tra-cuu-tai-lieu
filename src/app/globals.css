@@ -78,6 +78,7 @@
   /* Tên và câu do người dùng viết: chữ dài không có dấu cách thì xuống dòng, không đẩy bảng ra ngoài màn hình */
   .bang tbody :is(th, .cau-dai) { min-width: 120px; overflow-wrap: anywhere; }
   @media (min-width: 1152px) { .bang tbody tr:hover > * { background: #f7faf8; } .bang tbody tr { height: 64px; } }
+  @media (min-width: 1440px) { .bang .nhan:not(.text-muc) { white-space: nowrap; } }
   @media (min-width: 1152px) and (max-width: 1439px) { .bang :is(thead, tbody) :is(td, th) { padding-inline: 9px; } }
   @media (max-width: 1151px) {
     .bang thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

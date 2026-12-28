@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { type Hoi, voiMayChu, voiPhien } from "./csdl";
 import { dungMa, type KetQua, type LoaiPhong, type MauPhong, TEN_GIOI_TINH, TEN_VAI_TRO, type TrangThai, type VaiTro } from "./kieu";
-import { canMa, lam, lamTruoc, LoiO } from "./lam";
+import { canMa, coChu, lam, lamTruoc, LoiO } from "./lam";
 import { baoLoi, dichLoi } from "./loi";
 import { bamMatKhau, dungMatKhau, matKhauTam } from "./mat-khau";
 import type { NgonNgu } from "./ngon-ngu";
@@ -13,7 +13,11 @@ import { layNgonNgu, layT, nhoNgonNgu } from "./ngon-ngu-may-chu";
 import { canNguoiCho, docPhien, ghiCookie } from "./phien";
 
 const SAI = "Tên đăng nhập hoặc mật khẩu chưa đúng.";
-const trongApp = (tiep: string) => (/^\/(?![/\\])/.test(tiep) && !tiep.startsWith("/dang-nhap") ? tiep : "/");
+/** Chỉ nhận đường dẫn trong app. Trình duyệt bỏ qua ký tự tab và xuống dòng, coi \\ như /, nên phải đọc địa chỉ đúng cách trình duyệt đọc rồi mới so. */
+const trongApp = (tiep: string) => {
+  const goc = "http://trong-app", u = tiep.startsWith("/") && URL.canParse(tiep, goc) ? new URL(tiep, goc) : null;
+  return u?.origin === goc && !u.pathname.startsWith("//") && !u.pathname.startsWith("/dang-nhap") ? `${u.pathname}${u.search}` : "/";
+};
 const DA_CHON = "ngon_ngu_vua_chon";
 
 export async function dangNhap(_: { loi: string; ten: string }, form: FormData): Promise<{ loi: string; ten: string }> {
@@ -25,7 +29,11 @@ export async function dangNhap(_: { loi: string; ten: string }, form: FormData):
   let tk: { cho: number; n?: { id: string; mk: string | null; tt: TrangThai; het: boolean; nn: NgonNgu } };
   try {
     tk = await voiMayChu(async (hoi) => {
+      // Tính là một lần sai ngay từ đầu, đúng thì xóa ở dưới. Nhờ vậy gửi nhiều mật khẩu cùng một lúc vẫn chỉ thử được năm lần
+      await hoi("select pg_advisory_xact_lock(hashtext('dang-nhap:'||$1))", [ten]);
       const [{ cho }] = await hoi<{ cho: number }>("select cho_dang_nhap($1) cho", [ten]);
+      if (cho > 0) return { cho };
+      await hoi("select ghi_dang_nhap($1,false)", [ten]);
       const [n] = await hoi<NonNullable<typeof tk.n>>(
         `select n.id,u.mat_khau mk,n.trang_thai tt,n.ngon_ngu nn,n.trang_thai='cho_xac_nhan' and coalesce(n.han_mk_tam,'-infinity')<now() het
          from nguoi_dung n join rieng.tai_khoan u on u.id=n.id where n.ten_dang_nhap=$1`, [ten]);
@@ -42,7 +50,7 @@ export async function dangNhap(_: { loi: string; ten: string }, form: FormData):
   if (tk.cho > 0) return { loi: t("Bạn đã nhập sai nhiều lần. Hãy thử lại sau {giay} giây.", { giay: tk.cho }), ten };
 
   const dung = ((await dungMatKhau(mk, tk.n?.mk)) || (mk !== mk.trim() && (await dungMatKhau(mk.trim(), tk.n?.mk)))) && tk.n?.tt !== "da_xoa";
-  await voiMayChu((hoi) => hoi("select ghi_dang_nhap($1,$2)", [ten, dung]));
+  if (dung) await voiMayChu((hoi) => hoi("select ghi_dang_nhap($1,true)", [ten]));
   if (!dung || !tk.n) return { loi: t(SAI), ten };
   if (tk.n.het) return { loi: t("Mật khẩu tạm đã hết hạn. Hãy nhờ Phòng Nhân sự cấp lại."), ten };
 
@@ -92,7 +100,7 @@ export async function baoHoSoSai(noiDung: string): Promise<KetQua> {
 export async function datMatKhau(moi: string, lai: string): Promise<KetQua> {
   const phien = await canNguoiCho();
   const t = await layT();
-  if (moi.length < 8) return baoLoi(t, "NGAN", "Mật khẩu cần từ 8 ký tự.");
+  if (moi.trim().length < 8) return baoLoi(t, "NGAN", "Mật khẩu cần từ 8 ký tự.");
   if (moi.length > 64) return baoLoi(t, "DAI", "Mật khẩu dài tối đa 64 ký tự.");
   if (moi !== lai) return baoLoi(t, "KHAC", "Hai ô mật khẩu chưa giống nhau.");
   try {
@@ -102,6 +110,8 @@ export async function datMatKhau(moi: string, lai: string): Promise<KetQua> {
       if (await dungMatKhau(moi, u?.mk)) throw new LoiO("TRUNG", "Mật khẩu mới phải khác mật khẩu tạm.");
       await hoi("select kich_hoat($1)", [phien.sub]);
       await hoi("update rieng.tai_khoan set mat_khau=$2 where id=$1", [phien.sub, bam]);
+      // Máy khác đã vào bằng mật khẩu tạm thì bị đăng xuất, kể cả máy của người cấp mật khẩu
+      await hoi("update phien_dang_nhap set dong_luc=now() where nguoi_id=$1 and id<>$2 and dong_luc is null", [phien.sub, phien.sid]);
     });
     const nn = await layNgonNgu();
     if (nn !== "vi") await voiPhien(phien, (hoi) => hoi("select dat_ngon_ngu($1)", [nn]));
@@ -134,7 +144,7 @@ const kiemVai = (q: VaiPhong[]) => {
   if (!q.every((x) => dungMa(x.phong) && Object.hasOwn(TEN_VAI_TRO, x.vaiTro)) || new Set(q.map((x) => x.phong)).size !== q.length) throw new Error("THIEU_THONG_TIN");
 };
 const kiemTen = (ten: string) => {
-  if (!ten.trim()) throw new LoiO("ten", "Bạn chưa nhập họ tên");
+  if (!coChu(ten)) throw new LoiO("ten", "Bạn chưa nhập họ tên");
   if (ten.trim().length > 100) throw new LoiO("ten", "Họ tên dài tối đa 100 ký tự");
 };
 const datMk = async (u: string, mk: string) => {
@@ -164,21 +174,23 @@ export async function taoTaiKhoan(v: { ten: string; tenDangNhap: string; vai: Va
   return kq;
 }
 
-export const luuTaiKhoan = async (u: string, v: { ten: string; vai: VaiPhong[]; quanTri: boolean | null }) =>
+type MauTaiKhoan = { ten: string; vai: VaiPhong[]; quanTri: boolean | null };
+/** `goc` là thông tin lúc mở form. Chỉ ghi những gì người sửa đã đổi, để không xóa mất thay đổi người khác vừa lưu trong lúc form đang mở. */
+export const luuTaiKhoan = async (u: string, v: MauTaiKhoan, goc: MauTaiKhoan) =>
   lam(async (hoi) => {
     canMa(u);
     kiemTen(v.ten);
     const [n] = await hoi<{ ten: string; qt: boolean }>("select ten,la_quan_tri qt from nguoi_dung where id=$1", [u]);
     if (!n) throw new Error("KHONG_TIM_THAY");
     if (!(v.quanTri ?? n.qt)) kiemVai(v.vai);
-    if (n.ten !== v.ten.trim()) await hoi("select sua_ten($1,$2)", [u, v.ten]);
-    if (v.quanTri !== null && v.quanTri !== n.qt) await hoi("select dat_quan_tri($1,$2)", [u, v.quanTri]);
+    if (goc.ten !== v.ten && n.ten !== v.ten.trim()) await hoi("select sua_ten($1,$2)", [u, v.ten]);
+    if (v.quanTri !== null && v.quanTri !== goc.quanTri && v.quanTri !== n.qt) await hoi("select dat_quan_tri($1,$2)", [u, v.quanTri]);
     const cu = await hoi<{ phong_id: string; vai_tro: VaiTro }>("select m.phong_id,m.vai_tro from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=$1", [u]);
     let choDuyet = false;
     // Thêm phòng mới trước rồi mới bỏ phòng cũ, để người này không có lúc nào đứng ngoài mọi phòng
     for (const q of v.vai)
-      if (!cu.some((c) => c.phong_id === q.phong && c.vai_tro === q.vaiTro)) choDuyet = (await hoi<{ k: string }>("select dat_vai_tro($1,$2,$3) k", [u, q.phong, q.vaiTro]))[0].k === "cho_duyet" || choDuyet;
-    for (const c of cu) if (!v.vai.some((q) => q.phong === c.phong_id)) await hoi("select dat_vai_tro($1,$2,null)", [u, c.phong_id]);
+      if (!goc.vai.some((c) => c.phong === q.phong && c.vaiTro === q.vaiTro) && !cu.some((c) => c.phong_id === q.phong && c.vai_tro === q.vaiTro)) choDuyet = (await hoi<{ k: string }>("select dat_vai_tro($1,$2,$3) k", [u, q.phong, q.vaiTro]))[0].k === "cho_duyet" || choDuyet;
+    for (const c of cu) if (goc.vai.some((q) => q.phong === c.phong_id) && !v.vai.some((q) => q.phong === c.phong_id)) await hoi("select dat_vai_tro($1,$2,null)", [u, c.phong_id]);
     await hoi("select xu_ly_ho_so_sai($1)", [u]);
     return { choDuyet };
   });
@@ -200,7 +212,7 @@ export const banGiao = async (u: string, phong: string, nhan: string) =>
 
 export type MauPhongMoi = { ten: string; loai: LoaiPhong; mau: MauPhong; rieng: boolean; truong: string };
 const kiemPhong = (v: MauPhongMoi) => {
-  if (!v.ten.trim()) throw new LoiO("ten", "Bạn chưa nhập tên phòng");
+  if (!coChu(v.ten)) throw new LoiO("ten", "Bạn chưa nhập tên phòng");
   if (v.ten.trim().length > 100) throw new LoiO("ten", "Tên phòng dài tối đa 100 ký tự");
 };
 const datTruong = async (hoi: Hoi, phong: string, truong: string) => {
@@ -214,12 +226,16 @@ export const themPhong = async (v: MauPhongMoi) =>
     const [r] = await hoi<{ id: string }>("select them_phong($1,$2,$3,$4) id", [v.ten, v.loai, v.mau, v.rieng]);
     return { ...r, choDuyet: await datTruong(hoi, r.id, v.truong) };
   });
-export const suaPhong = async (id: string, v: MauPhongMoi, doiTruong: boolean) =>
+/** `goc` là thông tin lúc mở form. Ô nào người sửa không đổi thì giữ đúng giá trị hiện nay trong database. */
+export const suaPhong = async (id: string, v: MauPhongMoi, goc: MauPhongMoi) =>
   lam(async (hoi) => {
     canMa(id);
     kiemPhong(v);
-    await hoi("select sua_phong($1,$2,$3,$4,$5)", [id, v.ten, v.loai, v.mau, v.rieng]);
-    return { choDuyet: doiTruong ? await datTruong(hoi, id, v.truong) : false };
+    const [nay] = await hoi<{ ten: string; loai: LoaiPhong; mau: MauPhong }>("select ten,loai,mau from phong where id=$1 and xoa_luc is null", [id]);
+    if (!nay) throw new Error("KHONG_TIM_THAY");
+    const moi = <K extends "ten" | "loai" | "mau">(o: K) => (v[o] === goc[o] ? nay[o] : v[o]);
+    await hoi("select sua_phong($1,$2,$3,$4,$5)", [id, moi("ten"), moi("loai"), moi("mau"), v.rieng === goc.rieng ? null : v.rieng]);
+    return { choDuyet: v.truong !== goc.truong ? await datTruong(hoi, id, v.truong) : false };
   });
 export const xoaPhong = async (id: string, lyDo: string) =>
   lam(async (hoi) => (canMa(id), { cho: !!(await hoi<{ d: string | null }>("select xoa_phong($1,$2) d", [id, lyDo.slice(0, 300)]))[0].d }));

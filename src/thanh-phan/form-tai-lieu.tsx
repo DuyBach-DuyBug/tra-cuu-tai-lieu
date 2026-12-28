@@ -48,6 +48,8 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   const [xong, datXong] = useState<{ so: number; soNguoi: number; luc: string } | null>(null);
   const [doiXem, datDoiXem] = useState<DoiXem | null>(null);
   const daRoi = useRef(false);
+  const lanDang = useRef("");
+  useEffect(() => void (lanDang.current = crypto.randomUUID()), [v]);   // đổi gì trong form thì là một lần đăng khác
 
   // Nhắc trước khi đóng trang, hoặc bấm sang trang khác trong app, lúc còn thay đổi chưa lưu
   useEffect(() => {
@@ -119,7 +121,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   const gui = (dongY?: string) => {
     datLoi(null);
     if (thieu(true)) return;
-    if (!sua) return lam(() => dangTaiLieu({ ...nhanh, nhap: nhapId }), (kq) => (kq.ok ? roi(`/tai-lieu/${kq.id}?tu=viec`, t("Đã đăng tài liệu")) : hong(kq)));
+    if (!sua) return lam(() => dangTaiLieu({ ...nhanh, nhap: nhapId, lan: lanDang.current }), (kq) => (kq.ok ? roi(`/tai-lieu/${kq.id}?tu=viec`, t("Đã đăng tài liệu")) : hong(kq)));
     lam(() => xuatBanSuaDoi(mauSua(), nhan, dongY), (kq) => {
       if (!kq.ok && kq.doiXem) return datDoiXem(kq.doiXem);
       datDoiXem(null);

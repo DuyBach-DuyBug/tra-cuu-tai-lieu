@@ -16,6 +16,7 @@ export function FormPhong({ id, goc, nguoi, duyet, them, homNay }: P) {
   const t = useT();
   const duong = useRouter();
   const { dang, lam } = useLam();
+  const [cu] = useState(goc);
   const [v, dat] = useState(goc);
   const [loi, datLoi] = useState<{ ma: string; loi: string } | null>(null);
   const doi = (x: Partial<MauPhongMoi>) => (dat({ ...v, ...x }), datLoi(null));
@@ -25,7 +26,7 @@ export function FormPhong({ id, goc, nguoi, duyet, them, homNay }: P) {
   return (
     <form noValidate className="grid gap-5" onSubmit={(e) => {
       e.preventDefault();
-      lam(() => (id ? suaPhong(id, v, v.truong !== goc.truong) : themPhong(v)), (kq) => {
+      lam(() => (id ? suaPhong(id, v, cu) : themPhong(v)), (kq) => {
         if (!kq.ok) {
           datLoi(kq);
           if (laLoiTen(kq.ma)) veO("ten");

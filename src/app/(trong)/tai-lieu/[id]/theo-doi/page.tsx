@@ -3,7 +3,7 @@ import { gio, ngay } from "@/lib/ngay";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { nhacXacNhan } from "@/lib/thao-tac";
 import { tieuDe } from "@/lib/tieu-de";
-import { canTaiLieu } from "@/lib/truy-van";
+import { canTaiLieu, xepTen } from "@/lib/truy-van";
 import { DauTrang, NhanPhong, Trong } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutViec } from "@/thanh-phan/nut-viec";
@@ -18,7 +18,7 @@ export default async function TheoDoi({ params, searchParams }: PageProps<"/tai-
     ds: await hoi<{ nguoi_id: string; ten: string; xac_nhan_luc: Date | null; nhac_luc: Date | null; phong: { id: string; ten: string; mau: string; rieng_tu: boolean }[] }>(
       `select x.*,coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu) order by g.ten) from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=x.nguoi_id),'[]') phong from tien_do($1) x`, [id]),
   }));
-  const da = ds.filter((x) => x.xac_nhan_luc), chua = ds.filter((x) => !x.xac_nhan_luc);
+  const da = ds.filter((x) => x.xac_nhan_luc), chua = xepTen(ds.filter((x) => !x.xac_nhan_luc));
   const tab = (dang: boolean, ve: string, c: string) => <Link href={ve} replace scroll={false} aria-current={dang ? "page" : undefined} className={`nut ${dang ? "nut-chinh" : "nut-phu"}`}>{c}</Link>;
   const goc = `/tai-lieu/${id}/theo-doi`;
   return (

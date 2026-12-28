@@ -49,7 +49,7 @@ App chạy cùng một mã ở hai nơi. Có `POSTGRES_URL` hoặc `DATABASE_URL
 
 ## File đính kèm
 
-- Tên `mau-…` là file mẫu đi kèm mã. `soan-…` là tài liệu viết trong app, PDF được dựng khi có người mở. `<mã>.<đuôi>` là file người dùng gửi, nằm ở `rieng.tep`.
+- Tên `mau-…` là file mẫu đi kèm mã. `soan-…` là tài liệu viết trong app, PDF được dựng khi có người mở. `<mã>.<đuôi>` là file người dùng gửi, nằm ở `rieng.tep`. `<mã>-<đuôi>-xem-1.pdf` là bản PDF để xem của file Word, Excel, dựng ở lần mở đầu rồi giữ lại. Đổi cách dựng PDF thì tăng số cuối ở `tenDungSan`.
 - Gửi theo phần 3 MB vì Vercel nhận tối đa 4,5 MB mỗi lần. File gửi lên mà không dùng thì bị dọn sau 1 ngày, vào lần gửi file kế tiếp.
 - `GET /api/tep/[pb]`: không tham số là bản PDF cho trình xem, `?tai` tải file gốc và ghi lượt tải nếu ở mức Giới hạn, `?ma=` bắt buộc với Bảo mật cao, `?kho` xem tài liệu của mình ở mục Đã xóa.
 - Trình xem dùng pdf.js chép vào `public/pdf` bởi `scripts/chuan-bi.mjs`. Thư mục này không nằm trong git.

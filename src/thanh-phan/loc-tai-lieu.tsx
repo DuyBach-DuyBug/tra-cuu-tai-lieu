@@ -21,7 +21,7 @@ export function LocTaiLieu({ goc, q, phong, chonPhong, loai, chonLoai, an }: { g
   );
 }
 export const Chon = ({ ten, nhan, tat, gt, doi, ds }: { ten: string; nhan: string; tat: string; gt: string; doi: () => void; ds: string[][] }) => (
-  <select name={ten} aria-label={nhan} key={gt} defaultValue={gt} onChange={doi} className="o min-w-[140px] flex-1 md:max-w-[240px]">
+  <select name={ten} aria-label={nhan} key={gt} defaultValue={gt} onChange={doi} className="o min-w-[140px] flex-1 max-md:pr-7! max-md:pl-3! max-md:bg-position-[right_8px_center]! md:max-w-[240px]">
     <option value="">{tat}</option>
     {ds.map(([v, c]) => <option key={v} value={v}>{c}</option>)}
   </select>

@@ -1,12 +1,20 @@
 import { notFound } from "next/navigation";
+import { voiPhien } from "@/lib/csdl";
+import { dungMa } from "@/lib/kieu";
 import { gio, ngay } from "@/lib/ngay";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
+import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { canTaiLieu } from "@/lib/truy-van";
 import { DauTrang, Nhan, NhanBaoMat, TieuDeMuc } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 
-export const generateMetadata = () => tieuDe("Nhật ký mở");
+/** Tên trên thanh trình duyệt giống tiêu đề trang. Không được xem trang này thì ghi như cũ. */
+export async function generateMetadata({ params }: PageProps<"/tai-lieu/[id]/nhat-ky">) {
+  const { id } = await params, n = await canNguoi();
+  const [d] = dungMa(id) ? await voiPhien(n.phien, (hoi) => hoi<{ pv: string }>("select pham_vi pv from tai_lieu where id=$1 and quyet_nguoi_xem(id)", [id])) : [];
+  return tieuDe(d?.pv === "gioi_han" ? "Nhật ký tải" : "Nhật ký mở");
+}
 
 export default async function NhatKyMo({ params }: PageProps<"/tai-lieu/[id]/nhat-ky">) {
   const { id } = await params;

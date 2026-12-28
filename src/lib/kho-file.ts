@@ -51,6 +51,19 @@ export async function luuPhan(nguoi: string, ma: string, phan: number, tong: num
   });
 }
 
+/** Tên bản PDF dựng sẵn của một file Word, Excel người dùng gửi lên. Đổi cách dựng PDF thì tăng số ở cuối để dựng lại. */
+const tenDungSan = (ten: string) => ten.replace(".", "-") + "-xem-1.pdf";
+/** Bản PDF để xem trong app. File Word, Excel chỉ dựng một lần rồi giữ lại, vì file dài dựng mất nhiều giây và bắt mọi người cùng chờ. */
+export async function docDeXem(ten: string, loai: LoaiFile, soan: string | null, tieuDe: string): Promise<Buffer> {
+  if (loai === "pdf" || ten.startsWith("mau-")) return fileThanhPdf(await docFile(ten, soan, tieuDe), loai, tieuDe);
+  const san = tenDungSan(ten);
+  const [co] = await voiMayChu((hoi) => hoi<{ b: Uint8Array }>("select noi_dung b from rieng.tep where ten=$1", [san]));
+  if (co) return Buffer.from(co.b);
+  const b = await fileThanhPdf(await docFile(ten), loai);
+  await voiMayChu((hoi) => hoi("insert into rieng.tep(ten,loai,noi_dung,cho) values($1,'pdf',$2,false) on conflict(ten) do nothing", [san, b]));
+  return b;
+}
+
 /** Tài liệu Bảo mật cao chỉ lưu PDF: file Word, Excel được dựng lại thành PDF. */
 export async function banPdf(nguoi: string, ten: string): Promise<string> {
   const b = await docFile(ten);

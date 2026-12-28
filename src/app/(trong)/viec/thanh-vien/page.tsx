@@ -7,6 +7,7 @@ import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { quyetDinh } from "@/lib/thao-tac";
 import { tieuDe } from "@/lib/tieu-de";
+import { xepTen } from "@/lib/truy-van";
 import { DauTrang, Nhan, NhanPhong } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutViec } from "@/thanh-phan/nut-viec";
@@ -29,8 +30,9 @@ export default async function ThanhVien() {
       case when q.id is null then '{}' else array(select u.ten from nguoi_dung u where truong_phong_cua(u.id,n.id)) end truong
      from nguoi_dung n left join nguoi_dung x on x.id=n.nguoi_xoa left join de_nghi_xoa_thanh_vien q on q.nguoi_bi_xoa=n.id and q.trang_thai='cho'
      left join lateral (select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu,'vai_tro',m.vai_tro) order by g.ten) phong,bool_or(g.la_nhan_su) nhan_su,bool_or(m.vai_tro='truong_phong') la_truong
-       from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id) p on true
-     order by exists(select 1 from ho_so_sai h where h.nguoi_id=n.id) desc,n.trang_thai='da_xoa',n.trang_thai='dang_dung',n.ten`));
+       from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id) p on true`));
+  // Người báo sai thông tin lên đầu, rồi người chưa kích hoạt, người đang dùng, người đã xóa
+  xepTen(ds, (u) => (u.sai ? 0 : 4) + (u.tt === "da_xoa" ? 2 : 0) + (u.tt === "dang_dung" ? 1 : 0));
   return (
     <div className="grid gap-5">
       <DauTrang ten={t("Thành viên|nhiều")} t={t} phai={<Link href="/viec/thanh-vien/moi" className="nut nut-chinh">{t("Thêm thành viên")}</Link>}

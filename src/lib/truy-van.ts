@@ -11,6 +11,10 @@ export type DongTaiLieu = {
 export const COT = `d.id,d.ten,n.ten nguoi_viet,g.id phong_id,g.ten phong,g.mau,l.ten loai,d.pham_vi,case when d.pham_vi='chung' then '{}'::text[] else phong_duoc_xem(d.id) end phong_xem,p.so,p.luc ngay`;
 export const TU = `tai_lieu d join phien_ban p on p.id=d.ban_hieu_luc_id join nguoi_dung n on n.id=d.phu_trach_id left join phong g on g.id=d.phong_id join loai_tai_lieu l on l.ma=d.loai`;
 
+/** Xếp theo bảng chữ cái tiếng Việt. Không xếp trong database vì mỗi nơi cài có thể xếp một kiểu, ví dụ Đ đứng sau V. `nhom`: xếp theo số này trước. */
+const CHU_CAI = new Intl.Collator("vi");
+export const xepTen = <X extends { ten: string }>(ds: X[], nhom: (x: X) => number = () => 0) => ds.sort((a, b) => nhom(a) - nhom(b) || CHU_CAI.compare(a.ten, b.ten));
+
 export type Loc = { q?: string; phong?: string; loai?: string; trang?: number };
 /** Danh sách có tìm, lọc và chia trang. Quyền do cơ sở dữ liệu lọc, không lọc ở đây. Trang lớn hơn trang cuối thì trả về trang cuối, `trang` là trang thật sự trả về. */
 export async function danhSach(hoi: Hoi, loc: Loc, moiTrang: number) {
@@ -63,21 +67,22 @@ export async function dsChon(hoi: Hoi): Promise<MucChon[]> {
   const nguoi = await hoi<{ id: string; ten: string; phu: string }>(
     `select n.id,n.ten,coalesce(string_agg(g.ten,', ' order by g.ten),'') phu from nguoi_dung n left join thanh_vien m on m.nguoi_id=n.id left join phong g on g.id=m.phong_id and g.xoa_luc is null
      where n.trang_thai<>'da_xoa' and not n.la_quan_tri group by n.id order by n.ten`);
+  xepTen(nguoi);
   return [...phong.map((g) => ({ loai: "phong" as const, id: g.id, ten: g.ten, phu: "", rieng: g.rieng_tu, mau: g.mau })), ...nguoi.map((n) => ({ loai: "nguoi" as const, ...n }))];
 }
 export const dsLoai = (hoi: Hoi) => hoi<{ ma: string; ten: string }>("select ma,ten from loai_tai_lieu order by array_position(array['quy_trinh','chinh_sach','bieu_mau','huong_dan'],ma),ten");
 
 type Tham = Record<string, string | string[] | undefined>;
-const mot = (x: string | string[] | undefined, dai = 100) => (typeof x === "string" ? x.trim().slice(0, dai) : "");
+const mot = (x: string | string[] | undefined, dai = 100) => (typeof x === "string" ? x.replaceAll("\0", "").trim().slice(0, dai) : "");
 /** Đọc bộ lọc từ địa chỉ trang. Giá trị lạ thì bỏ qua. */
 export const docLoc = (s: Tham) => ({ q: mot(s.q), phong: dungMa(s.phong) ? s.phong : "", loai: mot(s.loai), trang: Math.min(Math.max(1, Math.trunc(Number(mot(s.trang))) || 1), 100_000) });
 /** Người đang dùng app trong một phòng. */
-export const dsNguoiPhong = (hoi: Hoi, phong: string) =>
-  hoi<{ id: string; ten: string }>("select n.id,n.ten from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai='dang_dung' where m.phong_id=$1 order by n.ten", [phong]);
+export const dsNguoiPhong = async (hoi: Hoi, phong: string) =>
+  xepTen(await hoi<{ id: string; ten: string }>("select n.id,n.ten from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai='dang_dung' where m.phong_id=$1", [phong]));
 
 export type CaNhan = { gioi_tinh: string | null; ngay_sinh: string | null; so_dien_thoai: string | null; email: string | null; dia_chi: string | null };
 export const layCaNhan = async (hoi: Hoi): Promise<CaNhan> =>
   (await hoi<CaNhan>("select gioi_tinh,ngay_sinh::text,so_dien_thoai,email,dia_chi from thong_tin_ca_nhan where nguoi_id=toi()"))[0] ?? { gioi_tinh: null, ngay_sinh: null, so_dien_thoai: null, email: null, dia_chi: null };
 /** Người chọn được làm trưởng phòng: đang dùng app, sửa được, không phải tài khoản dùng thử (trừ trưởng phòng hiện tại). */
-export const dsUngVien = (hoi: Hoi, hienTai = "") =>
-  hoi<{ id: string; ten: string }>("select id,ten from nguoi_dung n where trang_thai='dang_dung' and ((not la_mau and not la_quan_tri and sua_duoc_nguoi(id)) or id::text=$1) order by ten", [hienTai]);
+export const dsUngVien = async (hoi: Hoi, hienTai = "") =>
+  xepTen(await hoi<{ id: string; ten: string }>("select id,ten from nguoi_dung n where trang_thai='dang_dung' and ((not la_mau and not la_quan_tri and sua_duoc_nguoi(id)) or id::text=$1)", [hienTai]));

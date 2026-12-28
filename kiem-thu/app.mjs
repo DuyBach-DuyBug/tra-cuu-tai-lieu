@@ -73,6 +73,17 @@ await nhom("Đăng nhập", async () => {
   await nhap(p, "lan");
   await p.waitForURL((u) => u.pathname !== "/dang-nhap");
   chk("Không bị dẫn sang trang ngoài sau khi đăng nhập", ngoai.ok() && p.url().startsWith(G));
+  const q = await may();
+  await q.goto("/dang-nhap?tiep=/%09/vidu.org");
+  await nhap(q, "lan");
+  await q.waitForURL((u) => u.pathname !== "/dang-nhap");
+  chk("Địa chỉ giấu ký tự tab cũng không dẫn ra trang ngoài", q.url().startsWith(G), q.url());
+  const nhieu = await Promise.all(Array.from({ length: 8 }, () => may()));
+  await Promise.all(nhieu.map(async (x) => (await x.goto("/dang-nhap"), await x.getByLabel("Tên đăng nhập").fill("thu.sai"), await x.getByLabel("Mật khẩu", { exact: true }).fill("sai-mat-khau"))));
+  await Promise.all(nhieu.map((x) => nut(x, "Đăng nhập").click()));
+  const cau = await Promise.all(nhieu.map((x) => x.getByText(/chưa đúng\.|nhiều lần/).first().innerText()));
+  chk("Gửi 8 mật khẩu sai cùng lúc thì chỉ 5 lần được thử", cau.filter((c) => c.includes("nhiều lần")).length === 3, cau.join(" | "));
+  await Promise.all(nhieu.map((x) => x.context().close()));
 });
 
 await nhom("Tìm và xem", async () => {
@@ -380,12 +391,18 @@ await nhom("Nhân sự", async () => {
   chk("Nói rõ trưởng phòng cần duyệt", await co(oanh, "Cần trưởng phòng nhân sự duyệt."));
   await nut(oanh, "Lưu").click();
   chk("Lưu thành viên", await co(oanh, "Đã lưu. Vai trò trưởng phòng đang chờ duyệt"));
-  const p = await vao("thu.ly", tam);
+  const p = await vao("thu.ly", tam), khac = await vao("thu.ly", tam);
+  await p.getByLabel("Mật khẩu mới", { exact: true }).fill("        ");
+  await p.getByLabel("Nhập lại mật khẩu mới").fill("        ");
+  await nut(p, "Bắt đầu dùng").click();
+  chk("Mật khẩu toàn dấu cách bị từ chối", await co(p, "Mật khẩu cần từ 8 ký tự."));
   await p.getByLabel("Mật khẩu mới", { exact: true }).fill("matkhaumoi1");
   await p.getByLabel("Nhập lại mật khẩu mới").fill("matkhaumoi1");
   await nut(p, "Bắt đầu dùng").click();
   await p.waitForURL((u) => u.pathname === "/");
   chk("Đặt mật khẩu xong vào được app", await co(p, "Bạn cần tìm gì?"));
+  await khac.goto("/");
+  chk("Máy khác đã vào bằng mật khẩu tạm thì bị đăng xuất", khac.url().includes("/dang-nhap"), khac.url());
   await ha.goto("/thong-bao");
   const the = ha.locator("section > *, li, article").filter({ hasText: "Đặt Lý Thử làm trưởng phòng?" }).last();
   await nut(the, "Đồng ý").click();
@@ -565,6 +582,69 @@ await nhom("Hai người cùng sửa", async () => {
   chk("Xuất bản mà không đổi nội dung vẫn nhớ người nhận vừa chọn", await nut(lan, "Bỏ Phòng Tài chính").first().waitFor().then(() => true, () => false));
 });
 
+await nhom("Form đã mở từ trước", async () => {
+  const AN = await (async () => (await oanh.goto("/viec/thanh-vien"), await oanh.getByLabel("Tìm thành viên").fill("bach"), (await lienKet(oanh, "Sửa Bạch Hữu Thắng").getAttribute("href"))))();
+  await oanh.goto(AN);
+  await oanh.getByLabel("Họ tên").waitFor();
+  await ha.goto(AN);
+  await ha.getByLabel("Thêm vào phòng").selectOption({ label: "Dự án Nước sạch" });
+  await nut(ha, "Lưu").click();
+  await co(ha, "Đã lưu");
+  await oanh.getByLabel("Họ tên").fill("Bạch Hữu Thắng B");
+  await nut(oanh, "Lưu").click();
+  await co(oanh, "Đã lưu");
+  await ha.goto("/viec/thanh-vien");
+  await ha.getByLabel("Tìm thành viên").fill("bach");
+  const dongBach = await ha.locator("tbody tr").first().innerText();
+  chk("Sửa thành viên từ form cũ không xóa mất phòng người khác vừa thêm", dongBach.includes("Bạch Hữu Thắng B") && dongBach.includes("Dự án Nước sạch"), dongBach);
+
+  const TC = `/viec/phong/${ma(1, 4)}`;
+  await oanh.goto(TC);
+  const tenPhong = oanh.getByRole("textbox", { name: "Tên phòng" }), cu = await tenPhong.inputValue();
+  await ha.goto(TC);
+  await ha.getByText("Riêng tư", { exact: true }).click();
+  await nut(ha, "Lưu").click();
+  await co(ha, "Đã lưu");
+  await tenPhong.fill(`${cu} B`);
+  await nut(oanh, "Lưu").click();
+  await co(oanh, "Đã lưu");
+  await ha.goto(TC);
+  chk("Sửa phòng từ form cũ không mở lại phòng vừa chuyển riêng tư", (await ha.getByRole("textbox", { name: "Tên phòng" }).inputValue()) === `${cu} B` && (await ha.getByLabel(/^Riêng tư/).isChecked()));
+
+  const X = `/tai-lieu/${KHAOSAT}/nguoi-xem`, m2 = await vao("mai"), n2 = await vao("nam");
+  await m2.goto(X);
+  await n2.goto(X);
+  const bo = (p, ten) => p.getByRole("button", { name: new RegExp(`^Bỏ .*${ten}`) }).first();
+  await bo(n2, "Hà").click();
+  await nut(n2, "Lưu").click();
+  await co(n2, "Đã lưu người được xem");
+  await m2.getByLabel(/^Giới hạn/).check();
+  await hop(m2).getByRole("button", { name: /^Xong/ }).click();
+  await nut(m2, "Lưu").click();
+  chk("Lưu người xem từ form cũ thì dừng, không mở lại quyền cho người vừa bị bỏ", await co(m2, "Có người khác vừa lưu thay đổi."));
+  await n2.goto(X);
+  chk("Người vừa bị bỏ vẫn không được xem", await khong(n2, "Hà · Phòng Nhân sự"));
+
+  await m2.goto("/viec/dang");
+  await m2.getByLabel("Tên tài liệu").fill("Mạng rớt khi đăng");
+  await m2.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
+  await m2.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
+  await m2.locator("[contenteditable]").fill("Nội dung thử");
+  await m2.getByLabel(/^Chung/).check();
+  // Máy chủ ghi xong rồi mạng mới rớt: người đăng không nhận được câu trả lời
+  await m2.route("**/viec/dang*", async (r) => (r.request().method() === "POST" ? (await r.fetch(), await r.abort()) : r.continue()));
+  await nut(m2, "Lưu và đăng tài liệu").click();
+  chk("Mạng rớt lúc đăng thì báo, chữ còn nguyên", (await co(m2, "Chưa gửi được.")) && (await m2.getByLabel("Tên tài liệu").inputValue()) === "Mạng rớt khi đăng");
+  await m2.unroute("**/viec/dang*");
+  for (let i; (i = loiTrang.findIndex((x) => x.includes("ERR_FAILED"))) >= 0; ) loiTrang.splice(i, 1);   // lỗi mạng do phép thử này cố ý tạo ra
+  await nut(m2, "Lưu và đăng tài liệu").click();
+  await m2.waitForURL("**/tai-lieu/**");
+  await m2.goto("/viec/da-dang");
+  chk("Bấm đăng lại sau khi mạng rớt vẫn chỉ có một tài liệu", (await m2.locator("tbody th", { hasText: "Mạng rớt khi đăng" }).count()) === 1);
+  await m2.goto("/tim?q=%00tam%20ung");
+  chk("Địa chỉ có ký tự lạ vẫn tìm được", await co(m2, "Giấy đề nghị tạm ứng"));
+});
+
 await nhom("Trang không còn và yêu cầu lạ", async () => {
   await mai.goto("/tat-ca?trang=9999");
   chk("Trang quá lớn thì về trang cuối còn tài liệu", (await co(mai, /\d+ đến \d+ trong \d+ tài liệu/)) && (await khong(mai, "Chưa có tài liệu nào.")));
@@ -581,12 +661,13 @@ await nhom("Word và Excel sang PDF", async () => {
   const { extractText } = await import("unpdf");
   const z = new JSZip();
   z.file("[Content_Types].xml", "<Types/>");
-  z.file("xl/workbook.xml", '<workbook><sheets><sheet name="Lịch" sheetId="1" r:id="r1"/></sheets></workbook>');
-  z.file("xl/_rels/workbook.xml.rels", '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>');
+  z.file("xl/workbook.xml", '<workbook><sheets><sheet name="Lịch" sheetId="1" r:id="r1"/><sheet name="Trang ẩn" sheetId="2" state="hidden" r:id="r2"/></sheets></workbook>');
+  z.file("xl/_rels/workbook.xml.rels", '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/><Relationship Id="r2" Target="worksheets/sheet2.xml"/></Relationships>');
+  z.file("xl/worksheets/sheet2.xml", '<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Bí mật trang ẩn</t></is></c></row></sheetData></worksheet>');
   z.file("xl/styles.xml", '<styleSheet><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><cellXfs count="4"><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="9"/><xf numFmtId="22"/></cellXfs></styleSheet>');
   z.file("xl/sharedStrings.xml", "<sst><si><t>Hạn nộp</t></si><si/><si><t>Tỷ lệ → đạt</t></si></sst>");
-  z.file("xl/worksheets/sheet1.xml", `<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>2</v></c><c r="AC1" t="inlineStr"><is><t>Cột thứ 29</t></is></c></row><row r="2"/>
-    <row r="3"><c r="A3" s="1"><v>46385</v></c><c r="B3" s="2"><v>0.055</v></c><c r="C3" s="3"><v>46385.5</v></c><c r="D3"><v>0.30000000000000004</v></c></row></sheetData></worksheet>`);
+  z.file("xl/worksheets/sheet1.xml", `<worksheet><cols><col min="5" max="5" hidden="1"/></cols><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>2</v></c><c r="AC1" t="inlineStr"><is><t>Cột thứ 29</t></is></c></row><row r="2"/>
+    <row r="3"><c r="A3" s="1"><v>46385</v></c><c r="B3" s="2"><v>0.055</v></c><c r="C3" s="3"><v>46385.5</v></c><c r="D3"><v>0.30000000000000004</v></c><c r="E3" t="inlineStr"><is><t>Bí mật cột ẩn</t></is></c></row><row r="4" hidden="1"><c r="A4" t="inlineStr"><is><t>Bí mật hàng ẩn</t></is></c></row></sheetData></worksheet>`);
   const dang = async (ten, name, buffer) => {
     await lan.goto("/viec/dang");
     await lan.getByRole("tab", { name: "Gửi file" }).click();
@@ -603,6 +684,16 @@ await nhom("Word và Excel sang PDF", async () => {
   const x = await dang("Lịch nộp thử", "lich.xlsx", await z.generateAsync({ type: "nodebuffer" }));
   chk("Excel: ngày, giờ, phần trăm, số lẻ hiện như trong Excel", ["29/12/2026", "5.5%", "29/12/2026 12:00", "0.3"].every((c) => x.chu.includes(c)) && !x.chu.includes("46385") && !x.chu.includes("0.30000"), x.chu);
   chk("Excel: ô chữ trống không làm lệch ô khác, cột thứ 29 không mất, có mũi tên", ["Hạn nộp", "Tỷ lệ → đạt", "Cột thứ 29"].every((c) => x.chu.includes(c)), x.chu);
+  chk("Excel: trang tính, hàng, cột đang ẩn không hiện trong app", !x.chu.includes("Bí mật") && !x.chu.includes("Trang ẩn"), x.chu);
+  await lan.goto("/tim?q=bi+mat+hang+an");
+  chk("Excel: phần ẩn không tìm ra được", await khong(lan, "Lịch nộp thử"));
+  const hongXl = new JSZip();
+  hongXl.file("xl/workbook.xml", '<workbook><sheets><sheet name="A" sheetId="1" r:id="r1"/></sheets></workbook>');
+  hongXl.file("xl/_rels/workbook.xml.rels", '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>');
+  hongXl.file("xl/worksheets/sheet1.xml", `<worksheet><sheetData>${"<row>".repeat(300_000)}</sheetData></worksheet>`);
+  hongXl.file("xl/sharedStrings.xml", `<sst>${"<si><rPh>".repeat(200_000)}</sst>`);
+  const bd = Date.now(), tl = await lan.request.post(`/api/tep?ma=${crypto.randomUUID()}&phan=0&tong=1`, { data: await hongXl.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }) });
+  chk("Excel cố ý làm hỏng không làm máy chủ chạy mãi", tl.status() < 500 && Date.now() - bd < 3000, `${tl.status()} ${Date.now() - bd}ms`);
   await lan.goto("/tim?q=cot+thu+29");
   chk("Tìm được chữ nằm ở cột xa", await co(lan, "Lịch nộp thử"));
 
@@ -752,7 +843,7 @@ await nhom("Thông báo và phân trang", async () => {
   chk("Bấm tin bị xóa thì mở đúng tài liệu, có nút", (await co(p, "Lịch trực điểm trường")) && (await p.getByRole("button", { name: /đăng lại|Hủy đề nghị/ }).isVisible()));
   await p.goto("/thong-bao");
   chk("Tin vừa bấm thành đã đọc, tin khác vẫn chưa đọc", (await so()) === dau - 1 && (await xoa.getAttribute("data-tin")) === "da");
-  const tl = p.locator('[data-tin=chua][href^="/tai-lieu/"]').first(), dia = await tl.getAttribute("href");
+  const tl = p.locator('[data-tin=chua][href^="/tai-lieu/"]:not([href*="/nhat-ky"])').first(), dia = await tl.getAttribute("href");
   await p.goto(dia.split("?")[0]);
   await p.locator("[data-trinh-xem=xong]").waitFor();
   await p.waitForTimeout(800);

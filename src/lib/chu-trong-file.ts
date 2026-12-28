@@ -12,6 +12,9 @@ export function nhanLoai(b: Buffer): LoaiFile | null {
   return null;
 }
 
+/** Word, Excel đặt mật khẩu: nằm trong gói kiểu cũ có mục EncryptedPackage. */
+export const coMatKhau = (b: Buffer) => b.subarray(0, 8).toString("hex") === "d0cf11e0a1b11ae1" && b.includes(Buffer.from("EncryptedPackage", "utf16le"));
+
 /** Lấy chữ để tìm trong nội dung. File scan không có chữ thì trả về chuỗi rỗng, file hỏng thì báo lỗi. */
 export async function layChu(b: Buffer, loai: LoaiFile): Promise<string> {
   let chu: string;

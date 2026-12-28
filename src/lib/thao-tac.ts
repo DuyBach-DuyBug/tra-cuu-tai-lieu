@@ -4,7 +4,7 @@ import { layChu, nhanLoai } from "./chu-trong-file";
 import { type Hoi, type Phien, voiPhien } from "./csdl";
 import { banPdf, docFile, giuFile, laFileCuaToi, tenSoan } from "./kho-file";
 import type { Chon, DoiXem, KetQua, LoaiFile, PhamVi } from "./kieu";
-import { canMa, lam, lamTruoc, LoiO } from "./lam";
+import { canMa, coChu, lam, lamTruoc, LoiO } from "./lam";
 import type { T } from "./ngon-ngu";
 
 const RONG: Chon = { phong: [], nguoi: [] };
@@ -59,7 +59,7 @@ const canPhamVi = (pv: unknown) => {
   if (pv !== null && pv !== "chung" && pv !== "gioi_han" && pv !== "bao_mat") throw new Error("CHUA_CHON_PHAM_VI");
 };
 function kiemMau(v: MauDang) {
-  if (!gon(v.ten, 300)) throw new LoiO("ten", "Bạn chưa nhập tên tài liệu");
+  if (!coChu(v.ten)) throw new LoiO("ten", "Bạn chưa nhập tên tài liệu");
   if (gon(v.ten, 300).length > 200) throw new LoiO("ten", "Tên tài liệu dài tối đa 200 ký tự");
   if (!v.loai) throw new LoiO("loai", "Bạn chưa chọn loại tài liệu");
   if (!v.phong) throw new LoiO("phong", "Bạn chưa chọn phòng nào");
@@ -69,18 +69,23 @@ function kiemMau(v: MauDang) {
   if (v.pv !== "chung" && !v.xem.phong.length && !v.xem.nguoi.length) throw new LoiO("xem", "Bạn chưa chọn phòng hoặc người");
 }
 
-export async function dangTaiLieu(v: MauDang & { nhap: string | null }) {
+/** `lan` là mã của lần bấm đăng. Mạng rớt sau khi máy chủ đã ghi xong, người đăng bấm lại thì nhận đúng tài liệu vừa tạo, không thành hai tài liệu. */
+export async function dangTaiLieu(v: MauDang & { nhap: string | null; lan: string }) {
   return lamTruoc(
     async (phien) => {
       kiemMau(v);
+      canMa(v.lan);
       const nd = await docNoiDung(phien, v.nd, v.pv);
       if (!nd.soan && !nd.tep) throw new LoiO("noi-dung", v.nd?.kieu === "file" ? "Bạn chưa chọn file" : "Bạn chưa viết nội dung");
       return nd;
     },
     async (hoi, nd) => {
-      const [phong, nguoi] = dsMa(v.pv === "chung" ? RONG : v.xem);
+      const [phong, nguoi] = dsMa(v.pv === "chung" ? RONG : v.xem), tep = nd.tep ?? `soan-${v.lan.toLowerCase()}.pdf`;
+      await hoi("select pg_advisory_xact_lock(hashtext($1))", [tep]);
+      const [co] = await hoi<{ id: string }>("select d.id from phien_ban p join tai_lieu d on d.id=p.tai_lieu_id where p.duong_dan_file=$1 and p.so=1 and p.nguoi_dang=toi() and d.ten=$2 and d.phong_id=$3 and d.pham_vi=$4", [tep, gon(v.ten, 200), v.phong, v.pv]);
+      if (co) return co;
       const [r] = await hoi<{ id: string }>("select dang_tai_lieu($1,$2,$3,$4,$5,$6,$7,'',$8,$9::uuid[],$10::uuid[],$11,$12) id",
-        [gon(v.ten, 200), v.loai, v.phong, v.pv, nd.tep ?? tenSoan(), nd.kieu ?? "pdf", nd.chu, gon(v.moTa, 500), phong, nguoi, nd.soan, v.nhap || null]);
+        [gon(v.ten, 200), v.loai, v.phong, v.pv, tep, nd.kieu ?? "pdf", nd.chu, gon(v.moTa, 500), phong, nguoi, nd.soan, v.nhap || null]);
       return r;
     });
 }
@@ -195,8 +200,9 @@ export async function layLaiBan(tl: string, pb: string, banDangThay: string) {
     });
 }
 
-/** Đổi người xem có hiệu lực ngay. File Word, Excel chuyển sang Bảo mật cao thì được đổi thành PDF trong cùng một lần. */
-export async function doiNguoiXem(tl: string, pv: PhamVi, xem: Chon) {
+const nhuNhau = (a: string[], b: string[]) => a.length === b.length && new Set([...a, ...b]).size === new Set(a).size;
+/** `goc` là người xem lúc mở form. Đã có người đổi trong lúc đó thì dừng, để không mở lại quyền cho người vừa bị bỏ ra. Đổi người xem có hiệu lực ngay. File Word, Excel chuyển sang Bảo mật cao thì được đổi thành PDF trong cùng một lần. */
+export async function doiNguoiXem(tl: string, pv: PhamVi, xem: Chon, goc: { pv: PhamVi; xem: Chon }) {
   return lamTruoc(
     async (phien) => {
       canMa(tl);
@@ -207,6 +213,10 @@ export async function doiNguoiXem(tl: string, pv: PhamVi, xem: Chon) {
       return { ban: d.ban, nd: pv === "bao_mat" && d.loai !== "pdf" ? await docNoiDung(phien, { kieu: "file", tep: d.file }, pv, [d.file]) : null };
     },
     async (hoi, { ban, nd }, _, t) => {
+      await hoi("select pg_advisory_xact_lock(hashtext($1))", [`nguoi-xem:${tl}`]);
+      const [nay] = await hoi<{ pv: PhamVi; phong: string[]; nguoi: string[] }>(
+        "select pham_vi pv,array(select phong_id from duoc_xem where tai_lieu_id=d.id and phong_id is not null) phong,array(select nguoi_id from duoc_xem where tai_lieu_id=d.id and nguoi_id is not null) nguoi from tai_lieu d where id=$1", [tl]);
+      if (!nay || nay.pv !== goc.pv || !nhuNhau(nay.phong, goc.xem.phong) || !nhuNhau(nay.nguoi, goc.xem.nguoi)) throw new Error("DA_CO_NGUOI_LUU");
       if (nd) await hoi("select thay_ban($1,$2,$3,'pdf',$4,$5,false)", [tl, ban, nd.tep, nd.chu, t("Chuyển sang PDF")]);
       const [phong, nguoi] = dsMa(pv === "chung" ? RONG : xem);
       await hoi("select doi_pham_vi($1,$2,$3::uuid[],$4::uuid[])", [tl, pv, phong, nguoi]);

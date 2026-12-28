@@ -7,7 +7,7 @@
 | Phép kiểm tra | Kết quả |
 |---|---|
 | Quyền và quy tắc trong database | 405 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
-| Bấm thử app bằng Chromium | 306 đạt, 0 hỏng |
+| Bấm thử app bằng Chromium | 320 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -47,6 +47,23 @@
 | L27 | Chưa chọn phòng thì câu Luôn xem được bị cụt: "trưởng phòng ." | Thử bằng tay |
 | L28 | Điện thoại: ô chọn tháng sinh bị cắt thành "Thá…". Tên tài liệu trong bảng khó bấm vì vùng chạm thấp | Thử bằng tay |
 | L29 | Tiếng Anh: Document và Member viết số ít khi nói về nhiều mục, ô lọc phòng bị cắt chữ trên điện thoại | Thử bằng tay |
+| L30 | Đặt mật khẩu mới mà máy khác đang vào bằng mật khẩu tạm vẫn dùng tiếp được | `npm run test:app -- "Nhân sự"` |
+| L31 | Địa chỉ đăng nhập có giấu ký tự tab dẫn người dùng sang trang ngoài | `npm run test:app -- "Đăng nhập"` |
+| L32 | Hai người cùng sửa người được xem: form mở từ trước ghi đè, người vừa bị bỏ lại xem được | `npm run test:app -- "Form đã mở từ trước"` |
+| L33 | Hai người cùng sửa một thành viên: form mở từ trước làm mất phòng người kia vừa thêm | `npm run test:app -- "Form đã mở từ trước"` |
+| L34 | Hai người cùng sửa một phòng: form mở từ trước mở lại phòng vừa chuyển riêng tư | `npm run test:app -- "Form đã mở từ trước"` |
+| L35 | Mạng rớt lúc đăng, bấm lại thì ra hai tài liệu giống nhau | `npm run test:app -- "Form đã mở từ trước"` |
+| L36 | Gửi nhiều mật khẩu sai cùng một lúc thì không bị khóa sau 5 lần | `npm run test:app -- "Đăng nhập"` |
+| L37 | Mỗi lần mở tài liệu Word, Excel app lại dựng PDF từ đầu, tài liệu dài mở chậm và người khác phải chờ. Nay chỉ dựng ở lần mở đầu | Thử bằng tay |
+| L38 | Trang tính, hàng, cột đang ẩn trong Excel hiện ra trong app và tìm được | `npm run test:app -- "Word và Excel sang PDF"` |
+| L39 | File Excel cố ý làm hỏng làm máy chủ bận rất lâu | `npm run test:app -- "Word và Excel sang PDF"` |
+| L40 | Mật khẩu toàn dấu cách vẫn được nhận | `npm run test:app -- "Nhân sự"` |
+| L41 | Tên tài liệu, tên phòng chỉ gồm ký tự vô hình vẫn được nhận | Thử bằng tay |
+| L42 | Địa chỉ tìm có ký tự lạ làm trang báo lỗi | `npm run test:app -- "Form đã mở từ trước"` |
+| L43 | Word, Excel có mật khẩu: câu báo không nói lý do. Gọi đăng xuất sai cách thì lỗi máy chủ | Thử bằng tay |
+| L44 | Tên người xếp sai bảng chữ cái tiếng Việt | Thử bằng tay |
+| L45 | Điện thoại: chữ tab dưới xuống hai dòng, nút Sau rơi xuống dòng, ô lọc bị cắt. Máy tính: nhãn trong bảng gãy hai dòng ở 1440px | Thử bằng tay |
+| L46 | Đường dẫn ở tài liệu đã xóa ghi Đã xóa hai lần. Tên tab trang Nhật ký tải ghi Nhật ký mở | Thử bằng tay |
 
 ## Bảng test case
 
@@ -182,3 +199,5 @@ Bộ file thử gồm PDF, Word, Excel hợp lệ, PDF 9 MB, PDF quá 10 MB, fil
 - Excel dài hơn 5.000 hàng hoặc rộng hơn 200 cột thì app chỉ hiện phần đầu và chưa có câu báo. Tài liệu Chung và Giới hạn vẫn tải được file gốc.
 - Biểu tượng cảm xúc và chữ Trung, Nhật, Hàn hiện thành ô vuông trong bản xem. Muốn hiện đủ phải thêm phông chữ nặng hơn.
 - Tài liệu đang chờ xuất bản dùng một loại thì trang Loại tài liệu ghi 0 và có nút Xóa, bấm vào thì app báo loại đang có tài liệu.
+- Trang tính, hàng, cột ẩn của Excel không hiện và không tìm được trong app, nhưng vẫn còn trong file gốc tải về.
+- Tài liệu Word, Excel dài vẫn chậm ở lần mở đầu tiên. Từ lần sau app dùng lại bản đã dựng.

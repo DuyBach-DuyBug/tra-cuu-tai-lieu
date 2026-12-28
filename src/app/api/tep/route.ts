@@ -1,4 +1,4 @@
-import { layChu, nhanLoai } from "@/lib/chu-trong-file";
+import { coMatKhau, layChu, nhanLoai } from "@/lib/chu-trong-file";
 import { voiPhien } from "@/lib/csdl";
 import { luuPhan, themFile } from "@/lib/kho-file";
 import { dungMa, FILE_TOI_DA } from "@/lib/kieu";
@@ -35,7 +35,7 @@ export async function POST(yc: Request) {
     if (!b) return Response.json({ ok: true });
     if (b.length > FILE_TOI_DA) return tra("FILE_QUA_LON", 413);
     const loai = nhanLoai(b);
-    if (!loai) return tra("FILE_SAI_LOAI", 415);
+    if (!loai) return coMatKhau(b) ? tra("FILE_HONG", 422) : tra("FILE_SAI_LOAI", 415);
     try {
       await layChu(b, loai);
     } catch {

@@ -22,7 +22,7 @@ export default async function Kho({ params }: PageProps<"/kho/[id]">) {
   if (!k) notFound();
   return (
     <div className="kho-giay grid gap-4">
-      <ThanhLui ten={t("Đã xóa")} />
+      <ThanhLui ten={t("Đã xóa")} day={t("Tài liệu")} />
       <h1 className="max-md:text-[22px]">{k.ten}</h1>
       <section className="the grid gap-3 p-4 md:px-5">
         <TrangThaiKho k={k} t={t} />

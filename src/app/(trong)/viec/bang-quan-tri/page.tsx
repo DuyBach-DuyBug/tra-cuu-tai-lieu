@@ -7,7 +7,7 @@ import { tenLoai } from "@/lib/ngon-ngu";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
-import { danhSach, docLoc, dsLoai, dsPhong } from "@/lib/truy-van";
+import { danhSach, docLoc, dsLoai, dsPhong, xepTen } from "@/lib/truy-van";
 import { DauTrang, Nhan, NhanBaoMat, NhanPhong } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { LocTaiLieu } from "@/thanh-phan/loc-tai-lieu";
@@ -33,12 +33,12 @@ export default async function BangQuanTri({ searchParams }: PageProps<"/viec/ban
       `select n.id,n.ten,n.ten_dang_nhap dn,n.trang_thai tt,n.la_quan_tri qt,n.them_luc luc,coalesce(d.so,0) so,coalesce(p.phong,'[]') phong
        from nguoi_dung n left join (select phu_trach_id,count(*)::int so from tai_lieu where trang_thai='xuat_ban' group by 1) d on d.phu_trach_id=n.id
        left join lateral (select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu,'vai_tro',m.vai_tro) order by g.ten) phong
-         from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id) p on true
-       order by n.trang_thai='da_xoa',n.ten`),
+         from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id) p on true`),
     phong: muc === "nguoi" ? [] : await dsPhong(hoi, muc === "phong" ? "true" : undefined),
     loai: muc === "tai-lieu" ? await dsLoai(hoi) : [],
     tl: muc === "tai-lieu" ? await danhSach(hoi, loc, MOI_TRANG) : null,
   }));
+  xepTen(kq.nguoi, (u) => (u.tt === "da_xoa" ? 1 : 0));
   const dau = (cot: string[]) => <thead><tr>{cot.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>;
   const the = [["nguoi", t("Thành viên|nhiều"), kq.dem.nguoi], ["phong", t("Phòng"), kq.dem.phong], ["tai-lieu", t("Tài liệu|nhiều"), kq.dem.tl]] as const;
   return (
