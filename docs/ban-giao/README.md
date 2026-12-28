@@ -13,6 +13,7 @@ Bộ này mô tả app tại commit `d0660ad` (27/12/2026), đối chiếu với
 | [07-kiem-thu-va-van-hanh.md](07-kiem-thu-va-van-hanh.md) | Kiểm thử, đưa lên mạng, xử lý sự cố |
 | [08-viec-con-mo.md](08-viec-con-mo.md) | Việc còn mở và điểm chờ chủ dự án quyết định |
 | [09-lich-su.md](09-lich-su.md) | Dự án đã đổi thế nào, nguồn nào cũ không nên dùng |
+| [10-test-case.md](10-test-case.md) | Test case, lỗi đã sửa, dữ liệu thử, thử máy thật, hiệu năng |
 | [so-do-database.png](so-do-database.png) | Sơ đồ 31 bảng |
 
 ## Gói riêng

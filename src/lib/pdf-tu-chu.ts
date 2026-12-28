@@ -2,11 +2,11 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import fontkit from "@pdf-lib/fontkit";
-import { PDFArray, PDFDocument, type PDFFont, PDFName, type PDFPage, PDFString, rgb } from "pdf-lib";
+import { PDFArray, PDFDocument, type PDFFont, type PDFImage, PDFName, type PDFPage, PDFString, rgb } from "pdf-lib";
 import { docChu, laThe, lamSach, LINK_HOP_LE, type Nut, thuocTinh } from "./chu-soan";
 
 type Kieu = { b?: boolean; i?: boolean; u?: boolean; link?: string };
-type Tu = Kieu & { chu: string };   // một từ, hoặc "\n" để xuống dòng
+type Tu = Kieu & { chu: string; phu?: boolean; anh?: string };   // một từ, "\n" để xuống dòng, hoặc một ảnh trong ô bảng. phu: dùng phông ký hiệu
 type Khoi =
   | { k: "chu"; tu: Tu[]; co: number; giua: boolean; lui: number; dau?: string; tren: number }
   | { k: "anh"; src: string; giua: boolean }
@@ -18,18 +18,38 @@ const MUC = rgb(0.071, 0.149, 0.122), PHU = rgb(0.31, 0.376, 0.349), VIEN = rgb(
 
 const phongChu = new Map<string, Promise<Buffer>>();
 const docPhong = (ten: string) => {
-  if (!phongChu.has(ten)) phongChu.set(ten, readFile(join(process.cwd(), "phong-chu", `BeVietnamPro-${ten}.ttf`)));
+  if (!phongChu.has(ten)) phongChu.set(ten, readFile(join(process.cwd(), "phong-chu", `${ten}.ttf`)));
   return phongChu.get(ten)!;
 };
+const KY_HIEU = "KyHieu-LiberationSans";   // phông phụ cho mũi tên, ô vuông, chữ Hy Lạp… mà Be Vietnam Pro không có
+const tenPhong = (t: Tu | Kieu) => ("phu" in t && t.phu ? KY_HIEU : `BeVietnamPro-${t.b && t.i ? "BoldItalic" : t.b ? "Bold" : t.i ? "Italic" : "Regular"}`);
+/** Ký hiệu mà cả hai phông đều không có thì đổi sang ký hiệu gần nghĩa, còn lại hiện ô vuông để người đọc biết có chỗ không hiện được. */
+const GAN_NGHIA: Record<string, string> = { "✓": "√", "✔": "√", "☑": "√", "✗": "×", "✘": "×", "☒": "×", "☐": "□", "➔": "→", "➜": "→", "⇒": "→", "\uf0b7": "•", "\uf0e0": "→", "\uf0fc": "√", "\uf0a7": "▪" };
 
-function layTu(ds: Nut[], kieu: Kieu, ra: Tu[], anh: (src: string) => void) {
+// Thẻ đứng thành dòng riêng khi nằm trong ô bảng hay trong một mục danh sách
+const DONG_RIENG = new Set(["p", "li", "h3", "h4", "ul", "ol", "table", "tr"]);
+function layTu(ds: Nut[], kieu: Kieu, ra: Tu[], anh: (src: string) => void, ngat = { can: false }) {
+  const them = (t: Tu) => {
+    if (ngat.can && t.chu !== " ") {
+      if (ra.some((x) => x.chu.trim() || x.anh)) ra.push({ chu: "\n" });
+      ngat.can = false;
+    }
+    ra.push(t);
+  };
   for (const n of ds) {
     if (n.nodeName === "#text") {
-      for (const m of (n as { value: string }).value.replace(/\s+/g, " ").match(/ |[^ ]+/g) ?? []) ra.push({ ...kieu, chu: m });
+      for (const m of (n as { value: string }).value.normalize("NFC").replace(/\s+/g, " ").match(/ |[^ ]+/g) ?? []) them({ ...kieu, chu: m });
     } else if (laThe(n)) {
-      if (n.tagName === "br") ra.push({ chu: "\n" });
+      if (n.tagName === "br") them({ chu: "\n" });
       else if (n.tagName === "img") anh(thuocTinh(n, "src"));
-      else layTu(n.childNodes, { ...kieu, b: kieu.b || n.tagName === "b", i: kieu.i || n.tagName === "i", u: kieu.u || n.tagName === "u", link: n.tagName === "a" ? thuocTinh(n, "href") : kieu.link }, ra, anh);
+      else {
+        const rieng = DONG_RIENG.has(n.tagName);
+        if (rieng) ngat.can = true;
+        if (n.tagName === "li") them({ chu: "•" }), them({ chu: " " });
+        if (n.tagName === "td" || n.tagName === "th") them({ chu: " " });
+        layTu(n.childNodes, { ...kieu, b: kieu.b || n.tagName === "b" || n.tagName === "th", i: kieu.i || n.tagName === "i", u: kieu.u || n.tagName === "u", link: n.tagName === "a" ? thuocTinh(n, "href") : kieu.link }, ra, anh, ngat);
+        if (rieng) ngat.can = true;
+      }
     }
   }
 }
@@ -72,7 +92,7 @@ function tachKhoi(ds: Nut[], lui = 0): Khoi[] {
           if (h.tagName !== "tr") { tim(h.childNodes); continue; }
           hang.push(h.childNodes.filter(laThe).map((o) => {
             const tu: Tu[] = [];
-            layTu(o.childNodes, { b: o.tagName === "th" }, tu, () => {});
+            layTu(o.childNodes, { b: o.tagName === "th" }, tu, (src) => tu.push({ chu: "\n" }, { chu: "", anh: src }, { chu: "\n" }));
             return { o: tu, dam: o.tagName === "th" };
           }));
         }
@@ -92,15 +112,42 @@ export async function pdfTuChu(html: string, tieuDe = ""): Promise<Buffer> {
   pdf.registerFontkit(fontkit);
   if (tieuDe) pdf.setTitle(tieuDe);
   const nhung = new Map<string, PDFFont>();
-  const can = async (t: Kieu) => {
-    const ten = t.b && t.i ? "BoldItalic" : t.b ? "Bold" : t.i ? "Italic" : "Regular";
+  const can = async (t: Kieu | Tu) => {
+    const ten = tenPhong(t);
     if (!nhung.has(ten)) nhung.set(ten, await pdf.embedFont(await docPhong(ten), { subset: true, features: { liga: false } }));
     return nhung.get(ten)!;
   };
+  const bo = async (ten: string) => new Set(fontkit.create(await docPhong(ten)).characterSet as number[]);
+  const chinh = await bo("BeVietnamPro-Regular"), phu = await bo(KY_HIEU);
+  /** Tách một từ thành các đoạn theo phông viết được đoạn đó. */
+  const tachPhong = (ds: Tu[]) => ds.flatMap((t): Tu[] => {
+    if (t.chu === "\n" || [...t.chu].every((c) => chinh.has(c.codePointAt(0)!))) return [t];
+    const doan: Tu[] = [];
+    for (const goc of t.chu) {
+      if (/[\p{Cf}\p{Cc}\ufe00-\ufe0f]/u.test(goc)) continue;   // ký tự không có hình
+      const c = GAN_NGHIA[goc] ?? goc, ma = c.codePointAt(0)!, laPhu = !chinh.has(ma), cuoi = doan[doan.length - 1];
+      const chu = laPhu && !phu.has(ma) ? "□" : c;
+      if (cuoi && !!cuoi.phu === laPhu) cuoi.chu += chu;
+      else doan.push({ ...t, chu, phu: laPhu });
+    }
+    return doan;
+  });
+  const anhDaNhung = new Map<string, PDFImage | null>();
+  const nhungAnh = async (src: string) => {
+    if (!anhDaNhung.has(src)) {
+      const b = Buffer.from(src.slice(src.indexOf(",") + 1), "base64");
+      anhDaNhung.set(src, await (/^data:image\/png/i.test(src) ? pdf.embedPng(b) : pdf.embedJpg(b)).catch(() => null));
+    }
+    return anhDaNhung.get(src)!;
+  };
   const khoi = tachKhoi(docChu(lamSach(html)));
   await can({});
-  for (const k of khoi) for (const t of k.k === "chu" ? k.tu : k.k === "bang" ? k.hang.flat().flatMap((o) => o.o) : []) await can(t);
-  const phong = (t: Kieu) => nhung.get(t.b && t.i ? "BoldItalic" : t.b ? "Bold" : t.i ? "Italic" : "Regular")!;
+  for (const k of khoi) {
+    if (k.k === "chu") k.tu = tachPhong(k.tu);
+    else if (k.k === "bang") for (const o of k.hang.flat()) o.o = tachPhong(o.o);
+    for (const t of k.k === "chu" ? k.tu : k.k === "bang" ? k.hang.flat().flatMap((o) => o.o) : []) if (t.anh) await nhungAnh(t.anh); else await can(t);
+  }
+  const phong = (t: Kieu | Tu) => nhung.get(tenPhong(t))!;
 
   let trang!: PDFPage, y = 0;
   const sangTrang = () => { trang = pdf.addPage(KHO); y = KHO[1] - LE; };
@@ -109,8 +156,13 @@ export async function pdfTuChu(html: string, tieuDe = ""): Promise<Buffer> {
 
   /** Chia từ thành dòng vừa bề rộng. Từ dài hơn cả dòng thì cắt. */
   const chiaDong = (tu: Tu[], rong: number, co: number) => {
-    const dong: { tu: (Tu & { r: number })[]; r: number }[] = [{ tu: [], r: 0 }];
+    const dong: { tu: (Tu & { r: number })[]; r: number; anh?: PDFImage }[] = [{ tu: [], r: 0 }];
     for (let t of tu) {
+      if (t.anh) {
+        const a = anhDaNhung.get(t.anh);
+        if (a) dong[dong.length - 1].anh = a;
+        continue;
+      }
       if (t.chu === "\n") { dong.push({ tu: [], r: 0 }); continue; }
       let r = phong(t).widthOfTextAtSize(t.chu, co);
       while (r > rong) {
@@ -133,9 +185,16 @@ export async function pdfTuChu(html: string, tieuDe = ""): Promise<Buffer> {
     return dong;
   };
   const veDong = (d: { tu: (Tu & { r: number })[] }, x: number, yy: number, co: number) => {
+    // Các từ cùng kiểu đứng liền nhau thì vẽ một lần cho nhanh
+    const doan: (Tu & { r: number })[] = [];
     for (const t of d.tu) {
+      const c = doan[doan.length - 1];
+      if (c && c.b === t.b && c.i === t.i && c.u === t.u && c.link === t.link && !!c.phu === !!t.phu) c.chu += t.chu, c.r += t.r;
+      else doan.push({ ...t });
+    }
+    for (const t of doan) {
       const mau = t.link ? NHAN : MUC;
-      if (t.chu !== " ") trang.drawText(t.chu, { x, y: yy, size: co, font: phong(t), color: mau });
+      if (t.chu.trim()) trang.drawText(t.chu, { x, y: yy, size: co, font: phong(t), color: mau });
       if (t.u || t.link) trang.drawLine({ start: { x, y: yy - co * 0.14 }, end: { x: x + t.r, y: yy - co * 0.14 }, thickness: co * 0.06, color: mau });
       if (t.link && LINK_HOP_LE.test(t.link) && !t.link.startsWith("/")) ganLink(pdf, trang, [x, yy - 3, x + t.r, yy + co], t.link);
       x += t.r;
@@ -156,8 +215,7 @@ export async function pdfTuChu(html: string, tieuDe = ""): Promise<Buffer> {
       });
       y -= k.dau ? 2 : 6;
     } else if (k.k === "anh") {
-      const b = Buffer.from(k.src.slice(k.src.indexOf(",") + 1), "base64");
-      const a = await (/^data:image\/png/i.test(k.src) ? pdf.embedPng(b) : pdf.embedJpg(b)).catch(() => null);
+      const a = await nhungAnh(k.src);
       if (!a) continue;
       const t = Math.min(1, (KHO[0] - 2 * LE) / a.width, 420 / a.height);
       canCho(a.height * t + 8);
@@ -166,14 +224,38 @@ export async function pdfTuChu(html: string, tieuDe = ""): Promise<Buffer> {
     } else {
       const cot = Math.max(1, ...k.hang.map((h) => h.length)), rong = (KHO[0] - 2 * LE) / cot, co = cot > 6 ? 8.5 : 10.5;
       for (const h of k.hang) {
-        const o = h.map((x) => chiaDong(x.o, rong - 14, co));
-        const cao = Math.min(Math.max(1, ...o.map((d) => d.length)) * co * 1.5 + 12, KHO[1] - 2 * LE);
-        canCho(cao);
-        for (let i = 0; i < cot; i++) {
-          trang.drawRectangle({ x: LE + i * rong, y: y - cao, width: rong, height: cao, borderColor: VIEN, borderWidth: 0.8, ...(h[i]?.dam ? { color: NEN } : {}) });
-          o[i]?.forEach((d, j) => (j + 1) * co * 1.5 + 6 <= cao && veDong(d, LE + i * rong + 7, y - 6 - co - j * co * 1.5, co));
-        }
-        y -= cao;
+        const coAnh = (a: PDFImage) => { const t = Math.min(1, (rong - 14) / a.width, 300 / a.height); return { width: a.width * t, height: a.height * t }; };
+        // Dòng trống mà ảnh để lại ở hai đầu ô thì bỏ
+        const o = h.map((x) => {
+          const d = chiaDong(x.o, rong - 14, co);
+          while (d.length > 1 && !d[0].tu.length && !d[0].anh) d.shift();
+          while (d.length > 1 && !d[d.length - 1].tu.length && !d[d.length - 1].anh) d.pop();
+          return d.map((m) => ({ ...m, cao: m.anh ? coAnh(m.anh).height + 6 : co * 1.5 }));
+        });
+        const caoCua = (ds: { cao: number }[]) => ds.reduce((s, d) => s + d.cao, 0);
+        const caHang = Math.max(co * 1.5, ...o.map(caoCua)) + 12;
+        // Hàng vừa một trang thì không cắt. Hàng cao hơn một trang thì vẽ tiếp sang trang sau, không bỏ dòng nào
+        if (caHang <= KHO[1] - 2 * LE) canCho(caHang); else canCho(co * 1.5 * 4);
+        do {
+          const cho = y - LE - 12 + 0.01, phan = o.map((ds) => {
+            let n = 0, s = 0;
+            while (n < ds.length && s + ds[n].cao <= cho) s += ds[n++].cao;
+            return ds.splice(0, n);
+          });
+          if (o.some((d) => d.length) && !phan.some((d) => d.length)) { sangTrang(); continue; }
+          const cao = Math.max(co * 1.5, ...phan.map(caoCua)) + 12;
+          for (let i = 0; i < cot; i++) {
+            trang.drawRectangle({ x: LE + i * rong, y: y - cao, width: rong, height: cao, borderColor: VIEN, borderWidth: 0.8, ...(h[i]?.dam ? { color: NEN } : {}) });
+            let yy = y - 6;
+            for (const d of phan[i] ?? []) {
+              if (d.anh) trang.drawImage(d.anh, { x: LE + i * rong + 7, y: yy - d.cao + 3, ...coAnh(d.anh) });
+              else veDong(d, LE + i * rong + 7, yy - co, co);
+              yy -= d.cao;
+            }
+          }
+          y -= cao;
+          if (o.some((d) => d.length)) sangTrang();
+        } while (o.some((d) => d.length));
       }
       y -= 12;
     }
@@ -186,8 +268,11 @@ export async function pdfTuChu(html: string, tieuDe = ""): Promise<Buffer> {
   return Buffer.from(await pdf.save());
 }
 
+/** Địa chỉ có dấu cách hay chữ có dấu thì mã hóa, phần đã mã hóa sẵn như %20 giữ nguyên. */
+const diaChi = (uri: string) => encodeURI(uri).replace(/%25(?=[0-9a-f]{2})/gi, "%").replace(/[()\\]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
+
 function ganLink(pdf: PDFDocument, trang: PDFPage, o: number[], uri: string) {
-  const ghiChu = pdf.context.register(pdf.context.obj({ Type: "Annot", Subtype: "Link", Rect: o, Border: [0, 0, 0], A: { Type: "Action", S: "URI", URI: PDFString.of(encodeURI(uri)) } }));
+  const ghiChu = pdf.context.register(pdf.context.obj({ Type: "Annot", Subtype: "Link", Rect: o, Border: [0, 0, 0], A: { Type: "Action", S: "URI", URI: PDFString.of(diaChi(uri)) } }));
   const co = trang.node.lookupMaybe(PDFName.of("Annots"), PDFArray);
   if (co) co.push(ghiChu);
   else trang.node.set(PDFName.of("Annots"), pdf.context.obj([ghiChu]));

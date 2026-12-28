@@ -228,6 +228,8 @@ export async function napDuLieuMau(hoi: Hoi) {
   await nap(hoi, "sua_doi", [{ tai_lieu_id: maTL("chupanh"), nguoi_id: MA.mai, dua_tren_ban: maPB("chupanh"), ten: TL.chupanh.ten, loai: HD, tu_khoa: TL.chupanh.tk, phong_id: PHONG.nuoc.id, pham_vi: "chung", doi_noi_dung: true,
     noi_dung_soan: soan([...chupAnh, "- Đặt tên ảnh: điểm trường, ngày chụp.", "- Xóa ảnh mờ trước khi gửi."]), doi_gi: "Thêm việc xóa ảnh mờ", luc: luc("2026-12-26 09:20") }]);
 
+  await hoi("update tai_lieu d set lan_sua=s.lan,sua_boi=s.nguoi_id from sua_doi s where s.tai_lieu_id=d.id");
+
   // Các đề nghị đang chờ người khác đồng ý
   await nap(hoi, "de_nghi_xoa_phong", [{ phong_id: PHONG.sach.id, nguoi_de_nghi: MA.oanh, ly_do: "Dự án đã kết thúc", luc: luc("2026-12-26 08:40") }]);
   await nap(hoi, "de_nghi_xoa_thanh_vien", [{ nguoi_bi_xoa: MA["hanh.vu"], nguoi_de_nghi: MA.oanh, ly_do: "Nghỉ việc từ 31/12", luc: luc("2026-12-26 08:45") }, { nguoi_bi_xoa: MA["hoa.nguyen"], nguoi_de_nghi: MA.ha, ly_do: "Chuyển công tác từ 01/01", luc: luc("2026-12-26 09:15") }]);

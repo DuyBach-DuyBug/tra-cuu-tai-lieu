@@ -52,11 +52,10 @@ Ngoài ra:
 
 ## Cải thiện sau
 
-- Tìm và liệt kê mất 0,7 đến 1,2 giây khi có 3.000 tài liệu. Cần viết lại cách lọc quyền.
 - Tài liệu chuyển phòng thì báo lỗi và nhật ký cũ vẫn thuộc phòng cũ.
 - `danh_sach_nhan` chưa chặn dòng trùng.
-- Gõ `%%` hoặc `__` ở ô tìm thì ra mọi tài liệu mình được xem.
 - Giới hạn đăng nhập sai theo địa chỉ mạng, ngoài theo tên đăng nhập.
+- Báo cho người gửi khi Excel dài hơn 5.000 hàng, vì bản xem chỉ hiện phần đầu.
 - Dọn phiên đăng nhập và thông báo cũ.
 
 ## Giai đoạn sau

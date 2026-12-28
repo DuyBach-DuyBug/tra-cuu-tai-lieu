@@ -81,7 +81,7 @@ export default async function TrangPhong({ params, searchParams }: PageProps<"/p
           ))}
           {!dem.length && <p className="phu">{t("Chưa có tài liệu nào.")}</p>}
         </div>
-        <div className="hidden md:block"><DanhSachTaiLieu ds={kq.ds} tong={kq.tong} loai={kq.loai} loc={loc} goc={`/phong/${id}`} tu="phong" t={t} nn={nn} /></div>
+        <div className="hidden md:block"><DanhSachTaiLieu ds={kq.ds} tong={kq.tong} loai={kq.loai} loc={{ ...loc, trang: kq.trang }} goc={`/phong/${id}`} tu="phong" t={t} nn={nn} /></div>
       </section>
     </div>
   );

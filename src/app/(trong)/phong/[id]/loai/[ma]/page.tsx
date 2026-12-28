@@ -31,7 +31,7 @@ export default async function TheoLoai({ params, searchParams }: PageProps<"/pho
       <TenTrang duong={`/phong/${id}/loai/${kq.l.ma}`} ten={kq.l.ten} />
       <DauTrang ten={tenLoai(t, kq.l.ten)} t={t} />
       <div><NhanPhong ten={kq.g.ten} mau={kq.g.mau} rieng={kq.g.rieng_tu} t={t} /></div>
-      <DanhSachTaiLieu ds={kq.ds} tong={kq.tong} loc={loc} goc={`/phong/${id}/loai/${ma}`} tu="phong" t={t} nn={nn} />
+      <DanhSachTaiLieu ds={kq.ds} tong={kq.tong} loc={{ ...loc, trang: kq.trang }} goc={`/phong/${id}/loai/${ma}`} tu="phong" t={t} nn={nn} />
     </div>
   );
 }
