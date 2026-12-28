@@ -593,6 +593,7 @@ export const TIENG_ANH: Record<string, string> = {
   "{ten} xóa, {ngay}": "Deleted by {ten}, {ngay}",
   "Chờ {ten} đồng ý xóa": "Waiting for {ten} to approve deletion",
   "trưởng phòng nhân sự": "the head of HR",
+  "quản trị viên": "an admin",
   "Báo sai thông tin": "Reported incorrect details",
   "Chưa kích hoạt": "Not activated",
   "Đang dùng": "Active",

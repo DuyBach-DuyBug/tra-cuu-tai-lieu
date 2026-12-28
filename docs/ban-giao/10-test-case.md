@@ -7,7 +7,7 @@
 | Phép kiểm tra | Kết quả |
 |---|---|
 | Quyền và quy tắc trong database | 405 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
-| Bấm thử app bằng Chromium | 337 đạt, 0 hỏng |
+| Bấm thử app bằng Chromium | 339 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -80,6 +80,8 @@
 | L60 | Nội dung nhiều ảnh, quá 3,5 triệu ký tự: phần cuối có thể mất mà app vẫn báo đã lưu, dài hơn nữa thì báo nhầm là lỗi mạng | `npm run test:app -- "Ô soạn thảo"` |
 | L61 | Ảnh đã căn giữa trong ô soạn lại nằm bên trái khi xem | Đọc mã |
 | L62 | Đóng thẻ hoặc tải trang khác khi đang mở tài liệu Bảo mật cao thì nhật ký vẫn ghi Đang xem tới hết 15 phút. Thấy trên bản online | `npm run test:app -- "Bảo mật cao"` |
+| L63 | Trưởng phòng nhân sự đề nghị xóa một trưởng phòng hoặc người chưa có trưởng phòng: app ghi chờ "trưởng phòng nhân sự" đồng ý, nhưng thật ra phải là quản trị viên. Thấy trên bản online | `npm run test:app -- "Bàn giao"` |
+| L64 | Hộp đề nghị xóa phòng chưa có trưởng phòng hiện câu thiếu tên: "Phòng bị xóa khi  đồng ý". Thấy trên bản online | `npm run test:app -- "Bàn giao"` |
 
 ## Bảng test case
 

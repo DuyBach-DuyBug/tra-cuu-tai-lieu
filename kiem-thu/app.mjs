@@ -519,6 +519,17 @@ await nhom("Bàn giao", async () => {
     await lienKet(p, `Sửa ${ten}`).click();
     await p.getByRole("heading", { name: "Thao tác khác" }).waitFor();
   };
+  // Trưởng phòng nhân sự tự đề nghị thì không tự đồng ý được, nên người duyệt là quản trị viên
+  await ha.goto("/viec/thanh-vien");
+  await ha.getByLabel("Tìm thành viên").fill("hoa.nguyen");
+  chk("Hà đề nghị xóa: ghi đúng người duyệt là quản trị viên", await co(ha, "Chờ quản trị viên đồng ý xóa"));
+  await ha.goto("/viec/phong/moi");
+  await ha.locator("#ten").fill("Phòng chưa có trưởng");
+  await nut(ha, "Thêm phòng").click();
+  await ha.getByRole("row", { name: /Phòng chưa có trưởng/ }).getByRole("link", { name: /Sửa/ }).click();
+  await ha.getByRole("button", { name: /^Đề nghị xóa phòng/ }).click();
+  chk("Xóa phòng chưa có trưởng phòng: hộp nói rõ phải đặt trưởng phòng trước", (await co(hop(ha), "Phòng này chưa có trưởng phòng để đồng ý")) && (await khong(ha, "Phòng bị xóa khi")));
+  await nut(hop(ha), "Hủy").click();
   await mo(ha, "hoa.nguyen", "Nguyễn Thị Hoa");
   await ha.getByLabel("Vai trò").first().selectOption({ label: "Thành viên" });
   await nut(ha, "Lưu").click();

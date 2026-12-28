@@ -82,6 +82,7 @@ export function XoaPhong({ id, ten, so, truong, quanTri, truongNhanSu }: { id: s
       <NutXacNhan className="flex w-full items-center gap-4 rounded-xl border border-[#e3b5b1] bg-white p-4 text-left text-loi hover:shadow-md" xoa lyDo tieuDe={quanTri ? t("Xóa {ten}?", { ten }) : t("Đề nghị xóa {ten}?", { ten })} dongY={quanTri ? t("Xóa phòng") : t("Gửi đề nghị")}
         nut={<><span className="rounded-lg bg-loi-nhat p-2.5"><BieuTuong ten="thung" /></span><span className="grid flex-1"><span className="font-semibold">{quanTri ? t("Xóa phòng") : t("Đề nghị xóa phòng")}</span><span className="text-[14px] text-phu">{quanTri ? t("Xóa ngay, không cần ai đồng ý") : t("Cần trưởng phòng này và trưởng phòng nhân sự đồng ý")}</span></span><BieuTuong ten="toi" /></>}
         noiDung={<p>{quanTri ? `${t("Phòng bị xóa ngay, không cần ai đồng ý.")} ${an} ${t("Trưởng phòng nhận thông báo kèm lý do. Bạn khôi phục được sau này.")}`
+          : !truong ? t("Phòng này chưa có trưởng phòng để đồng ý. Hãy đặt trưởng phòng trước, hoặc nhờ quản trị viên xóa.")
           : `${truongNhanSu ? t("Bạn đã đồng ý với vai trò trưởng phòng nhân sự. Phòng bị xóa khi {truong} đồng ý.", { truong }) : t("Phòng chỉ bị xóa khi {truong}, trưởng phòng này, và trưởng phòng nhân sự cùng đồng ý.", { truong })} ${an} ${t("Quản trị viên khôi phục được.")}`}</p>}
         viec={xoaPhong.bind(null, id)} xong={quanTri ? t("Đã xóa phòng") : t("Đã gửi đề nghị xóa")} ve="/viec/phong" />
     </section>
