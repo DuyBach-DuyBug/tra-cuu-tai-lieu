@@ -129,7 +129,7 @@ export function Soan({ id, goc, doi, loi }: { id: string; goc: string; doi: (htm
       <HopThoai mo={link !== null} dong={() => datLink(null)} tieuDe={t("Chèn link")}>
         <div className="grid gap-1.5">
           <label htmlFor="soan-link" className="nhan-o">{t("Địa chỉ")}</label>
-          <input id="soan-link" type="url" autoFocus className="o" value={link ?? ""} onChange={(e) => datLink(e.target.value)} />
+          <input id="soan-link" type="url" data-tro-truoc className="o" value={link ?? ""} onChange={(e) => datLink(e.target.value)} />
         </div>
         <div className="flex justify-end gap-3">
           <button type="button" className="nut nut-phu" onClick={() => datLink(null)}>{t("Hủy")}</button>

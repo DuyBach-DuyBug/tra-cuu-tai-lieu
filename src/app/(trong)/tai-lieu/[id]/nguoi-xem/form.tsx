@@ -18,6 +18,7 @@ export function FormNguoiXem({ id, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { i
   const ve = useVe();
   const [pv, datPv] = useState<PhamVi | null>(pvGoc);
   const [xem, datXem] = useState(xemGoc);
+  const [cu] = useState({ pv: pvGoc, xem: xemGoc });
   const [hieu, datHieu] = useState(false);
   const [loi, datLoi] = useState<{ ma: string; loi: string } | null>(null);
   // Mở tài liệu kín cho mọi người là việc khó thu lại, nên phải tự tay đánh dấu đã hiểu
@@ -27,14 +28,14 @@ export function FormNguoiXem({ id, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { i
     <form className="grid gap-5" onSubmit={(e) => {
       e.preventDefault();
       if (moRong && !hieu) return datLoi({ ma: "hieu", loi: t("Hãy đánh dấu vào ô này trước khi lưu") }), veO("hieu");
-      lam(() => doiNguoiXem(id, pv!, xem), (kq) => {
+      lam(() => doiNguoiXem(id, pv!, xem, cu), (kq) => {
         if (!kq.ok) return datLoi(kq), veO(kq.ma);
         baoXong(t("Đã lưu người được xem"));
         duong.push(ve);
       });
     }}>
       <ChonXem pv={pv} doiPv={(x) => (datPv(x), datLoi(null))} xem={xem} doiXem={(x) => (datXem(x), datLoi(null))} ds={ds} loiXem={loi?.ma === "xem" ? loi.loi : undefined} phongRieng={rieng ? phong : undefined}
-        luon={t("Luôn xem được: {nguoi} và trưởng phòng {phong}.", { nguoi, phong })} />
+        luon={t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi, phong })} />
       {moRong && (
         <div className="grid gap-2 rounded-xl bg-can-nhat p-4">
           <p className="font-semibold">{t("Mọi thành viên sẽ tìm thấy và tải được tài liệu này.")}</p>

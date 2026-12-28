@@ -15,7 +15,7 @@ export const generateMetadata = () => tieuDe("Tài khoản");
 function Bang({ dong }: { dong: [React.ReactNode, React.ReactNode][] }) {
   return (
     <dl className="the divide-y divide-vien">
-      {dong.map(([a, b], i) => <div key={i} className="flex items-center justify-between gap-4 px-4 py-3"><dt className="text-phu">{a}</dt><dd className="text-right font-semibold [overflow-wrap:anywhere]">{b}</dd></div>)}
+      {dong.map(([a, b], i) => <div key={i} className="flex items-center justify-between gap-4 px-4 py-3"><dt className={`text-phu ${typeof a === "string" ? "shrink-0" : ""}`}>{a}</dt><dd className={`text-right font-semibold ${typeof a === "string" ? "" : "shrink-0"}`}>{b}</dd></div>)}
     </dl>
   );
 }

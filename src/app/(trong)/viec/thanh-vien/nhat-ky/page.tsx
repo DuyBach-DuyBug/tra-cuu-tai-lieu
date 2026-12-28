@@ -52,7 +52,7 @@ export default async function NhatKyQuyen({ searchParams }: PageProps<"/viec/tha
         dau={<thead><tr>{[t("Lúc nào"), t("Ai đổi"), t("Đổi gì")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
         dong={ds.map((k) => {
           const c = viet(k, t);
-          return { chu: `${k.ai} ${c}`, o: <tr key={k.id}><td className="whitespace-nowrap">{ngay(k.luc, nn)} {gio(k.luc)}</td><td data-ten={t("Ai đổi")}>{k.ai}</td><td className="font-medium">{c}</td></tr> };
+          return { chu: `${k.ai} ${c}`, o: <tr key={k.id}><td className="whitespace-nowrap">{ngay(k.luc, nn)} {gio(k.luc)}</td><td data-ten={t("Ai đổi")}>{k.ai}</td><td className="cau-dai font-medium">{c}</td></tr> };
         })} />
     </div>
   );

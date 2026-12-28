@@ -3,7 +3,7 @@ import { docPhien, xoaCookie } from "@/lib/phien";
 
 export async function POST(yc: Request) {
   const nguon = yc.headers.get("origin");
-  if (nguon && nguon !== "null" && new URL(nguon).host !== yc.headers.get("host")) return new Response(null, { status: 403 });
+  if (nguon && nguon !== "null" && (!URL.canParse(nguon) || new URL(nguon).host !== yc.headers.get("host"))) return new Response(null, { status: 403 });
   const phien = await docPhien();
   if (phien) await voiPhien(phien, (hoi) => hoi("select dong_phien()"));
   await xoaCookie();

@@ -38,6 +38,7 @@ export default async function Viec() {
       <DauTrang ten={t("Việc của tôi")} t={t} phai={coBai && <Link href="/viec/dang" className="nut nut-chinh">{t("Đăng tài liệu")}</Link>} />
       {quanLy && (
         <div className="grid gap-3">
+          {n.quanTri && <DongMo ve="/viec/bang-quan-tri" bt="bang" ten={t("Bảng quản trị")} phu={t("Xem dữ liệu về thành viên, phòng và tài liệu")} t={t} />}
           <DongMo ve="/viec/thanh-vien" bt="nhieuNguoi" ten={t("Thành viên|nhiều")} phu={n.quanTri ? t("Thêm, sửa, xóa và khôi phục thành viên") : t("Thêm, sửa và đề nghị xóa thành viên")} t={t} />
           <DongMo ve="/viec/phong" bt="phong" ten={t("Quản lý phòng")} phu={n.quanTri ? t("Thêm, sửa, xóa, khôi phục phòng và gán trưởng phòng") : t("Thêm, sửa phòng và đề nghị xóa phòng")} t={t} />
           {n.quanTri && <DongMo ve="/viec/loai" bt="nhanLoai" ten={t("Loại tài liệu")} phu={t("Thêm, đổi tên, xóa loại chưa dùng")} t={t} />}

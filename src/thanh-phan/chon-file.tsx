@@ -1,4 +1,5 @@
 "use client";
+import { maMoi } from "@/lib/ma-moi";
 import { useRef, useState } from "react";
 import { FILE_TOI_DA, type KetQua, type LoaiFile } from "@/lib/kieu";
 import type { T } from "@/lib/ngon-ngu";
@@ -69,7 +70,7 @@ export function ChonFile({ id, file, chon, loi, dangGui }: { id: string; file: F
 type Tra = KetQua<{ tep: string; loai: LoaiFile }>;
 /** Gửi từng phần 3 MB, vì máy chủ trên mạng không nhận quá 4,5 MB một lần. */
 async function guiFile(t: T, f: File, tienDo: (phanTram: number) => void): Promise<Tra> {
-  const ma = crypto.randomUUID?.() ?? "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (Number(c) ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))).toString(16));
+  const ma = maMoi();
   const tong = Math.max(1, Math.ceil(f.size / PHAN));
   let kq: Tra = { ok: false, ma: "MANG", loi: "" };
   for (let i = 0; i < tong; i++) {

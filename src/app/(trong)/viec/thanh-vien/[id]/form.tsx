@@ -36,7 +36,7 @@ function FormSua({ u, phong, giao, quanTri, duyet, datMk }: P & { datMk: (mk: st
   const { dang, lam } = useLam();
   const [ten, datTen] = useState(u.ten);
   const [vai, datVai] = useState(u.vai);
-  const [goc] = useState(u.vai);
+  const [goc] = useState({ ten: u.ten, vai: u.vai, quanTri: u.qt });
   const [qt, datQt] = useState(u.qt);
   const [loi, datLoi] = useState<{ ma: string; loi: string } | null>(null);
   const cua = (o: string) => (loi?.ma === o ? loi.loi : undefined);
@@ -46,14 +46,14 @@ function FormSua({ u, phong, giao, quanTri, duyet, datMk }: P & { datMk: (mk: st
       {u.sai && <div className="rounded-xl bg-can-nhat p-4"><p className="font-semibold">{t("{ten} báo thông tin chưa đúng", { ten: u.ten })}</p><p className="[overflow-wrap:anywhere]">“{u.sai}” {t("Sửa xong và bấm Lưu, người này đăng nhập lại là kích hoạt được.")}</p></div>}
       <form noValidate className="grid gap-5" onSubmit={(e) => {
         e.preventDefault();
-        lam(() => luuTaiKhoan(u.id, { ten, vai, quanTri: quanTri ? qt : null }), (kq) => {
+        lam(() => luuTaiKhoan(u.id, { ten, vai, quanTri: quanTri ? qt : null }, goc), (kq) => {
           if (!kq.ok) return datLoi(kq), veO(kq.ma);
           baoXong(kq.choDuyet ? t("Đã lưu. Vai trò trưởng phòng đang chờ duyệt") : t("Đã lưu"));
           duong.push("/viec/thanh-vien");
         });
       }}>
         <ONhap id="ten" nhan={t("Họ tên")} batBuoc maxLength={100} value={ten} loi={cua("ten")} onChange={(e) => (datTen(e.target.value), datLoi(null))} />
-        <ChonVai phong={phong} vai={vai} goc={goc} doi={(v) => (datVai(v), datLoi(null))} duyet={duyet} loi={cua("phong")} />
+        <ChonVai phong={phong} vai={vai} goc={goc.vai} doi={(v) => (datVai(v), datLoi(null))} duyet={duyet} loi={cua("phong")} />
         {quanTri && (
           <fieldset><legend className="nhan-o">{t("Quyền quản trị")}</legend>
             <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-nhan" checked={qt} onChange={(e) => datQt(e.target.checked)} />{t("Là quản trị viên")}</label>

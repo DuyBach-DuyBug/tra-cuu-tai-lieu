@@ -28,7 +28,7 @@ export function NutLoai({ ma, ten: goc = "" }: { ma?: string; ten?: string }) {
             baoXong(ma ? t("Đã đổi tên") : t("Đã thêm loại {ten}", { ten }));
           });
         }}>
-          <ONhap id="ten-loai" nhan={ma ? t("Tên mới") : t("Tên loại")} batBuoc autoFocus maxLength={50} value={ten} loi={loi} onChange={(e) => (datTen(e.target.value), datLoi(""))} />
+          <ONhap id="ten-loai" nhan={ma ? t("Tên mới") : t("Tên loại")} batBuoc data-tro-truoc maxLength={50} value={ten} loi={loi} onChange={(e) => (datTen(e.target.value), datLoi(""))} />
           <div className="flex justify-end gap-3"><button type="button" className="nut nut-phu" onClick={() => datMo(false)}>{t("Hủy")}</button><button className="nut nut-chinh" disabled={dang}>{t("Lưu")}</button></div>
         </form>
       </HopThoai>

@@ -11,12 +11,12 @@ export function Menu({ tab, doc }: { tab: Tab[]; doc?: boolean }) {
   const t = useT();
   const dang = useTab();
   return (
-    <nav aria-label={t("Menu chính")} className={doc ? "grid gap-1" : "grid h-[72px] grid-cols-5"}>
+    <nav aria-label={t("Menu chính")} className={doc ? "grid gap-1" : "grid h-[72px] grid-cols-5 wrap-normal"}>
       {tab.map((m) => {
         const chon = m.ve === dang;
         const kieu = doc
           ? `flex min-h-12 items-center gap-3 rounded-[10px] px-4 text-[16px] ${chon ? "bg-nen font-bold text-muc hover:text-muc" : "font-medium text-white hover:bg-white/10 hover:text-white"}`
-          : `flex flex-col items-center justify-center gap-1 border-t-4 px-0.5 text-center text-[12px] leading-tight max-[359px]:text-[10px] ${chon ? "border-nhan font-semibold text-nhan" : "border-transparent font-medium text-phu"}`;
+          : `flex flex-col items-center justify-center gap-1 border-t-4 text-center text-[12px] whitespace-nowrap leading-tight max-[359px]:text-[10px] ${chon ? "border-nhan font-semibold text-nhan" : "border-transparent font-medium text-phu"}`;
         return (
           <Link key={m.ve} href={m.ve} prefetch aria-current={chon ? "page" : undefined} className={`no-underline ${kieu}`}>
             <span className="relative">

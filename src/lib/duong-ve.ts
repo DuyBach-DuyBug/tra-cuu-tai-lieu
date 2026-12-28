@@ -5,7 +5,7 @@ const LAM_XONG = /^\/(tai-lieu\/[^/]+\/(sua|xoa|nguoi-xem)|viec\/dang|viec\/(pho
 const TEN: [RegExp, string][] = [
   [/^\/$/, "Trang chủ"], [/^\/phong$/, "Phòng"], [/^\/thong-bao$/, "Thông báo"], [/^\/viec$/, "Việc của tôi"], [/^\/tai-khoan$/, "Tài khoản"],
   [/^\/tat-ca$/, "Tất cả tài liệu"], [/^\/tim$/, "Tìm kiếm"],
-  [/^\/viec\/nhap$/, "Bản nháp"], [/^\/viec\/da-dang$/, "Đã xuất bản"], [/^\/viec\/da-xoa$/, "Đã xóa"], [/^\/viec\/loai$/, "Loại tài liệu"], [/^\/viec\/phong$/, "Quản lý phòng"],
+  [/^\/viec\/nhap$/, "Bản nháp"], [/^\/viec\/da-dang$/, "Đã xuất bản"], [/^\/viec\/da-xoa$/, "Đã xóa"], [/^\/viec\/bang-quan-tri$/, "Bảng quản trị"], [/^\/viec\/loai$/, "Loại tài liệu"], [/^\/viec\/phong$/, "Quản lý phòng"],
   [/^\/viec\/thanh-vien$/, "Thành viên|nhiều"], [/^\/viec\/thanh-vien\/nhat-ky$/, "Nhật ký thay đổi quyền"],
   [/^\/tai-lieu\/[^/]+\/lich-su$/, "Lịch sử phiên bản"], [/^\/tai-lieu\/[^/]+\/theo-doi$/, "Theo dõi xác nhận"], [/^\/tai-lieu\/[^/]+\/nhat-ky$/, "Nhật ký mở"], [/^\/tai-lieu\/[^/]+$/, "Tài liệu"],
   [/^\/phong\/[^/]+\/thanh-vien$/, "Thành viên của phòng"], [/^\/phong\/[^/]+$/, "Trang phòng"],

@@ -6,7 +6,7 @@ import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { duaKhoiPhong } from "@/lib/thao-tac";
 import { tieuDe } from "@/lib/tieu-de";
-import { dsPhong } from "@/lib/truy-van";
+import { dsPhong, xepTen } from "@/lib/truy-van";
 import { DauTrang } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutXacNhan } from "@/thanh-phan/nut-viec";
@@ -22,10 +22,11 @@ export default async function ThanhVienPhong({ params }: PageProps<"/phong/[id]/
   const kq = await voiPhien(n.phien, async (hoi) => {
     const [g] = await dsPhong(hoi, "g.id=$1 and g.xoa_luc is null and quan_ly_phong(g.id)", [id]);
     return g && { g, ds: await hoi<{ id: string; ten: string; vai_tro: VaiTro; vao_luc: Date; mau: boolean }>(
-      "select n.id,n.ten,n.la_mau mau,m.vai_tro,m.vao_luc from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai<>'da_xoa' where m.phong_id=$1 order by m.vai_tro desc,n.ten", [id]) };
+      "select n.id,n.ten,n.la_mau mau,m.vai_tro,m.vao_luc from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai<>'da_xoa' where m.phong_id=$1", [id]) };
   });
   if (!kq) notFound();
   const { g, ds } = kq;
+  xepTen(ds, (u) => (u.vai_tro === "truong_phong" ? 0 : 1));
   const duyet = n.quanTri || n.truongNhanSu;
   return (
     <div className="grid gap-5">

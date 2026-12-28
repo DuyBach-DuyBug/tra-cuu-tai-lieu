@@ -7,7 +7,7 @@
 | Phép kiểm tra | Kết quả |
 |---|---|
 | Quyền và quy tắc trong database | 405 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
-| Bấm thử app bằng Chromium | 274 đạt, 0 hỏng |
+| Bấm thử app bằng Chromium | 327 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -37,6 +37,41 @@
 | L17 | Sửa phòng gặp lỗi về trưởng phòng mà con trỏ nhảy vào ô tên | Thử bằng tay |
 | L18 | Danh sách, tìm kiếm, Việc của tôi, Thông báo chậm khi có nhiều tài liệu | Mục Hiệu năng |
 | L19 | `npm run kieu` báo lỗi khi vừa tải mã về, chưa build | Chạy lệnh |
+| L20 | Đang viết hoặc sửa tài liệu mà bấm menu, đường dẫn hay link khác thì mất chữ, app không hỏi | `npm run test:app -- "Không mất chữ đang viết"` |
+| L21 | Kéo chuột bôi đen chữ trong hộp thoại rồi thả ở ngoài thì hộp đóng, mất chữ đang gõ | `npm run test:app -- "Không mất chữ đang viết"` |
+| L22 | Mở thử thẻ Gửi file rồi quay lại, chưa sửa gì mà app coi là có thay đổi | `npm run test:app -- "Không mất chữ đang viết"` |
+| L23 | Thông báo: trang cuối vừa đọc hết thì app ghi đã đọc hết, dù còn tin chưa đọc ở trang trước | `npm run test:app -- "Không mất chữ đang viết"` |
+| L24 | Hộp Chèn link, Thêm loại, Đổi tên loại: con trỏ nằm ở nút đóng thay vì ô nhập | `npm run test:app -- "Không mất chữ đang viết"` |
+| L25 | Quản trị viên không ở phòng nào vẫn thấy nút Đăng tài liệu ở Đã xuất bản, bấm vào là trang trống | `npm run test:app -- "Không mất chữ đang viết"` |
+| L26 | Tên hoặc lý do rất dài không có dấu cách (ví dụ một link) đẩy trang ra ngoài màn hình | `npm run test:app -- "Vừa mọi cỡ màn hình"` |
+| L27 | Chưa chọn phòng thì câu Luôn xem được bị cụt: "trưởng phòng ." | Thử bằng tay |
+| L28 | Điện thoại: ô chọn tháng sinh bị cắt thành "Thá…". Tên tài liệu trong bảng khó bấm vì vùng chạm thấp | Thử bằng tay |
+| L29 | Tiếng Anh: Document và Member viết số ít khi nói về nhiều mục, ô lọc phòng bị cắt chữ trên điện thoại | Thử bằng tay |
+| L30 | Đặt mật khẩu mới mà máy khác đang vào bằng mật khẩu tạm vẫn dùng tiếp được | `npm run test:app -- "Nhân sự"` |
+| L31 | Địa chỉ đăng nhập có giấu ký tự tab dẫn người dùng sang trang ngoài | `npm run test:app -- "Đăng nhập"` |
+| L32 | Hai người cùng sửa người được xem: form mở từ trước ghi đè, người vừa bị bỏ lại xem được | `npm run test:app -- "Form đã mở từ trước"` |
+| L33 | Hai người cùng sửa một thành viên: form mở từ trước làm mất phòng người kia vừa thêm | `npm run test:app -- "Form đã mở từ trước"` |
+| L34 | Hai người cùng sửa một phòng: form mở từ trước mở lại phòng vừa chuyển riêng tư | `npm run test:app -- "Form đã mở từ trước"` |
+| L35 | Mạng rớt lúc đăng, bấm lại thì ra hai tài liệu giống nhau | `npm run test:app -- "Form đã mở từ trước"` |
+| L36 | Gửi nhiều mật khẩu sai cùng một lúc thì không bị khóa sau 5 lần | `npm run test:app -- "Đăng nhập"` |
+| L37 | Mỗi lần mở tài liệu Word, Excel app lại dựng PDF từ đầu, tài liệu dài mở chậm và người khác phải chờ. Nay chỉ dựng ở lần mở đầu | Thử bằng tay |
+| L38 | Trang tính, hàng, cột đang ẩn trong Excel hiện ra trong app và tìm được | `npm run test:app -- "Word và Excel sang PDF"` |
+| L39 | File Excel cố ý làm hỏng làm máy chủ bận rất lâu | `npm run test:app -- "Word và Excel sang PDF"` |
+| L40 | Mật khẩu toàn dấu cách vẫn được nhận | `npm run test:app -- "Nhân sự"` |
+| L41 | Tên tài liệu, tên phòng chỉ gồm ký tự vô hình vẫn được nhận | Thử bằng tay |
+| L42 | Địa chỉ tìm có ký tự lạ làm trang báo lỗi | `npm run test:app -- "Form đã mở từ trước"` |
+| L43 | Word, Excel có mật khẩu: câu báo không nói lý do. Gọi đăng xuất sai cách thì lỗi máy chủ | Thử bằng tay |
+| L44 | Tên người xếp sai bảng chữ cái tiếng Việt | Thử bằng tay |
+| L45 | Điện thoại: chữ tab dưới xuống hai dòng, nút Sau rơi xuống dòng, ô lọc bị cắt. Máy tính: nhãn trong bảng gãy hai dòng ở 1440px | Thử bằng tay |
+| L46 | Đường dẫn ở tài liệu đã xóa ghi Đã xóa hai lần. Tên tab trang Nhật ký tải ghi Nhật ký mở | Thử bằng tay |
+| L47 | Bấm nút quay lại của trình duyệt lúc đang viết thì mất chữ, app không hỏi | `npm run test:app -- "Không mất chữ đang viết"` |
+| L48 | Hai người mỗi người bỏ một phòng của cùng một thành viên thì người đó không còn phòng nào | `npm run test:app -- "Form đã mở từ trước"` |
+| L49 | Nhiều máy đăng nhập đúng cùng lúc một tài khoản thì có máy bị báo nhập sai nhiều lần | `npm run test:app -- "Đăng nhập"` |
+| L50 | Đăng bằng file, rớt mạng, bỏ bớt người xem rồi bấm lại: app trả về tài liệu cũ, người vừa bỏ vẫn xem được | Đọc mã |
+| L51 | Mở app bằng địa chỉ mạng nội bộ (http) thì form Đăng và Sửa không mở được | Thử bằng tay |
+| L52 | Nhiều người mở lần đầu cùng một tài liệu Word, Excel thì app dựng PDF nhiều lần. Nay chờ chung một lần | Thử bằng tay |
+| L53 | Bảng quản trị tiếng Anh trên điện thoại: chữ Departments gãy giữa từ. Thẻ xóa phòng đếm thiếu người chưa kích hoạt | Thử bằng tay |
+| L54 | Chữ ở ô Mô tả ngắn và từ khóa không hiện lại khi mở form Sửa hoặc bản nháp, lưu lần sau thì mất | `npm run test:app -- "Form đã mở từ trước"` |
 
 ## Bảng test case
 
@@ -172,3 +207,5 @@ Bộ file thử gồm PDF, Word, Excel hợp lệ, PDF 9 MB, PDF quá 10 MB, fil
 - Excel dài hơn 5.000 hàng hoặc rộng hơn 200 cột thì app chỉ hiện phần đầu và chưa có câu báo. Tài liệu Chung và Giới hạn vẫn tải được file gốc.
 - Biểu tượng cảm xúc và chữ Trung, Nhật, Hàn hiện thành ô vuông trong bản xem. Muốn hiện đủ phải thêm phông chữ nặng hơn.
 - Tài liệu đang chờ xuất bản dùng một loại thì trang Loại tài liệu ghi 0 và có nút Xóa, bấm vào thì app báo loại đang có tài liệu.
+- Trang tính, hàng, cột ẩn của Excel không hiện và không tìm được trong app, nhưng vẫn còn trong file gốc tải về.
+- Tài liệu Word, Excel dài vẫn chậm ở lần mở đầu tiên. Từ lần sau app dùng lại bản đã dựng.

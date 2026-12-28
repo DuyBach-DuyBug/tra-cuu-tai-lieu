@@ -2,16 +2,16 @@
 
 ## Kiểm thử
 
-| Lệnh | Kiểm tra | Kết quả ngày 28/12/2026, sau đợt rà lỗi |
+| Lệnh | Kiểm tra | Kết quả ngày 28/12/2026, sau khi thêm Bảng quản trị |
 |---|---|---|
 | `npm run kieu` | Kiểu dữ liệu | Đạt |
-| `npm run kiem-chu` | Bản tiếng Anh | 798 câu, không thiếu, không thừa |
+| `npm run kiem-chu` | Bản tiếng Anh | 804 câu, không thiếu, không thừa |
 | `npm run test:du-lieu` | Quyền và quy tắc trong database | 405 đạt, 0 hỏng |
-| `npm run test:app` | Bấm thử app bằng trình duyệt | 274 đạt, 0 hỏng |
+| `npm run test:app` | Bấm thử app bằng trình duyệt | 327 đạt, 0 hỏng |
 
 - `test:app` cần `npm run build` trước và cần Chrome. Máy không có Chrome thì đặt `CHROMIUM` là đường dẫn tới trình duyệt. Đổi cổng bằng `CONG` (mặc định 3177).
 - `test:app` tự tạo dữ liệu trong thư mục tạm với mật khẩu ngẫu nhiên. **Không đặt `POSTGRES_URL` của database thật khi chạy**, vì bộ thử sẽ ghi và xóa dữ liệu ở đó.
-- Chạy một nhóm: `npm run test:app -- "Nhân sự"`. Các nhóm: Đăng nhập, Tìm và xem, Đăng tài liệu viết trong app, Bản nháp và gửi file, Bảo mật cao, Sửa, xuất bản, xác nhận, Cảnh báo đổi người xem, nhật ký tải, Xóa và đăng lại, Trưởng phòng, Nhân sự, Quản trị viên, Bàn giao, File lớn, Hai người cùng sửa, Trang không còn và yêu cầu lạ, Word và Excel sang PDF, Cài app, Hiệu ứng khi chờ, Tải nhanh, Thông báo và phân trang, Nút quay lại, Vừa mọi cỡ màn hình, Tiếng Anh và điện thoại. Tên phải khớp hoàn toàn, kể cả dấu phẩy.
+- Chạy một nhóm: `npm run test:app -- "Nhân sự"`. Các nhóm: Đăng nhập, Tìm và xem, Đăng tài liệu viết trong app, Bản nháp và gửi file, Bảo mật cao, Sửa, xuất bản, xác nhận, Cảnh báo đổi người xem, nhật ký tải, Xóa và đăng lại, Trưởng phòng, Nhân sự, Bảng quản trị, Quản trị viên, Bàn giao, File lớn, Hai người cùng sửa, Form đã mở từ trước, Trang không còn và yêu cầu lạ, Word và Excel sang PDF, Cài app, Hiệu ứng khi chờ, Tải nhanh, Thông báo và phân trang, Nút quay lại, Vừa mọi cỡ màn hình, Tiếng Anh và điện thoại. Tên phải khớp hoàn toàn, kể cả dấu phẩy.
 - Chạy một file database: `node kiem-thu/du-lieu/9.mjs`. File 1 đến 7 thử lược đồ và quy tắc chính, 8 thử nhật ký tải, 9 thử bàn giao, 10 thử thông báo, 11 thử các lỗi tìm được ngày 28/12/2026.
 - Bảng test case, thử trên máy thật, dữ liệu thử số lượng lớn (`npm run tao-du-lieu`) và số đo hiệu năng: [10-test-case.md](10-test-case.md).
 

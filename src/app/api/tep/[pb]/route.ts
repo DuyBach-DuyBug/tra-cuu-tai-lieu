@@ -1,6 +1,5 @@
 import { voiPhien } from "@/lib/csdl";
-import { fileThanhPdf } from "@/lib/doi-sang-pdf";
-import { docFile } from "@/lib/kho-file";
+import { docDeXem, docFile } from "@/lib/kho-file";
 import { dungMa, type LoaiFile, type PhamVi } from "@/lib/kieu";
 import { docPhien } from "@/lib/phien";
 
@@ -39,8 +38,7 @@ export async function GET(yc: Request, { params }: { params: Promise<{ pb: strin
       return { ...d, mat };
     });
     if (!f) return khongThay();
-    const goc = await docFile(f.file, f.soan, f.ten);
-    const b = tai ? goc : await fileThanhPdf(goc, f.loai, f.ten);
+    const b = tai ? await docFile(f.file, f.soan, f.ten) : await docDeXem(f.file, f.loai, f.soan, f.ten);
     const dau = new Headers({ "Cache-Control": "private, no-store", "Content-Type": f.mat ? "application/octet-stream" : KIEU[tai ? f.loai : "pdf"] });
     if (tai) dau.set("Content-Disposition", `attachment; filename="tai-lieu.${f.loai}"; filename*=UTF-8''${encodeURIComponent(`${f.ten} - ${f.so}.${f.loai}`)}`);
     // Gửi dần từng khúc, vì máy chủ trên mạng không trả một lần quá 4,5 MB

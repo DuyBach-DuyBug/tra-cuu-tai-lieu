@@ -21,6 +21,7 @@ Mọi vai trò có cùng năm tab: Trang chủ, Phòng, Thông báo, Việc củ
 | `/kho/[id]` | Chi tiết tài liệu đã xóa | Người viết |
 | `/viec/thanh-vien`, `/moi`, `/[id]`, `/nhat-ky` | Thành viên, Nhật ký thay đổi quyền | Nhân sự, quản trị viên |
 | `/viec/phong`, `/moi`, `/[id]` | Quản lý phòng | Nhân sự, quản trị viên |
+| `/viec/bang-quan-tri` | Bảng quản trị: xem dữ liệu thành viên, phòng, tài liệu. Chỉ xem, chỉ tính tài liệu quản trị viên được xem | Quản trị viên |
 | `/viec/loai` | Loại tài liệu | Quản trị viên |
 | `/tai-khoan`, `/tai-khoan/sua` | Tài khoản, thông tin cá nhân | Mọi người |
 

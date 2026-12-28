@@ -3,16 +3,21 @@ import { useEffect, useId, useRef } from "react";
 import { BieuTuong } from "./bieu-tuong";
 import { useT } from "./ngon-ngu";
 
+/** Bấm ra nền thì đóng. Kéo chuột bôi đen chữ trong ô rồi thả ở ngoài thì không tính, để không mất chữ đang gõ. */
 export function HopThoai({ mo, dong, tieuDe, children }: { mo: boolean; dong: () => void; tieuDe: string; children: React.ReactNode }) {
   const t = useT();
   const r = useRef<HTMLDialogElement>(null);
   const id = useId();
+  const tuNen = useRef(false);
   useEffect(() => {
-    if (mo && !r.current?.open) r.current?.showModal();
+    if (mo && !r.current?.open) {
+      r.current?.showModal();
+      r.current?.querySelector<HTMLElement>("[data-tro-truoc]")?.focus();   // showModal luôn đặt con trỏ vào nút đầu tiên, autoFocus của React không đổi được
+    }
     if (!mo) r.current?.close();
   }, [mo]);
   return (
-    <dialog ref={r} aria-labelledby={id} onCancel={(e) => (e.preventDefault(), dong())} onClick={(e) => e.target === e.currentTarget && dong()} className="w-[min(560px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white text-left text-muc">
+    <dialog ref={r} aria-labelledby={id} onCancel={(e) => (e.preventDefault(), dong())} onPointerDown={(e) => (tuNen.current = e.target === e.currentTarget)} onClick={(e) => e.target === e.currentTarget && tuNen.current && dong()} className="w-[min(560px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white text-left text-muc">
       {mo && (
         <div className="hien grid gap-4 p-5 md:p-6">
           <div className="flex items-start justify-between gap-3">

@@ -31,6 +31,8 @@ export async function lamTruoc<C, X extends object>(truoc: (phien: Phien, t: T) 
     return e instanceof LoiO ? baoLoi(t, e.o, e.cau) : dichLoi(t, e);
   }
 }
+/** Có ít nhất một chữ nhìn thấy được. Tên chỉ gồm ký tự vô hình thì coi như trống. */
+export const coChu = (s: unknown) => /[^\p{C}\p{Z}\u115f\u1160\u2800\u3164\uffa0]/u.test(String(s ?? ""));
 export const canMa = (...ds: unknown[]) => {
   if (!ds.every(dungMa)) throw new Error("KHONG_TIM_THAY");
 };
