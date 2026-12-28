@@ -6,8 +6,8 @@
 
 | Phép kiểm tra | Kết quả |
 |---|---|
-| Quyền và quy tắc trong database | 446 đạt, 0 hỏng, chạy trên PGlite |
-| Bấm thử app bằng Chromium | 416 đạt, 0 hỏng |
+| Quyền và quy tắc trong database | 449 đạt, 0 hỏng, chạy trên PGlite |
+| Bấm thử app bằng Chromium | 417 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -113,6 +113,7 @@
 | Mã | Người | Các bước | Phải thấy | Kết quả |
 |---|---|---|---|---|
 | TC-10 | Mai | Tìm "xin tien truoc" | Ra tài liệu tạm ứng | Đạt (tự động) |
+| TC-10b | Mai | Tìm "quy trình xin tạm ứng" | Ra "Quy trình tạm ứng chi phí đi thực địa" | Đạt (tự động) |
 | TC-11 | Mai | Tìm "khung luong" | Không thấy "Khung lương 2027" | Đạt (tự động) |
 | TC-12 | Mai | Mở link tài liệu không được xem, rồi mở link sai | Hai trang giống hệt nhau | Đạt (tự động) |
 | TC-13 | Mai | Tìm `%%` | "Chưa tìm thấy tài liệu phù hợp" | Đạt (tự động) |

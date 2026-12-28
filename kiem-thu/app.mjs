@@ -111,6 +111,8 @@ await nhom("Tìm và xem", async () => {
   await o.press("Enter");
   await mai.waitForURL("**/tim**");
   chk("Tìm không dấu ra tài liệu tạm ứng", await co(mai, "Quy trình tạm ứng chi phí đi thực địa"));
+  await mai.goto("/tim?q=quy+trinh+xin+tam+ung");
+  chk("Tìm đủ từ nhưng không liền nhau ra tài liệu tạm ứng", await co(mai, "Quy trình tạm ứng chi phí đi thực địa"));
   await mai.goto("/tim?q=khung+luong");
   chk("Tìm không lộ tài liệu Bảo mật cao", await khong(mai, "Khung lương 2027"));
   await mai.goto(`/tai-lieu/${LUONG}`);
