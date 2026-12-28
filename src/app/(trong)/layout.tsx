@@ -20,7 +20,7 @@ export default async function KhungTrong({ children }: { children: React.ReactNo
   ];
   return (
     <div className="cao-het md:grid md:grid-cols-[250px_minmax(0,1fr)]">
-      <GiuPhien />
+      <GiuPhien toi={n.id} />
       <GhiDuong />
       <a href="#trang" className="nut nut-chinh fixed top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">{t("Đến nội dung chính")}</a>
       <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto bg-khung px-3.5 py-6 text-white md:flex print:hidden">

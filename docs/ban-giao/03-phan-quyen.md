@@ -17,7 +17,7 @@ Ai cũng ở phòng Chung, phòng này không có trưởng phòng. "Mọi phòn
 | Thêm loại tài liệu | Có | Có | Có | Có | Có |
 | Đổi tên, xóa loại tài liệu | Không | Không | Không | Không | Có |
 | Sửa tài liệu, xem và lấy lại bản cũ, theo dõi xác nhận | Tài liệu mình phụ trách | Cả phòng mình | Tài liệu mình phụ trách | Cả phòng mình | Tài liệu Chung |
-| Đổi người được xem | Tài liệu mình phụ trách | Cả phòng mình | Tài liệu mình phụ trách | Cả phòng mình | Không |
+| Đổi người được xem (tài liệu Bảo mật cao: không ai) | Tài liệu mình phụ trách | Cả phòng mình | Tài liệu mình phụ trách | Cả phòng mình | Không |
 | Xem nhật ký mở, nhật ký tải và ai đang xem | Tài liệu mình phụ trách | Cả phòng mình | Tài liệu mình phụ trách | Cả phòng mình | Không |
 | Xóa tài liệu | Tài liệu mình phụ trách | Cả phòng mình | Tài liệu mình phụ trách, và mọi tài liệu Chung | Cả phòng mình, và mọi tài liệu Chung | Mọi tài liệu Chung |
 | Xem tài liệu trong mục Đã xóa | Tài liệu của mình | Tài liệu của mình | Tài liệu của mình | Tài liệu của mình | Tài liệu của mình |

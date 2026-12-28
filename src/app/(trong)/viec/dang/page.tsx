@@ -33,7 +33,7 @@ export default async function Dang({ searchParams }: PageProps<"/viec/dang">) {
   return (
     <div className="kho-giay co-o grid gap-5">
       <DauTrang ten={t("Đăng tài liệu")} t={t} />
-      <FormTaiLieu goc={goc} ds={kq.ds} loai={kq.loai} nguoi={n.ten} nhap={{ id: b ? String(nhap) : null }} />
+      <FormTaiLieu goc={goc} ds={kq.ds} loai={kq.loai} nguoi={n.ten} toi={n.id} nhap={{ id: b ? String(nhap) : null }} />
     </div>
   );
 }

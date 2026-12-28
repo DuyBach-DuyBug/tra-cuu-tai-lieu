@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { type Chon, type DoiXem, type KetQua, type PhamVi, SOAN_TOI_DA, TEN_PHAM_VI } from "@/lib/kieu";
 import { gio, ngayGio } from "@/lib/ngay";
+import { giuVietDo, layVietDo } from "@/lib/viet-do";
 import { tenLoai } from "@/lib/ngon-ngu";
 import { boSuaDoi, dangTaiLieu, luuNhap, luuSuaDoi, type MauDang, themLoai, timTrungTen, xuatBanSuaDoi } from "@/lib/thao-tac";
 import type { MucChon } from "@/lib/truy-van";
@@ -21,31 +22,44 @@ import { Soan } from "./soan";
 
 export type GiaTri = { ten: string; loai: string; phong: string; moTa: string; pv: PhamVi | null; xem: Chon; soan: string; file: FileGui | null };
 export type DangSua = {
-  id: string; ban: string; so: number; lan: number; luuLuc: string | null; doiNoiDung: boolean; doiGi: string; deBiet: Chon; quanTrong: Chon; quyetXem: boolean; phuTrach: string; cuaToi: boolean;
+  id: string; ban: string; so: number; lan: number; luuLuc: string | null; doiNoiDung: boolean; doiGi: string; deBiet: Chon; quanTrong: Chon; imLang: boolean; quyetXem: boolean; daKhoa: boolean; phuTrach: string; cuaToi: boolean;
 };
-type P = { goc: GiaTri; ds: MucChon[]; loai: { ma: string; ten: string }[]; nguoi: string; nhap?: { id: string | null }; sua?: DangSua };
+type P = { goc: GiaTri; ds: MucChon[]; loai: { ma: string; ten: string }[]; nguoi: string; toi: string; nhap?: { id: string | null }; sua?: DangSua };
 
-/** Form dùng chung cho Đăng tài liệu và Sửa tài liệu. */
-export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
+/** Những gì đang viết dở, giữ lại khi hết phiên. `ban` và `lan` là bản người viết đang nhìn, để không ghi đè lên thay đổi của người khác. */
+type VietDo = { v: GiaTri; the: "soan" | "file"; doiND: boolean; doiGi: string; nhan: { deBiet: Chon; quanTrong: Chon; imLang: boolean }; nhapId: string | null; ban?: string; lan: number };
+
+/** Form dùng chung cho Đăng tài liệu và Sửa tài liệu. Đăng nhập lại sau khi hết phiên thì mở tiếp phần đang viết dở. */
+export function FormTaiLieu(p: P) {
+  const [vietDo, dat] = useState<VietDo | null>(null);
+  useEffect(() => {
+    const x = layVietDo<VietDo>(p.toi);
+    if (x) dat(x);
+  }, [p.toi]);
+  return <FormTrong key={vietDo ? "viet-do" : "goc"} {...p} vietDo={vietDo} />;
+}
+function FormTrong({ goc: gocTrang, ds, loai: loaiGoc, nguoi, toi, nhap, sua, vietDo }: P & { vietDo: VietDo | null }) {
+  // Tài liệu vừa bị khóa ở mức Bảo mật cao trong lúc hết phiên thì phòng, mức xem và người xem theo tài liệu
+  const goc = vietDo ? { ...vietDo.v, ...(sua?.daKhoa && { phong: gocTrang.phong, pv: gocTrang.pv, xem: gocTrang.xem }) } : gocTrang;
   const t = useT(), nn = useNn();
   const duong = useRouter();
   const { dang, lam } = useLam();
   const [v, dat] = useState(goc);
-  const [theGoc, datTheGoc] = useState<"soan" | "file">(goc.file ? "file" : "soan");
+  const [theGoc, datTheGoc] = useState<"soan" | "file">(vietDo?.the ?? (goc.file ? "file" : "soan"));
   const [the, datThe] = useState(theGoc);
   const [loai, datLoai] = useState(loaiGoc);
   const [themMoi, datThemMoi] = useState<{ ten: string; loi: string } | null>(null);
   const [trung, datTrung] = useState<{ id: string; ten: string; sua: boolean } | null>(null);
   const [loi, datLoi] = useState<{ ma: string; loi: string } | null>(null);
   const [dangGui, datDangGui] = useState(false);
-  const [nhapId, datNhapId] = useState(nhap?.id ?? null);
-  const [luu, datLuu] = useState<{ lan: number; luc: string | null }>({ lan: sua?.lan ?? 0, luc: sua?.luuLuc ?? null });
-  const [daSua, datDoi] = useState(false);
-  const [suaND, datDoiND] = useState(sua?.doiNoiDung ?? false);
+  const [nhapId, datNhapId] = useState(vietDo ? vietDo.nhapId : (nhap?.id ?? null));
+  const [luu, datLuu] = useState<{ lan: number; luc: string | null }>({ lan: vietDo?.lan ?? sua?.lan ?? 0, luc: sua?.luuLuc ?? null });
+  const [daSua, datDoi] = useState(!!vietDo);
+  const [suaND, datDoiND] = useState(vietDo?.doiND ?? sua?.doiNoiDung ?? false);
   // Mở thử thẻ kia rồi quay lại thì chưa phải là thay đổi
   const doi = daSua || the !== theGoc, doiND = suaND || the !== theGoc;
-  const [doiGi, datDoiGi] = useState(sua?.doiGi ?? "");
-  const [nhan, datNhan] = useState({ deBiet: sua?.deBiet ?? RONG, quanTrong: sua?.quanTrong ?? RONG, imLang: false });
+  const [doiGi, datDoiGi] = useState(vietDo?.doiGi ?? sua?.doiGi ?? "");
+  const [nhan, datNhan] = useState(vietDo?.nhan ?? { deBiet: sua?.deBiet ?? RONG, quanTrong: sua?.quanTrong ?? RONG, imLang: sua?.imLang ?? false });
   const [xong, datXong] = useState<{ so: number; soNguoi: number; luc: string } | null>(null);
   const [doiXem, datDoiXem] = useState<DoiXem | null>(null);
   const daRoi = useRef(false);
@@ -103,7 +117,16 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   };
   const cua = (o: string) => (loi?.ma === o ? loi.loi : undefined);
   const O = ["ten", "loai", "phong", "pv", "xem", "noi-dung", "doi-gi"];
+  /** Hết phiên lúc đang viết: giữ lại rồi về trang đăng nhập. Không giữ được thì ở lại trang, chữ vẫn còn. */
+  const hetPhien = () => {
+    const bai: VietDo = { v, the, doiND, doiGi, nhan, nhapId, ban: sua && (vietDo?.ban ?? sua.ban), lan: luu.lan };
+    if (!giuVietDo(toi, bai)) return false;
+    daRoi.current = true;
+    location.replace(`/dang-nhap?tiep=${encodeURIComponent(location.pathname + location.search)}&het=1&do=1`);
+    return true;
+  };
   const hong = (kq: Extract<KetQua, { ok: false }>) => {
+    if (kq.ma === "HET_PHIEN" && hetPhien()) return;
     datLoi(kq);
     if (O.includes(kq.ma)) veO(kq.ma);
   };
@@ -132,7 +155,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
     if (dem.current) duong.replace(ve);
     else duong.push(ve);
   };
-  const mauSua = () => ({ ...nhanh, taiLieu: sua!.id, ban: sua!.ban, lan: luu.lan, doiNoiDung: doiND, doiGi });
+  const mauSua = () => ({ ...nhanh, taiLieu: sua!.id, ban: vietDo?.ban ?? sua!.ban, lan: luu.lan, doiNoiDung: doiND, doiGi });
 
   /** Quá dài thì máy chủ từ chối cả lần gửi và app chỉ báo được là lỗi mạng, nên kiểm trước ở đây. */
   const quaDai = () => {
@@ -158,6 +181,13 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
       diaChi.current = location.href;
     });
   };
+  // Mở lại phần viết dở thì lưu ngay thành bản nháp hoặc thay đổi chưa xuất bản. Không tự đăng, không tự xuất bản
+  const daLuuLai = useRef(false);
+  useEffect(() => {
+    if (!vietDo || daLuuLai.current) return;
+    daLuuLai.current = true;
+    luuTam();
+  });
   const gui = (dongY?: string) => {
     datLoi(null);
     if (thieu(true) || quaDai()) return;
@@ -191,7 +221,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   const luuLoai = () => {
     if (!themMoi?.ten.trim()) return datThemMoi({ ten: "", loi: t("Bạn chưa nhập tên loại") });
     lam(() => themLoai(themMoi.ten), (kq) => {
-      if (!kq.ok) return datThemMoi({ ...themMoi, loi: kq.loi });
+      if (!kq.ok) return void ((kq.ma === "HET_PHIEN" && hetPhien()) || datThemMoi({ ...themMoi, loi: kq.loi }));
       if (!loai.some((l) => l.ma === kq.ma)) datLoai([...loai, { ma: kq.ma, ten: kq.ten }]);
       sua1({ loai: kq.ma });
       datThemMoi(null);
@@ -226,6 +256,12 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
           </>
         )}
       </HopThoai>
+      {vietDo && (
+        <div role="status" className="rounded-xl bg-can-nhat p-4 text-[15px]">
+          <p className="font-semibold">{t("Bạn đang viết dở tài liệu này")}</p>
+          <p>{sua ? t("App đã giữ lại những gì bạn viết lúc phiên đăng nhập hết hạn. Chưa có gì được xuất bản. Xem lại, rồi bấm xuất bản khi bạn muốn.") : t("App đã giữ lại những gì bạn viết lúc phiên đăng nhập hết hạn. Tài liệu chưa được đăng. Xem lại, rồi bấm đăng khi bạn muốn.")}</p>
+        </div>
+      )}
       {sua && (coCho ? (
         <div className="grid justify-items-start gap-1 rounded-xl bg-can-nhat p-4 text-[15px]">
           <Nhan kieu="den">{t("Có thay đổi chưa xuất bản")}</Nhan>
@@ -252,7 +288,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
               <div className="flex gap-3"><button type="button" className="nut nut-chinh" disabled={dang} onClick={luuLoai}>{t("Thêm loại")}</button><button type="button" className="nut nut-phu" onClick={() => datThemMoi(null)}>{t("Hủy")}</button></div>
             </div>
           )}
-          <OChon id="phong" nhan={t("Phòng|một")} batBuoc value={v.phong} loi={cua("phong")} onChange={(e) => chonPhong(e.target.value)}>
+          <OChon id="phong" nhan={t("Phòng|một")} batBuoc disabled={sua?.daKhoa} value={v.phong} loi={cua("phong")} onChange={(e) => chonPhong(e.target.value)}>
             <option value="" disabled>{t("Chọn phòng")}</option>
             {phongLa && <option value={v.phong}>{ds.find((x) => x.id === v.phong)?.ten ?? t("Phòng hiện tại của tài liệu")}</option>}
             {dsPhong.map((g) => <option key={g.id} value={g.id}>{g.ten}{g.rieng ? ` (${t("riêng tư")})` : ""}</option>)}
@@ -265,7 +301,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
             <h2 className="text-[16px]">{t("Khi xuất bản thay đổi")}</h2>
             <p className="phu">{nhan.imLang ? t("Mọi người xem phiên bản {n}.", { n: sua.so + 1 }) : t("Mọi người xem phiên bản {n} và nhận thông báo.", { n: sua.so + 1 })} {t("Phiên bản cũ nằm trong lịch sử. Nếu bạn không sửa nội dung, app không tạo phiên bản mới và không gửi thông báo.")}</p>
             <ONhap id="doi-gi" nhan={t("Đổi gì so với bản cũ?")} batBuoc={doiND} maxLength={300} value={doiGi} loi={cua("doi-gi")} onChange={(e) => (datDoiGi(e.target.value), datDoi(true), datLoi(null))} />
-            <button type="button" role="switch" aria-checked={!nhan.imLang} className="cong-tac" onClick={() => datNhan({ ...nhan, imLang: !nhan.imLang })}>{t("Gửi thông báo")}<span aria-hidden="true" /></button>
+            <button type="button" role="switch" aria-checked={!nhan.imLang} className="cong-tac" onClick={() => (datNhan({ ...nhan, imLang: !nhan.imLang }), datDoi(true))}>{t("Gửi thông báo")}<span aria-hidden="true" /></button>
             {!nhan.imLang && (
               <>
                 {mucNhan("deBiet", t("Thông báo"), t("Những phòng và người này nhận thông báo, không cần xác nhận."), t("Chọn phòng và người nhận thông báo"))}
@@ -284,11 +320,11 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
               <p className="phu">{t("Nếu chọn Bảo mật cao, app sẽ chuyển tài liệu thành PDF.")}</p>
             </div>
             <div role="tabpanel" id="o-file" aria-labelledby="tab-file" hidden={the !== "file"}>
-              <ChonFile id={the === "file" ? "noi-dung" : "noi-dung-file"} file={v.file} chon={(f) => sua1({ file: f }, true)} loi={the === "file" ? cua("noi-dung") : undefined} dangGui={datDangGui} />
+              <ChonFile id={the === "file" ? "noi-dung" : "noi-dung-file"} file={v.file} chon={(f) => sua1({ file: f }, true)} loi={the === "file" ? cua("noi-dung") : undefined} dangGui={datDangGui} hetPhien={hetPhien} />
             </div>
           </div>
           {sua && !sua.quyetXem ? <p className="the phu p-4">{t("Người phụ trách và trưởng phòng quyết định ai được xem.")}</p> : (
-            <ChonXem pv={v.pv} doiPv={(pv) => sua1({ pv })} xem={v.xem} doiXem={(xem) => sua1({ xem: xem ?? RONG })} ds={ds} chiChung={phong?.laChung} loiPv={cua("pv")} loiXem={cua("xem")} phongRieng={phong?.rieng ? phong.ten : undefined}
+            <ChonXem khoa={sua?.daKhoa} pv={v.pv} doiPv={(pv) => sua1({ pv })} xem={v.xem} doiXem={(xem) => sua1({ xem: xem ?? RONG })} ds={ds} chiChung={phong?.laChung} loiPv={cua("pv")} loiXem={cua("xem")} phongRieng={phong?.rieng ? phong.ten : undefined}
               luon={t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi: !sua || sua.cuaToi ? t("bạn") : sua.phuTrach, phong: phong?.ten ?? "" })} />
           )}
         </div>

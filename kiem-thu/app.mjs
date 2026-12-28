@@ -52,6 +52,20 @@ const co = (p, chu) => p.getByText(chu).first().waitFor().then(() => true, () =>
 const khong = async (p, chu) => (await p.getByText(chu).count()) === 0;
 const hop = (p) => p.locator("dialog[open]");
 
+/** Đăng một tài liệu viết trong app ở phòng Dự án Nước sạch, xong thì đang ở trang tài liệu đó. `muc` là mức xem, `nguoi` là tên người được chọn. */
+async function dangMoi(p, ten, muc, nguoi = []) {
+  await p.goto("/viec/dang");
+  await p.getByLabel("Tên tài liệu").fill(ten);
+  await p.getByLabel("Loại tài liệu").selectOption({ label: "Hướng dẫn" });
+  await p.getByLabel("Phòng", { exact: true }).selectOption({ label: "Dự án Nước sạch" });
+  await p.locator("[contenteditable]").fill("Nội dung thử");
+  await p.getByLabel(muc).check();
+  for (const x of nguoi) await hop(p).getByRole("checkbox", { name: new RegExp(`^${x} `) }).check();
+  if (nguoi.length) await hop(p).getByRole("button", { name: /^Xong/ }).click();
+  await nut(p, "Lưu và đăng tài liệu").click();
+  await p.waitForURL(/\/tai-lieu\/[0-9a-f-]{36}/, { timeout: 20000 });
+}
+
 const mai = await vao("mai"), nam = await vao("nam"), lan = await vao("lan"), ha = await vao("ha"), oanh = await vao("oanh"), qt = await vao("quantri");
 
 await nhom("Đăng nhập", async () => {
@@ -649,19 +663,20 @@ await nhom("Form đã mở từ trước", async () => {
   await ha.goto(TC);
   chk("Sửa phòng từ form cũ không mở lại phòng vừa chuyển riêng tư", (await ha.getByRole("textbox", { name: "Tên phòng" }).inputValue()) === `${cu} B` && (await ha.getByLabel(/^Riêng tư/).isChecked()));
 
-  const X = `/tai-lieu/${KHAOSAT}/nguoi-xem`, m2 = await vao("mai"), n2 = await vao("nam");
+  const m2 = await vao("mai"), n2 = await vao("nam");
+  await dangMoi(m2, "Hai người đổi người xem", /^Giới hạn/, ["Đức", "Lan"]);
+  const X = `${new URL(m2.url()).pathname}/nguoi-xem`;
   await m2.goto(X);
   await n2.goto(X);
   const bo = (p, ten) => p.getByRole("button", { name: new RegExp(`^Bỏ .*${ten}`) }).first();
-  await bo(n2, "Hà").click();
+  await bo(n2, "Đức").click();
   await nut(n2, "Lưu").click();
   await co(n2, "Đã lưu người được xem");
-  await m2.getByLabel(/^Giới hạn/).check();
-  await hop(m2).getByRole("button", { name: /^Xong/ }).click();
+  await bo(m2, "Lan").click();
   await nut(m2, "Lưu").click();
   chk("Lưu người xem từ form cũ thì dừng, không mở lại quyền cho người vừa bị bỏ", await co(m2, "Có người khác vừa lưu thay đổi."));
   await n2.goto(X);
-  chk("Người vừa bị bỏ vẫn không được xem", await khong(n2, "Hà · Phòng Nhân sự"));
+  chk("Người vừa bị bỏ vẫn không được xem", (await co(n2, /^Lan ·/)) && (await khong(n2, /^Đức ·/)));
 
   await m2.goto("/viec/dang");
   await m2.getByLabel("Tên tài liệu").fill("Mạng rớt khi đăng");
@@ -1144,6 +1159,121 @@ await nhom("Không mất chữ đang viết", async () => {
   chk("Trang thông báo không còn tin thì về trang cuối còn tin", (await khong(p, "Bạn đã đọc hết thông báo.")) && (await p.locator("[data-tin=chua]").count()) > 0);
   await qt.goto("/viec/da-dang");
   chk("Quản trị viên không ở phòng nào khác vẫn có nút Đăng tài liệu, vì đăng được vào phòng Chung", await qt.locator('main a[href="/viec/dang"]').first().waitFor().then(() => true, () => false));
+});
+
+await nhom("Hết phiên khi đang viết", async () => {
+  const p = await vao("mai"), D = `/tai-lieu/${CHUPANH}/sua`, ten = p.getByLabel("Tên tài liệu"), CAU = "Bạn có một tài liệu đang viết dở";
+  const truoc = (await nam.request.get(`/tai-lieu/${CHUPANH}`).then((r) => r.text())).includes("Tên giữ lại");
+  await p.goto(D);
+  const cu = await ten.inputValue();
+  await ten.fill("Tên giữ lại sau hết phiên");
+  await p.context().clearCookies();
+  await nut(p, "Lưu và xuất bản").click();
+  await p.waitForURL(/\/dang-nhap/);
+  chk("Hết phiên khi đang sửa thì về trang đăng nhập, báo có tài liệu viết dở", await co(p, CAU));
+  await nhap(p, "mai");
+  await p.waitForURL((u) => u.pathname === D);
+  chk("Đăng nhập lại thì mở tiếp đúng tài liệu, chữ còn nguyên", (await co(p, "Bạn đang viết dở tài liệu này")) && (await ten.inputValue()) === "Tên giữ lại sau hết phiên");
+  await nut(p, "Đã lưu").waitFor();
+  await nam.goto(`/tai-lieu/${CHUPANH}`);
+  chk("App chỉ lưu, chưa xuất bản khi chưa bấm", !truoc && (await h1(nam)).includes(cu) && (await khong(nam, "Tên giữ lại sau hết phiên")));
+  await p.reload();
+  chk("Tải lại trang thì phần đã giữ nằm trong thay đổi chưa xuất bản", (await ten.inputValue()) === "Tên giữ lại sau hết phiên");
+
+  await p.goto("/viec/dang");
+  await ten.fill("Bài mới viết dở");
+  await p.locator("[contenteditable]").fill("Đoạn đang viết");
+  await p.context().clearCookies();
+  await nut(p, "Lưu bản nháp").click();
+  await p.waitForURL(/\/dang-nhap/);
+  await nhap(p, "mai");
+  await p.waitForURL((u) => u.pathname === "/viec/dang");
+  chk("Tài liệu mới viết dở cũng còn đủ tên và nội dung", (await co(p, "Bạn đang viết dở tài liệu này")) && (await ten.inputValue()) === "Bài mới viết dở" && (await p.locator("[contenteditable]").innerText()).includes("Đoạn đang viết"));
+  await co(p, /^Đã lưu bản nháp lúc/);
+  await p.goto("/viec/nhap");
+  chk("Tài liệu mới viết dở nằm ở bản nháp, chưa đăng", await co(p, "Bài mới viết dở"));
+
+  await p.goto("/viec/dang");
+  await ten.fill("Chuyện riêng của Mai");
+  await p.context().clearCookies();
+  await nut(p, "Lưu bản nháp").click();
+  await p.waitForURL(/\/dang-nhap/);
+  await nhap(p, "lan");
+  await p.waitForURL((u) => u.pathname !== "/dang-nhap");
+  await p.goto("/viec/dang");
+  chk("Người khác đăng nhập ở thẻ đó không thấy phần viết dở", (await ten.inputValue()) === "" && (await p.evaluate(() => sessionStorage.length === 0 || !JSON.stringify(sessionStorage).includes("Chuyện riêng"))));
+  await p.context().close();
+});
+
+await nhom("Nhớ tắt thông báo", async () => {
+  const p = await vao("mai"), l = await vao("lan"), TEN = "Tài liệu không báo";
+  await dangMoi(p, TEN, /^Chung/);
+  const D = `${new URL(p.url()).pathname}/sua`, cong = p.getByRole("switch", { name: "Gửi thông báo" });
+  await p.goto(D);
+  await p.locator("[contenteditable]").fill("Nội dung đã sửa");
+  await p.getByLabel(/^Đổi gì/).fill("Sửa lỗi gõ");
+  await cong.click();
+  await nut(p, "Lưu thay đổi").click();
+  await co(p, "Đã lưu thay đổi");
+  await p.goto(D);
+  chk("Tắt Gửi thông báo rồi lưu, mở lại vẫn tắt", (await cong.getAttribute("aria-checked")) === "false");
+  await nut(p, "Xuất bản").click();
+  chk("Xuất bản sau khi mở lại", await co(p, /xuất bản thay đổi|Đã đăng phiên bản 2/));
+  await l.goto("/thong-bao");
+  chk("Không ai nhận thông báo", await khong(l, new RegExp(TEN)));
+  await p.context().close(), await l.context().close();
+});
+
+await nhom("Tìm trong nhật ký", async () => {
+  const p = await vao("nam"), D = `/tai-lieu/${KHAOSAT}`, o = p.getByLabel("Tìm theo mã truy vết trên dấu chìm");
+  const l = await vao("mai");
+  await l.goto(D);
+  await l.getByLabel("Trang 1 trên 1").waitFor();
+  await p.goto(`${D}/nhat-ky`);
+  const ma = (await p.locator("table.bang tbody").last().innerText()).match(/\b[A-Z0-9]{6}\b/)[0];
+  await o.fill(ma.toLowerCase());
+  chk("Tìm mã truy vết ở máy chủ, gõ chữ thường cũng được", (await co(p, "1 dòng khớp")) && p.url().includes(`q=${ma.toLowerCase()}`));
+  await p.reload();
+  chk("Tải lại trang vẫn giữ chữ đang tìm", (await o.inputValue()) === ma.toLowerCase() && (await co(p, "1 dòng khớp")));
+  await o.fill("khongcoma");
+  chk("Không có thì báo không khớp", await co(p, "Không có dòng nào khớp"));
+  await o.fill("");
+  chk("Xóa chữ thì hiện lại đủ", await p.waitForURL((u) => !u.search).then(() => co(p, ma), () => false));
+  await p.context().close(), await l.context().close();
+});
+
+await nhom("Khóa Bảo mật cao", async () => {
+  const p = await vao("mai"), LUU_Y = /Khi tài liệu đã ở mức Bảo mật cao/, KHOA = "Tài liệu Bảo mật cao đã đăng thì không đổi được";
+  await p.goto("/viec/dang");
+  chk("Chưa chọn Bảo mật cao thì chưa có lưu ý", await khong(p, LUU_Y));
+  await p.getByLabel(/^Bảo mật cao/).check();
+  await p.keyboard.press("Escape");
+  chk("Chọn Bảo mật cao thì hiện lưu ý trước khi đăng", await co(p, LUU_Y));
+  await p.getByLabel(/^Giới hạn/).check();
+  chk("Chọn mức khác thì lưu ý mất", await khong(p, LUU_Y));
+  await p.goto(`/tai-lieu/${KHAOSAT}/nguoi-xem`);
+  chk("Trang Người được xem của tài liệu Bảo mật cao chỉ để xem", (await co(p, KHOA)) && (await nut(p, "Lưu").count()) === 0 && (await p.getByRole("button", { name: /^Bỏ |Thêm, bớt/ }).count()) === 0 && (await p.getByLabel(/^Chung/).isDisabled()));
+  await p.goto(`/tai-lieu/${KHAOSAT}/sua`);
+  chk("Trang Sửa khóa phòng, mức xem và người xem", (await co(p, KHOA)) && (await p.locator("#phong").isDisabled()) && (await p.getByLabel(/^Giới hạn/).isDisabled()));
+  await p.getByLabel("Tên tài liệu").fill("Ghi chú khảo sát hộ dân, sửa tên");
+  await nut(p, "Lưu và xuất bản").click();
+  chk("Vẫn sửa được tên và nội dung", await co(p, "Đã xuất bản thay đổi"));
+  await dangMoi(p, "Chuyển lên mật", /^Giới hạn/, ["Lan"]);
+  // Trang mở từ trước lúc khóa: máy chủ phải chặn
+  const X = `${new URL(p.url()).pathname}/nguoi-xem`, cu = await p.context().newPage();
+  await cu.goto(X), await p.goto(X);
+  await p.getByLabel(/^Bảo mật cao/).check();
+  await hop(p).getByRole("button", { name: /^Xong/ }).click();
+  chk("Đổi từ Giới hạn sang Bảo mật cao cũng có lưu ý", await co(p, LUU_Y));
+  await nut(p, "Lưu").click();
+  await co(p, "Đã lưu người được xem");
+  await cu.getByLabel(/^Chung/).check();
+  await cu.getByLabel("Tôi hiểu ai sẽ thấy tài liệu").check();
+  await nut(cu, "Lưu").click();
+  chk("Lưu từ trang mở trước lúc khóa thì bị từ chối", await co(cu, /Có người khác vừa lưu|đã đăng thì không đổi được/));
+  await cu.goto(X);
+  chk("Tài liệu vẫn ở mức Bảo mật cao", await cu.getByLabel(/^Bảo mật cao/).isChecked());
+  await p.context().close();
 });
 
 await nhom("Vừa mọi cỡ màn hình", async () => {

@@ -138,6 +138,7 @@ async function ghiSua(hoi: Hoi, v: MauSua, { nd, doiGi }: { nd: DaDoc; doiGi: st
 }
 /** Nhớ người nhận cho lần xuất bản này và các lần sau. */
 async function ghiNguoiNhan(hoi: Hoi, tl: string, nhan: NguoiNhan) {
+  await hoi("select dat_im_lang($1,$2)", [tl, !!nhan.imLang]);
   if (nhan.imLang) return;
   for (const [muc, c] of [["de_biet", nhan.deBiet], ["can_xac_nhan", nhan.quanTrong]] as const) await hoi("select dat_nguoi_nhan($1,$2,$3::uuid[],$4::uuid[])", [tl, muc, ...dsMa(c)]);
 }

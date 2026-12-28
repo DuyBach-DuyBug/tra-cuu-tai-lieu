@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { voiPhien } from "@/lib/csdl";
 import { TEN_VAI_TRO, type VaiTro } from "@/lib/kieu";
+import { locDong } from "@/lib/loc-dong";
 import { gio, ngay } from "@/lib/ngay";
 import type { T } from "@/lib/ngon-ngu";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
@@ -43,17 +44,15 @@ export default async function NhatKyQuyen({ searchParams }: PageProps<"/viec/tha
   const t = await layT(), nn = await layNgonNgu();
   const ds = await voiPhien(n.phien, (hoi) => hoi<K>(
     `select k.id,k.viec,k.luc,a.ten ai,u.ten nguoi,g.ten phong,k.chi_tiet ct from nhat_ky k left join nguoi_dung a on a.id=k.nguoi_id left join nguoi_dung u on u.id=(k.chi_tiet->>'nguoi')::uuid left join phong g on g.id=k.phong_id
-     where k.viec like 'quyen.%' and k.luc>now()-make_interval(days=>$1::int) and ($2::text[] is null or k.viec=any($2::text[])) order by k.luc desc,k.id desc limit 500`, [ngayQua, loai ? NHOM[loai] : null]));
+     where k.viec like 'quyen.%' and k.luc>now()-make_interval(days=>$1::int) and ($2::text[] is null or k.viec=any($2::text[])) order by k.luc desc,k.id desc`, [ngayQua, loai ? NHOM[loai] : null]));
+  const kq = locDong(ds.map((k) => ({ ...k, c: viet(k, t) })), (k) => `${k.ai} ${k.c}`, s);
   return (
     <div className="grid gap-5">
       <DauTrang ten={t("Nhật ký thay đổi quyền")} phu={t("Chỉ Phòng Nhân sự và quản trị viên thấy trang này.")} t={t} />
-      <ChonLoc loai={loai} ngay={String(ngayQua)} />
-      <LocBang nhan={t("Tìm trong nhật ký")} goiY={t("Tên người, tên phòng hoặc việc đã làm")} rong={t("Không có thay đổi nào trong thời gian này.")}
+      <ChonLoc loai={loai} ngay={String(ngayQua)} q={kq.mayChu.q} />
+      <LocBang mayChu={kq.mayChu} nhan={t("Tìm trong nhật ký")} goiY={t("Tên người, tên phòng hoặc việc đã làm")} rong={t("Không có thay đổi nào trong thời gian này.")}
         dau={<thead><tr>{[t("Lúc nào"), t("Ai đổi"), t("Đổi gì")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
-        dong={ds.map((k) => {
-          const c = viet(k, t);
-          return { chu: `${k.ai} ${c}`, o: <tr key={k.id}><td className="whitespace-nowrap">{ngay(k.luc, nn)} {gio(k.luc)}</td><td data-ten={t("Ai đổi")}>{k.ai}</td><td className="cau-dai font-medium">{c}</td></tr> };
-        })} />
+        dong={kq.muc.map((k) => ({ o: <tr key={k.id}><td className="whitespace-nowrap">{ngay(k.luc, nn)} {gio(k.luc)}</td><td data-ten={t("Ai đổi")}>{k.ai}</td><td className="cau-dai font-medium">{k.c}</td></tr> }))} />
     </div>
   );
 }

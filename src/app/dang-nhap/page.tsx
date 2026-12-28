@@ -13,7 +13,7 @@ export const generateMetadata = () => tieuDe("Đăng nhập");
 export const maxDuration = 60;
 
 export default async function DangNhap({ searchParams }: PageProps<"/dang-nhap">) {
-  const { tiep, het } = await searchParams;
+  const { tiep, het, do: vietDo } = await searchParams;
   if (await dangDangNhap()) redirect("/");
   const t = await layT();
   return (
@@ -32,7 +32,7 @@ export default async function DangNhap({ searchParams }: PageProps<"/dang-nhap">
           {het && (
             <div role="status" className="rounded-xl bg-can-nhat p-4 text-[15px]">
               <p className="font-semibold">{t("Bạn cần đăng nhập lại")}</p>
-              <p>{t("Lần đăng nhập trước đã hết hạn. Đăng nhập xong, app mở lại đúng trang bạn đang xem.")}</p>
+              <p>{vietDo ? t("Bạn có một tài liệu đang viết dở. App đã giữ lại và chưa đăng. Đăng nhập xong, app mở lại để bạn viết tiếp.") : t("Lần đăng nhập trước đã hết hạn. Đăng nhập xong, app mở lại đúng trang bạn đang xem.")}</p>
             </div>
           )}
           <FormDangNhap tiep={typeof tiep === "string" ? tiep : "/"} />

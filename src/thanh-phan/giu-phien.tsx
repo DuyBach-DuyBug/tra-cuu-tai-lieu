@@ -1,9 +1,11 @@
 "use client";
 import { useEffect } from "react";
 import { napSanBoDoc } from "@/lib/bo-doc-pdf";
+import { boCuaNguoiKhac } from "@/lib/viet-do";
 
 /** Không để nội dung nằm lại trên màn hình khi bấm quay lại sau lúc đăng xuất. */
-export function GiuPhien() {
+export function GiuPhien({ toi }: { toi?: string }) {
+  useEffect(() => void (toi && boCuaNguoiKhac(toi)), [toi]);
   useEffect(() => {
     const khiHien = (e: PageTransitionEvent) => e.persisted && location.reload();
     addEventListener("pageshow", khiHien);

@@ -55,7 +55,7 @@ function Trong({ ds, dau, xong, dong, gap }: { ds: MucChon[]; dau: Chon; xong: (
   );
 }
 /** Các mục đã chọn, mỗi mục có nút bỏ. */
-export function DaChon({ ds, chon, doi }: { ds: MucChon[]; chon: Chon; doi: (c: Chon) => void }) {
+export function DaChon({ ds, chon, doi, khoa }: { ds: MucChon[]; chon: Chon; doi: (c: Chon) => void; khoa?: boolean }) {
   const t = useT();
   const muc = [...chon.phong.map((id) => ["phong", id] as const), ...chon.nguoi.map((id) => ["nguoi", id] as const)];
   if (!muc.length) return null;
@@ -64,9 +64,9 @@ export function DaChon({ ds, chon, doi }: { ds: MucChon[]; chon: Chon; doi: (c: 
       {muc.map(([l, id]) => {
         const x = ds.find((d) => d.id === id), ten = x?.ten ?? t("Phòng bạn không thấy được");
         return (
-          <li key={id} className="flex items-center rounded-lg border border-vien bg-white pl-3 text-[15px] font-medium">
+          <li key={id} className={`flex items-center rounded-lg border border-vien bg-white pl-3 text-[15px] font-medium ${khoa ? "min-h-11 pr-3" : ""}`}>
             {ten}{x?.phu && ` · ${x.phu}`}
-            <button type="button" aria-label={t("Bỏ {ten}", { ten })} className="flex size-11 items-center justify-center" onClick={() => doi({ ...chon, [l]: chon[l].filter((i) => i !== id) })}><BieuTuong ten="dong" co={16} /></button>
+            {!khoa && <button type="button" aria-label={t("Bỏ {ten}", { ten })} className="flex size-11 items-center justify-center" onClick={() => doi({ ...chon, [l]: chon[l].filter((i) => i !== id) })}><BieuTuong ten="dong" co={16} /></button>}
           </li>
         );
       })}
@@ -94,13 +94,14 @@ export function ChonXem({ pv, doiPv, xem, doiXem, ds, loiPv, loiXem, luon, phong
         </label>
       ))}
       <LoiODuoi id="pv-l">{loiPv}</LoiODuoi>
+      {pv === "bao_mat" && <p role="status" className="rounded-[10px] bg-can-nhat p-3 text-[15px]">{khoa ? t("Tài liệu Bảo mật cao đã đăng thì không đổi được mức xem, người xem và phòng.") : t("Khi tài liệu đã ở mức Bảo mật cao, không ai đổi được mức xem, người xem và phòng nữa. Chọn sai thì phải xóa rồi đăng tài liệu mới. Hãy kiểm tra kỹ trước.")}</p>}
       {chiChung && <p className="phu">{t("Tài liệu trong phòng Chung luôn cho mọi thành viên xem.")}</p>}
       {pv === "chung" && phongRieng && <p className="rounded-[10px] bg-can-nhat p-3 text-[15px]">{t("{phong} là phòng riêng tư. Mọi người vẫn xem được tài liệu này, nhưng người ngoài phòng không thấy tên phòng.", { phong: phongRieng })}</p>}
       {pv && pv !== "chung" && (
         <div className="grid gap-3 rounded-xl bg-nhat p-4">
           <p className="nhan-o bat-buoc">{t("Phòng và người được xem")}</p>
-          <DaChon ds={ds} chon={xem} doi={doiXem} />
-          <button id="xem" type="button" className="nut nut-phu" aria-describedby="xem-l" onClick={() => datMo(true)}>{xem.phong.length + xem.nguoi.length ? t("Thêm, bớt người xem") : t("Chọn phòng và người")}</button>
+          <DaChon ds={ds} chon={xem} doi={doiXem} khoa={khoa} />
+          {!khoa && <button id="xem" type="button" className="nut nut-phu" aria-describedby="xem-l" onClick={() => datMo(true)}>{xem.phong.length + xem.nguoi.length ? t("Thêm, bớt người xem") : t("Chọn phòng và người")}</button>}
           <LoiODuoi id="xem-l">{loiXem}</LoiODuoi>
           <p className="phu">{luon}</p>
         </div>

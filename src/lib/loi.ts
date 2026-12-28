@@ -8,6 +8,7 @@ const CAU: Record<string, string> = {
   DA_CO_BAN_MOI: "Đã có người đăng bản mới hơn. Hãy tải lại trang rồi sửa tiếp.",
   DA_CO_NGUOI_LUU: "Có người khác vừa lưu thay đổi. Hãy tải lại trang để xem trước khi lưu.",
   BAO_MAT_CHI_NHAN_PDF: "Tài liệu Bảo mật cao phải là PDF.",
+  BAO_MAT_DA_KHOA: "Tài liệu Bảo mật cao đã đăng thì không đổi được mức xem, người xem và phòng.",
   BAO_MAT_TRONG_KHO: "Tài liệu Bảo mật cao phải đăng lại rồi mới mở được.",
   THIEU_CAU_DOI_GI: "Bạn chưa ghi đã đổi gì",
   CHUA_MO: "Hãy mở tài liệu trước khi xác nhận.",

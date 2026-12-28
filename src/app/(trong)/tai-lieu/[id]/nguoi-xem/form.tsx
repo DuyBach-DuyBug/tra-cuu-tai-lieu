@@ -22,6 +22,7 @@ export function FormNguoiXem({ id, chiChung, pvGoc, xemGoc, ds, phong, rieng, ng
   const [hieu, datHieu] = useState(false);
   const [loi, datLoi] = useState<{ ma: string; loi: string } | null>(null);
   // Mở tài liệu kín cho mọi người là việc khó thu lại, nên phải tự tay đánh dấu đã hiểu
+  const khoa = pvGoc === "bao_mat";
   const moRong = pv === "chung" && pvGoc !== "chung";
   const doi = pv !== pvGoc || JSON.stringify(xem) !== JSON.stringify(xemGoc);
   return (
@@ -34,7 +35,7 @@ export function FormNguoiXem({ id, chiChung, pvGoc, xemGoc, ds, phong, rieng, ng
         duong.push(ve);
       });
     }}>
-      <ChonXem chiChung={chiChung} pv={pv} doiPv={(x) => (datPv(x), datLoi(null))} xem={xem} doiXem={(x) => (datXem(x), datLoi(null))} ds={ds} loiXem={loi?.ma === "xem" ? loi.loi : undefined} phongRieng={rieng ? phong : undefined}
+      <ChonXem khoa={khoa} chiChung={chiChung} pv={pv} doiPv={(x) => (datPv(x), datLoi(null))} xem={xem} doiXem={(x) => (datXem(x), datLoi(null))} ds={ds} loiXem={loi?.ma === "xem" ? loi.loi : undefined} phongRieng={rieng ? phong : undefined}
         luon={t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi, phong })} />
       {moRong && (
         <div className="grid gap-2 rounded-xl bg-can-nhat p-4">
@@ -43,9 +44,9 @@ export function FormNguoiXem({ id, chiChung, pvGoc, xemGoc, ds, phong, rieng, ng
           <LoiODuoi id="hieu-l">{loi?.ma === "hieu" && loi.loi}</LoiODuoi>
         </div>
       )}
-      <p className="phu">{t("Có hiệu lực ngay khi lưu. Người bị bỏ ra sẽ không tìm thấy tài liệu này nữa.")}</p>
+      {!khoa && <p className="phu">{t("Có hiệu lực ngay khi lưu. Người bị bỏ ra sẽ không tìm thấy tài liệu này nữa.")}</p>}
       {loi && loi.ma !== "xem" && loi.ma !== "hieu" && <LoiBao>{loi.loi}</LoiBao>}
-      <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang || !doi}>{t("Lưu")}</button><NutHuy /></div>
+      <div className="flex gap-3">{!khoa && <button className="nut nut-chinh" disabled={dang || !doi}>{t("Lưu")}</button>}<NutHuy /></div>
     </form>
   );
 }
