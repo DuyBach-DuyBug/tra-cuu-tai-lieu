@@ -93,6 +93,7 @@
 | L73 | Tắt Gửi thông báo rồi bấm Lưu thay đổi, mở lại thì công tắc bật lại | `npm run test:app -- "Nhớ tắt thông báo"` |
 | L74 | Nhật ký mở, tải và nhật ký thay đổi quyền chỉ tìm trong 500 dòng mới nhất | `npm run test:app -- "Tìm trong nhật ký"`, thử tay với hơn 20.000 dòng |
 | L75 | Phiên đăng nhập hết lúc đang viết thì chỉ báo lỗi, đăng nhập lại là mất chữ | `npm run test:app -- "Hết phiên khi đang viết"` |
+| L76 | Mở tài liệu ở Đọc trước rồi quay lại, trang phòng và thẻ phòng vẫn ghi Chưa đọc cho tới khi tải lại trang | `npm run test:app -- "Đọc trước"` |
 
 ## Bảng test case
 
