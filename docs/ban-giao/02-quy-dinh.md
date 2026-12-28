@@ -100,7 +100,7 @@ Bản gộp cuối cùng. Các bản nháp, tin nhắn hay bản vẽ cũ nói k
 
 ## Tìm kiếm
 
-- Không dùng AI. Hiểu gõ không dấu, sai nhẹ, từ thường ngày (9 cặp đồng nghĩa mẫu) và cụm từ trong nội dung file.
+- Không dùng AI. Hiểu gõ không dấu, sai nhẹ, các từ không đứng liền nhau, từ thường ngày (9 cặp đồng nghĩa mẫu) và cụm từ trong nội dung file.
 - Chỉ ra tài liệu người đó được xem, tối đa 50 kết quả.
 - App lưu từ khóa tìm không ra, không lưu tên người tìm. Chưa có trang xem danh sách này (chờ duyệt việc giữ hay bỏ).
 

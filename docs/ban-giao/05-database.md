@@ -38,10 +38,11 @@ Sơ đồ: [so-do-database.png](so-do-database.png). Tổng 31 bảng: 26 bảng
 | `006_phong_chung.sql` | Cột `phong.la_chung`, phòng Chung và một dòng `thanh_vien` cho mọi người. Trigger thêm người mới vào phòng Chung và chặn mọi thay đổi với phòng này. Thay `tao_ho_so`, `ho_so_cua_toi` |
 | `007_nho_tat_thong_bao.sql` | Cột `sua_doi.im_lang`, hàm `dat_im_lang`: nhớ việc tắt Gửi thông báo |
 | `008_khoa_bao_mat_cao.sql` | Trigger `giu_bao_mat`, `khop_bao_mat`, thay `doi_pham_vi`, `dat_duoc_xem`: khóa mức xem, người xem và phòng của tài liệu Bảo mật cao |
+| `009_tim_du_tu.sql` | Thay `tim`: ra kết quả cả khi các từ người tìm gõ không đứng liền nhau |
 
 ## Đổi database đang chạy
 
-1. Thêm `sql/cap-nhat/009_ten_viec.sql`. Tên phải khớp `NNN_chu_so_gach_duoi.sql`, nếu không app bỏ qua file.
+1. Thêm `sql/cap-nhat/010_ten_viec.sql`. Tên phải khớp `NNN_chu_so_gach_duoi.sql`, nếu không app bỏ qua file.
 2. Viết sao cho dữ liệu đang có vẫn đúng. App cũ còn chạy trong lúc triển khai, nên tránh xóa cột hoặc đổi tên cột trong cùng một lần.
 3. Thay hàm bằng `create or replace` với đúng kiểu tham số và kiểu trả về. `create or replace` giữ quyền gọi cũ.
 4. Hàm mới theo mẫu dưới.
@@ -74,6 +75,7 @@ Hàm `tim()` chấm điểm rồi xếp:
 | Từ khóa | 70 |
 | Từ đồng nghĩa, trong tên / trong từ khóa | 69 / 60 |
 | Từ khóa, sai một ký tự | 55 |
+| Đủ mọi từ trong tên, từ khóa hoặc mô tả, không cần liền nhau | 50 |
 | Mô tả | 40 |
 | Nội dung file | 20 |
 

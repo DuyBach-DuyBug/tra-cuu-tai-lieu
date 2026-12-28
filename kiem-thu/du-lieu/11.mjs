@@ -66,6 +66,10 @@ chk('Tìm không dấu như cũ',(await tim('giam')).join()==='Giảm 50% phí i
 await db.exec(`insert into tu_dong_nghia values('ứng tiền','tạm ứng')`);await dang(2,A,'Quy trình tạm ứng');
 chk('Từ đồng nghĩa như cũ',(await tim('ung tien')).join()==='Quy trình tạm ứng'&&(await one(3,`select dong_nghia('ung tien')`)).join()==='tạm ứng');
 
+await db.exec(`update tai_lieu set mo_ta='Các bước xin tạm ứng khi đi thực địa.' where ten='Quy trình tạm ứng'`);await dang(2,A,'Quy trình xin tạm ứng kín','gioi_han','',id(8));
+for(const q of ['quy trình xin tạm ứng','quy trinh xin tam ung']) chk(`Các từ không đứng liền nhau vẫn ra, người ngoài không thấy bản kín: "${q}"`,(await tim(q)).join()==='Quy trình tạm ứng',await tim(q));
+chk('Thiếu một từ thì không ra',(await tim('quy trình xin tạm ứng sao hỏa')).length===0);
+
 // ===== Danh sách xem được lập một lần phải giống hệt quy tắc từng tài liệu =====
 await dang(1,A,'gh-phong-B','gioi_han',B);await dang(1,A,'gh-nguoi-8','gioi_han','',id(8));await dang(2,A,'bm-A','bao_mat',A);await dang(9,C,'chung-phong-rieng');await dang(9,C,'bm-C-cho-3','bao_mat','',id(3));await dang(5,NS,'ns-kin','bao_mat',NS);
 const xoa=await dang(2,A,'da-xoa');await as(2,`select xoa_bai('${xoa}')`);
