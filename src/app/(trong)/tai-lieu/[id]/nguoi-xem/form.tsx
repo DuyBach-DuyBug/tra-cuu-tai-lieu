@@ -5,7 +5,7 @@ import type { Chon, PhamVi } from "@/lib/kieu";
 import { doiNguoiXem } from "@/lib/thao-tac";
 import type { MucChon } from "@/lib/truy-van";
 import { ChonXem, XacNhanMat } from "@/thanh-phan/chon-xem";
-import { LoiBao, LoiODuoi } from "@/thanh-phan/chung";
+import { LoiBao, LoiODuoi, luonXem } from "@/thanh-phan/chung";
 import { baoXong, useLam } from "@/thanh-phan/lam";
 import { useT } from "@/thanh-phan/ngon-ngu";
 import { veO } from "@/thanh-phan/o-nhap";
@@ -26,7 +26,7 @@ export function FormNguoiXem({ id, chiChung, pvGoc, xemGoc, ds, phong, rieng, ng
   const khoa = pvGoc === "bao_mat";
   const moRong = pv === "chung" && pvGoc !== "chung";
   const doi = pv !== pvGoc || JSON.stringify(xem) !== JSON.stringify(xemGoc);
-  const luon = t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi, phong });
+  const luon = luonXem(t, nguoi, phong);
   const luu = () => lam(() => doiNguoiXem(id, pv!, xem, cu), (kq) => {
     datHoiMat(false);
     if (!kq.ok) return datLoi(kq), veO(kq.ma);

@@ -31,6 +31,8 @@ Mọi vai trò có cùng năm tab: Trang chủ, Phòng, Thông báo, Việc củ
 |---|---|
 | `chung.tsx` | Đầu trang, dấu "?", nhãn phòng, khối tài liệu, câu lỗi, danh sách trống |
 | `form-tai-lieu.tsx` | Một form cho cả Đăng và Sửa tài liệu |
+| `nhac-roi-trang.ts` | Hỏi lại khi rời form còn thay đổi chưa lưu, kể cả bấm nút quay lại của trình duyệt |
+| `hop-doi-xem.tsx` | Hộp hỏi lại khi xuất bản sẽ đổi người xem |
 | `soan.tsx`, `chon-file.tsx` | Ô soạn, gửi file |
 | `chon-xem.tsx` | Popup chọn phòng và người, dùng cho người xem và người nhận |
 | `trinh-xem.tsx` | Trình xem PDF |

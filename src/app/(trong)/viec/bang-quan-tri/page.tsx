@@ -1,14 +1,14 @@
 import Link from "@/thanh-phan/lien-ket";
 import { notFound } from "next/navigation";
 import { voiPhien } from "@/lib/csdl";
-import { mauPhong, MOI_TRANG, TEN_LOAI_PHONG, TEN_PHAM_VI, TEN_VAI_TRO, type TrangThai, type VaiTro } from "@/lib/kieu";
+import { mauPhong, MOI_TRANG, TEN_LOAI_PHONG, TEN_PHAM_VI, TEN_VAI_TRO, type TrangThai, type PhongVaiTro } from "@/lib/kieu";
 import { ngay } from "@/lib/ngay";
 import { tenLoai } from "@/lib/ngon-ngu";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
-import { danhSach, docLoc, dsLoai, dsPhong, xepTen } from "@/lib/truy-van";
-import { DauTrang, Nhan, NhanBaoMat, NhanPhong } from "@/thanh-phan/chung";
+import { danhSach, docLoc, dsLoai, dsPhong, GOP_PHONG, xepTen } from "@/lib/truy-van";
+import { DauBang, DauTrang, Nhan, NhanBaoMat, OPhongVaiTro } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { LocTaiLieu } from "@/thanh-phan/loc-tai-lieu";
 import { SoTrang } from "@/thanh-phan/so-trang";
@@ -18,7 +18,7 @@ export const generateMetadata = () => tieuDe("Bảng quản trị");
 const GOC = "/viec/bang-quan-tri";
 type Nguoi = {
   id: string; ten: string; dn: string; tt: TrangThai; qt: boolean; luc: Date; so: number;
-  phong: { id: string; ten: string; mau: string; rieng_tu: boolean; vai_tro: VaiTro }[];
+  phong: PhongVaiTro[];
 };
 
 /** Chỉ xem. Mọi câu đọc chạy bằng quyền của quản trị viên, nên tài liệu Giới hạn và Bảo mật cao không được xem thì không có trong danh sách và số đếm. */
@@ -32,14 +32,14 @@ export default async function BangQuanTri({ searchParams }: PageProps<"/viec/ban
     nguoi: muc !== "nguoi" ? [] : await hoi<Nguoi>(
       `select n.id,n.ten,n.ten_dang_nhap dn,n.trang_thai tt,n.la_quan_tri qt,n.them_luc luc,coalesce(d.so,0) so,coalesce(p.phong,'[]') phong
        from nguoi_dung n left join (select phu_trach_id,count(*)::int so from tai_lieu where trang_thai='xuat_ban' group by 1) d on d.phu_trach_id=n.id
-       left join lateral (select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu,'vai_tro',m.vai_tro) order by g.ten) phong
+       left join lateral (select ${GOP_PHONG} phong
          from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null and not g.la_chung where m.nguoi_id=n.id) p on true`),
     phong: muc === "nguoi" ? [] : await dsPhong(hoi, muc === "phong" ? "true" : undefined),
     loai: muc === "tai-lieu" ? await dsLoai(hoi) : [],
     tl: muc === "tai-lieu" ? await danhSach(hoi, loc, MOI_TRANG) : null,
   }));
   xepTen(kq.nguoi, (u) => (u.tt === "da_xoa" ? 1 : 0));
-  const dau = (cot: string[]) => <thead><tr>{cot.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>;
+  const dau = (cot: string[]) => <DauBang cot={cot} t={t} />;
   const the = [["nguoi", t("Thành viên|nhiều"), kq.dem.nguoi], ["phong", t("Phòng"), kq.dem.phong], ["tai-lieu", t("Tài liệu|nhiều"), kq.dem.tl]] as const;
   return (
     <div className="grid gap-5">
@@ -58,8 +58,7 @@ export default async function BangQuanTri({ searchParams }: PageProps<"/viec/ban
           dong={kq.nguoi.map((u) => ({ chu: `${u.ten} ${u.dn} ${u.phong.map((g) => g.ten).join(" ")}`, o: (
             <tr key={u.id}>
               <th scope="row">{u.ten}</th><td data-ten={t("Tên đăng nhập")}>{u.dn}</td>
-              <td className="max-md:hidden"><span className="grid justify-items-start gap-1.5">{u.phong.map((g) => <NhanPhong key={g.id} ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} />)}{!u.phong.length && !u.qt && <span className="phu">{t("Phòng Chung")}</span>}</span></td>
-              <td className="max-md:hidden"><span className="grid gap-1.5 leading-[27px] whitespace-nowrap">{u.qt && <span>{t("Quản trị viên")}</span>}{u.phong.map((g) => <span key={g.id}>{t(TEN_VAI_TRO[g.vai_tro])}</span>)}</span></td>
+              <OPhongVaiTro phong={u.phong} quanTri={u.qt} t={t} />
               <td className="md:hidden"><span className="phu">{[u.qt && t("Quản trị viên"), ...u.phong.map((g) => `${g.ten}: ${t(TEN_VAI_TRO[g.vai_tro])}`)].filter(Boolean).join(", ") || t("Phòng Chung")}</span></td>
               <td>{u.tt === "da_xoa" ? <Nhan kieu="den">{t("Đã xóa")}</Nhan> : u.tt === "cho_xac_nhan" ? <Nhan kieu="cu">{t("Chưa kích hoạt")}</Nhan> : <Nhan kieu="tot">{t("Đang dùng")}</Nhan>}</td>
               <td data-ten={t("Tài liệu|nhiều")}>{u.so}</td><td data-ten={t("Ngày thêm")} className="md:whitespace-nowrap">{ngay(u.luc, nn)}</td>

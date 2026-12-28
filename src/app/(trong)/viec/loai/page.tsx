@@ -6,7 +6,7 @@ import { tenLoai } from "@/lib/ngon-ngu";
 import { layNgonNgu, layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
-import { DauTrang } from "@/thanh-phan/chung";
+import { DauBang, DauTrang } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutLoai, XoaLoai } from "./nut";
 
@@ -22,7 +22,7 @@ export default async function Loai() {
     <div className="grid gap-5">
       <DauTrang ten={t("Loại tài liệu")} phu={t("Ai đăng tài liệu cũng thêm được loại mới. Tên trùng thì app dùng loại đã có.")} t={t} phai={<NutLoai />} />
       <LocBang tim={false}
-        dau={<thead><tr>{[t("Tên loại"), t("Số tài liệu"), t("Người thêm")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>}
+        dau={<DauBang cot={[t("Tên loại"), t("Số tài liệu"), t("Người thêm")]} viec t={t} />}
         dong={ds.map((l) => ({ o: (
             <tr key={l.ma}>
               <th scope="row">{tenLoai(t, l.ten)}</th><td data-ten={t("Số tài liệu")}>{l.so}</td><td data-ten={t("Người thêm")}>{LOAI_CO_SAN.includes(l.ma) ? t("Có sẵn") : `${l.nguoi ?? ""}, ${ngay(l.luc, nn)}`}</td>

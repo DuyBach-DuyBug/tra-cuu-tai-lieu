@@ -41,10 +41,11 @@ Sơ đồ: [so-do-database.png](so-do-database.png). Tổng 31 bảng: 26 bảng
 | `009_tim_du_tu.sql` | Thay `tim`: ra kết quả cả khi các từ người tìm gõ không đứng liền nhau |
 | `010_noi_hien_tai_lieu.sql` | `tai_lieu_theo_phong`: tài liệu hiện ở phòng nào. Thay `danh_sach_bai`, `tim`, `dem_chua_doc` để lọc theo hàm này. Bỏ trigger cấm chọn phòng Chung ở `duoc_xem` |
 | `011_tai_lieu_mau_cho_phong.sql` | Thêm 19 tài liệu mẫu nội bộ cho năm phòng mẫu. Chỉ thêm. Database mới tạo thì `csdl.ts` chạy lại file này sau `napDuLieuMau` |
+| `012_doc_nhanh_hon.sql` | Chỉ làm nhanh hơn, không đổi ai xem được gì: `phong_toi_thay` lập danh sách phòng thấy được một lần cho mỗi câu hỏi và thay chính sách đọc của `phong`, `thanh_vien`. Thay cách viết `toi`, `dem_chua_doc`, `tim`, kết quả giữ nguyên |
 
 ## Đổi database đang chạy
 
-1. Thêm `sql/cap-nhat/012_ten_viec.sql`. Tên phải khớp `NNN_chu_so_gach_duoi.sql`, nếu không app bỏ qua file.
+1. Thêm `sql/cap-nhat/013_ten_viec.sql`. Tên phải khớp `NNN_chu_so_gach_duoi.sql`, nếu không app bỏ qua file.
 2. Viết sao cho dữ liệu đang có vẫn đúng. App cũ còn chạy trong lúc triển khai, nên tránh xóa cột hoặc đổi tên cột trong cùng một lần.
 3. Thay hàm bằng `create or replace` với đúng kiểu tham số và kiểu trả về. `create or replace` giữ quyền gọi cũ.
 4. Hàm mới theo mẫu dưới.

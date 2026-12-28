@@ -20,7 +20,8 @@ export async function moGoi(b: Buffer, loai: keyof typeof THE_TOI_DA) {
       const luong = f.nodeStream();
       luong.on("data", (k: Buffer) => {
         tong += k.length;
-        for (const c of k) if (c === MO_THE || c === GAN) the++;
+        // Duyệt theo số thứ tự: nhanh hơn for...of nhiều lần với file hàng chục MB
+        for (let i = 0; i < k.length; i++) if (k[i] === MO_THE || k[i] === GAN) the++;
         if (tong <= TONG_TOI_DA && the <= THE_TOI_DA[loai]) return;
         luong.pause();
         hong(new Error("FILE_HONG"));

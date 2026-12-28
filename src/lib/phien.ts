@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { type Phien, voiMayChu, voiPhien } from "./csdl";
-import type { TrangThai, VaiTro } from "./kieu";
+import type { PhongVaiTro, TrangThai } from "./kieu";
 
 const TEN_COOKIE = "phien";
 
@@ -31,10 +31,9 @@ export async function docPhien(): Promise<Phien | null> {
   return a.length === b.length && timingSafeEqual(a, b) ? { sub, sid } : null;
 }
 
-export type PhongCuaToi = { id: string; ten: string; mau: string; rieng_tu: boolean; vai_tro: VaiTro };
 export type NguoiDung = {
   phien: Phien; id: string; ten: string; tenDangNhap: string; quanTri: boolean; nhanSu: boolean; truongNhanSu: boolean; mau: boolean;
-  phong: PhongCuaToi[]; canXacNhan: number; chuaXem: number; choDongY: number;
+  phong: PhongVaiTro[]; canXacNhan: number; chuaXem: number; choDongY: number;
 };
 
 /** Thông báo cần xác nhận của bản đang dùng mà người này chưa xác nhận. */
@@ -47,13 +46,14 @@ const docNguoi = cache(async (): Promise<NguoiDung | { cho: true; phien: Phien }
   const phien = await docPhien();
   if (!phien) return null;
   return voiPhien(phien, async (hoi) => {
-    const [n] = await hoi<{ id: string; ten: string; dn: string; qt: boolean; mau: boolean; ns: boolean; tns: boolean; xn: number; cx: number; dy: number; phong: PhongCuaToi[] }>(
+    const [n] = await hoi<{ id: string; ten: string; dn: string; qt: boolean; mau: boolean; ns: boolean; tns: boolean; xn: number; cx: number; dy: number; phong: PhongVaiTro[] }>(
       `select id,ten,ten_dang_nhap dn,la_quan_tri qt,la_mau mau,la_nhan_su() ns,la_nhan_su() and duyet_nhan_su() tns,
-       (select count(*)::int from thong_bao b where ${DK_CAN_XAC_NHAN}) xn, (select count(*)::int from thong_bao b where ${DK_DE_BIET} and not b.da_xem) cx,
+       tb.xn,tb.cx,
        (select count(*)::int from cho_toi_dong_y()) dy,
        coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu,'vai_tro',m.vai_tro) order by g.loai,g.ten)
          from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null and not g.la_chung where m.nguoi_id=toi()),'[]') phong
-       from nguoi_dung where id=toi()`);
+       from nguoi_dung cross join lateral (select count(*) filter(where ${DK_CAN_XAC_NHAN})::int xn,count(*) filter(where ${DK_DE_BIET} and not b.da_xem)::int cx
+         from thong_bao b where b.nguoi_id=toi() and (b.muc='can_xac_nhan' or not b.da_xem)) tb where id=toi()`);
     if (!n) {
       const [hs] = await hoi<{ trang_thai: TrangThai }>("select trang_thai from ho_so_cua_toi()");
       return hs?.trang_thai === "cho_xac_nhan" ? { cho: true as const, phien } : null;

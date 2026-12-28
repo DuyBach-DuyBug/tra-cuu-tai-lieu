@@ -5,7 +5,7 @@ import { layLaiBan } from "@/lib/thao-tac";
 import { tieuDe } from "@/lib/tieu-de";
 import { canTaiLieu } from "@/lib/truy-van";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
-import { DauTrang, Nhan } from "@/thanh-phan/chung";
+import { DauBang, DauTrang, Nhan } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutXacNhan } from "@/thanh-phan/nut-viec";
 
@@ -21,7 +21,7 @@ export default async function LichSu({ params }: PageProps<"/tai-lieu/[id]/lich-
     <div className="grid gap-5">
       <DauTrang ten={t("Lịch sử phiên bản")} phu={d.ten} t={t} />
       <LocBang tim={false}
-        dau={<thead><tr>{[t("Phiên bản"), t("Trạng thái"), t("Đổi gì"), t("Người đăng"), t("Ngày")].map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col"><span className="sr-only">{t("Việc làm được")}</span></th></tr></thead>}
+        dau={<DauBang cot={[t("Phiên bản"), t("Trạng thái"), t("Đổi gì"), t("Người đăng"), t("Ngày")]} viec t={t} />}
         dong={ds.map((p) => ({ o: (
             <tr key={p.id}>
               <th scope="row"><span className="md:hidden">{t("Phiên bản")} </span>{p.so}</th>

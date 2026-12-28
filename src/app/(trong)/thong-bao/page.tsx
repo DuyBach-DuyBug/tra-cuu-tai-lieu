@@ -8,7 +8,7 @@ import { canNguoi, DK_CAN_XAC_NHAN, DK_DE_BIET } from "@/lib/phien";
 import { docHetTin, quyetDinh } from "@/lib/thao-tac";
 import { tieuDe } from "@/lib/tieu-de";
 import { COT, docLoc, type DongTaiLieu, TU } from "@/lib/truy-van";
-import { DauTrang, DongThongTin, Nhan, NhanBaoMat, nguoiViet, TieuDeMuc, Trong } from "@/thanh-phan/chung";
+import { DauTrang, DongThongTin, Nhan, NhanBaoMat, nguoiViet, NutTab, TieuDeMuc, Trong } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 import { NutViec } from "@/thanh-phan/nut-viec";
 import { SoTrang } from "@/thanh-phan/so-trang";
@@ -43,7 +43,6 @@ export default async function ThongBao({ searchParams }: PageProps<"/thong-bao">
       bai: new Map((await hoi<Tin>(`select ${tin} from ${TU} where d.id=any($1::uuid[])`, [biet.filter((b) => b.loai === "ban_moi" || b.loai === "dang_xem").map((b) => b.tl)])).map((d) => [d.id, d])),
     };
   });
-  const tab = (dang: boolean, ve: string, c: string) => <Link href={ve} replace scroll={false} aria-current={dang ? "page" : undefined} className={`nut ${dang ? "nut-chinh" : "nut-phu"}`}>{c}</Link>;
   return (
     <div className="grid gap-6">
       <DauTrang ten={t("Thông báo")} t={t} />
@@ -70,7 +69,7 @@ export default async function ThongBao({ searchParams }: PageProps<"/thong-bao">
         <TieuDeMuc t={t} ten={t("Thông báo để biết")} giai={t("Tài liệu mới, có thay đổi hoặc không còn hiệu lực, và việc liên quan đến bạn. Bấm vào tin thì tin thành đã đọc. Tin đã đọc vẫn được giữ để xem lại.")} />
         {tong > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <nav aria-label={t("Lọc thông báo")} className="flex gap-2">{tab(!chuaDoc, "/thong-bao", t("Tất cả ({n})", { n: tong }))}{tab(chuaDoc, "/thong-bao?loc=chua", t("Chưa đọc ({n})", { n: n.chuaXem }))}</nav>
+            <nav aria-label={t("Lọc thông báo")} className="flex gap-2"><NutTab dang={!chuaDoc} ve="/thong-bao">{t("Tất cả ({n})", { n: tong })}</NutTab><NutTab dang={chuaDoc} ve="/thong-bao?loc=chua">{t("Chưa đọc ({n})", { n: n.chuaXem })}</NutTab></nav>
             {n.chuaXem > 0 && <NutViec viec={docHetTin} xong={t("Đã đánh dấu tất cả là đã đọc")} className="nut-chu">{t("Đánh dấu tất cả đã đọc")}</NutViec>}
           </div>
         )}

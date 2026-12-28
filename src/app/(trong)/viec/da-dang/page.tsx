@@ -6,7 +6,7 @@ import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { COT, type DongTaiLieu, TU } from "@/lib/truy-van";
 import { BieuTuong, type TenBieuTuong } from "@/thanh-phan/bieu-tuong";
-import { DauTrang, DongThongTin, Nhan, NhanBaoMat } from "@/thanh-phan/chung";
+import { DauBang, DauTrang, DongThongTin, Nhan, NhanBaoMat } from "@/thanh-phan/chung";
 import { LocBang } from "@/thanh-phan/loc-bang";
 
 export const generateMetadata = () => tieuDe("Đã xuất bản");
@@ -23,7 +23,7 @@ export default async function DaDang() {
     <div className="grid gap-5">
       <DauTrang ten={t("Đã xuất bản")} phu={t("Tài liệu bạn đang phụ trách. Bạn giữ cho nội dung luôn đúng.")} t={t} phai={<Link href="/viec/dang" className="nut nut-chinh">{t("Đăng tài liệu")}</Link>} />
       <LocBang nhan={t("Tìm trong Đã xuất bản")} goiY={t("Tên tài liệu hoặc từ khóa")} hep rong={t("Bạn chưa phụ trách tài liệu nào.")}
-        dau={<thead><tr>{[t("Tên"), t("Trạng thái"), t("Mức xem"), t("Đã xem"), t("Sửa tài liệu"), t("Lịch sử"), t("Người xem"), t("Theo dõi")].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>}
+        dau={<DauBang cot={[t("Tên"), t("Trạng thái"), t("Mức xem"), t("Đã xem"), t("Sửa tài liệu"), t("Lịch sử"), t("Người xem"), t("Theo dõi")]} t={t} />}
         dong={ds.map((d) => ({
           chu: `${d.ten} ${d.tu_khoa} ${d.mo_ta}`,
           o: (
