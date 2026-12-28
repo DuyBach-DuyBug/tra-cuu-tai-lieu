@@ -20,7 +20,7 @@ export default async function ThanhVienPhong({ params }: PageProps<"/phong/[id]/
   if (!dungMa(id)) notFound();
   const t = await layT(), nn = await layNgonNgu();
   const kq = await voiPhien(n.phien, async (hoi) => {
-    const [g] = await dsPhong(hoi, "g.id=$1 and g.xoa_luc is null and quan_ly_phong(g.id)", [id]);
+    const [g] = await dsPhong(hoi, "g.id=$1 and g.xoa_luc is null and not g.la_chung and quan_ly_phong(g.id)", [id]);
     return g && { g, ds: await hoi<{ id: string; ten: string; vai_tro: VaiTro; vao_luc: Date; mau: boolean }>(
       "select n.id,n.ten,n.la_mau mau,m.vai_tro,m.vao_luc from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai<>'da_xoa' where m.phong_id=$1", [id]) };
   });

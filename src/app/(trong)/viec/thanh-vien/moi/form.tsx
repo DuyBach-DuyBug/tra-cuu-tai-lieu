@@ -9,7 +9,7 @@ import { ONhap, veO } from "@/thanh-phan/o-nhap";
 import { ChonVai, MatKhauTam, type PhongChon } from "../chon-vai";
 import { NutHuy } from "@/thanh-phan/duong-ve";
 
-const O = ["ten", "dn", "phong"];
+const O = ["ten", "dn"];
 export function FormThem({ phong, duyet }: { phong: PhongChon[]; duyet: boolean }) {
   const t = useT();
   const { dang, lam } = useLam();
@@ -40,7 +40,7 @@ export function FormThem({ phong, duyet }: { phong: PhongChon[]; duyet: boolean 
     }}>
       <ONhap id="ten" nhan={t("Họ tên")} batBuoc maxLength={100} value={ten} loi={cua("ten")} onChange={(e) => (datTen(e.target.value), datLoi(null))} autoComplete="off" />
       <ONhap id="dn" nhan={t("Tên đăng nhập")} batBuoc maxLength={50} value={dn} loi={cua("dn")} placeholder={t("Ví dụ: chau.ngo")} phu={t("Không đổi được sau khi tạo.")} onChange={(e) => (datDn(e.target.value), datLoi(null))} autoCapitalize="none" autoComplete="off" spellCheck={false} />
-      <ChonVai phong={phong} vai={vai} goc={[]} doi={(v) => (datVai(v), datLoi(null))} duyet={duyet} loi={cua("phong")} batBuoc />
+      <ChonVai phong={phong} vai={vai} goc={[]} doi={(v) => (datVai(v), datLoi(null))} duyet={duyet} />
       {loi && !O.includes(ma!) && <LoiBao>{loi.loi}</LoiBao>}
       <div className="flex gap-3"><button className="nut nut-chinh" disabled={dang}>{t("Tạo tài khoản")}</button><NutHuy /></div>
     </form>

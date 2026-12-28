@@ -45,10 +45,10 @@ export default async function TrangPhong({ params, searchParams }: PageProps<"/p
           <h1 className="max-md:text-[22px]">{g.ten}</h1>
           {g.rieng_tu && <Nhan kieu="cu"><BieuTuong ten="khoa" co={14} />{t("Riêng tư")}</Nhan>}
         </div>
-        {g.gioi_thieu && <p>{g.gioi_thieu}</p>}
-        <p className="text-[15px] max-md:text-phu">{t("Trưởng phòng")}: {g.truong.join(", ") || t("chưa có")} · {t("{a} thành viên · {b} tài liệu", { a: g.so_nguoi, b: g.so_tai_lieu })}</p>
+        {(g.la_chung || g.gioi_thieu) && <p>{g.la_chung ? t("Tài liệu dành cho mọi thành viên.") : g.gioi_thieu}</p>}
+        <p className="text-[15px] max-md:text-phu">{!g.la_chung && `${t("Trưởng phòng")}: ${g.truong.join(", ") || t("chưa có")} · `}{t("{a} thành viên · {b} tài liệu", { a: g.so_nguoi, b: g.so_tai_lieu })}</p>
       </div>
-      {kq.quanLy && (
+      {kq.quanLy && !g.la_chung && (
         <div className="flex flex-wrap gap-3">
           <Link href={`/phong/${id}/sua`} className="nut nut-phu">{t("Sửa giới thiệu và Đọc trước")}</Link>
           <Link href={`/phong/${id}/thanh-vien`} className="nut nut-phu">{t("Thành viên|nhiều")}</Link>

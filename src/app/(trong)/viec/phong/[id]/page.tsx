@@ -17,7 +17,7 @@ export default async function SuaPhong({ params }: PageProps<"/viec/phong/[id]">
   if ((!n.quanTri && !n.nhanSu) || !dungMa(id)) notFound();
   const t = await layT(), nn = await layNgonNgu();
   const kq = await voiPhien(n.phien, async (hoi) => {
-    const [g] = await dsPhong(hoi, "g.id=$1", [id]);
+    const [g] = await dsPhong(hoi, "g.id=$1 and not g.la_chung", [id]);
     if (!g) return null;
     const [x] = await hoi<{ them: string | null; luc: Date; xoa: string | null; cho: boolean; truong: string | null }>(
       `select a.ten them,g.them_luc luc,b.ten xoa,exists(select 1 from de_nghi_xoa_phong q where q.phong_id=g.id and q.trang_thai='cho') cho,

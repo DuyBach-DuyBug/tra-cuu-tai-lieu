@@ -18,7 +18,7 @@ const can=(u,n)=>as(u,`select * from can_ban_giao('${id(n)}')`);
 const a1=await dang(1,A,'a1'),a2=await dang(1,A,'a2','chung'),b1=await dang(7,B,'b1'),c1=await dang(8,C,'c1'),m1=await dang(2,A,'m1');
 
 chk('Phòng còn trưởng phòng khác: tài liệu tự về người đó',await vai(4,8,C,null)==='xong'&&(await giu(c1)).p===id(9)&&(await can(4,9)).length===1);
-chk('Trưởng phòng duy nhất: chưa đưa ra khỏi phòng, chưa xóa được, không mất gì',await vai(4,1,A,null)==='CAN_BAN_GIAO'&&await one(6,`select xoa_thanh_vien('${id(1)}','x')`)==='CAN_BAN_GIAO'&&await one(5,`select xoa_thanh_vien('${id(1)}','x')`)==='CAN_BAN_GIAO'&&(await sql(`select 1 from thanh_vien where nguoi_id='${id(1)}'`)).length===1&&(await sql('select 1 from de_nghi_xoa_thanh_vien')).length===0);
+chk('Trưởng phòng duy nhất: chưa đưa ra khỏi phòng, chưa xóa được, không mất gì',await vai(4,1,A,null)==='CAN_BAN_GIAO'&&await one(6,`select xoa_thanh_vien('${id(1)}','x')`)==='CAN_BAN_GIAO'&&await one(5,`select xoa_thanh_vien('${id(1)}','x')`)==='CAN_BAN_GIAO'&&(await sql(`select 1 from thanh_vien where nguoi_id='${id(1)}' and phong_id='${A}'`)).length===1&&(await sql('select 1 from de_nghi_xoa_thanh_vien')).length===0);
 const [g]=await can(4,1);
 chk('Nhân sự chỉ thấy số lượng, người trong phòng được gợi ý',g.so===2&&g.duoc===true&&g.nguoi.map(x=>x.ten).join()==='n2,n3'&&g.nguoi.every(x=>!x.nhan_su)&&!/a1|a2/.test(JSON.stringify(g)));
 chk('Nhân viên nhân sự không bàn giao thay trưởng phòng được',(await can(5,1))[0].duoc===false&&await giao(5,1,A,2)==='CAN_TRUONG_NHAN_SU');

@@ -2,17 +2,22 @@
 import { mauPhong, TEN_VAI_TRO, type VaiTro } from "@/lib/kieu";
 import type { VaiPhong } from "@/lib/thao-tac-tai-khoan";
 import { BieuTuong } from "@/thanh-phan/bieu-tuong";
-import { LoiODuoi } from "@/thanh-phan/chung";
 import { useT } from "@/thanh-phan/ngon-ngu";
 
-export type PhongChon = { id: string; ten: string; mau: string; rieng_tu: boolean; la_nhan_su: boolean };
+export type PhongChon = { id: string; ten: string; mau: string; rieng_tu: boolean; la_nhan_su: boolean; la_chung: boolean };
 /** Phòng và vai trò của một người. `duyet`: người đang làm đặt được trưởng phòng ngay, không cần ai duyệt. */
-export function ChonVai({ phong, vai, goc, doi, duyet, loi, batBuoc }: { phong: PhongChon[]; vai: VaiPhong[]; goc: VaiPhong[]; doi: (v: VaiPhong[]) => void; duyet: boolean; loi?: string; batBuoc?: boolean }) {
+export function ChonVai({ phong, vai, goc, doi, duyet }: { phong: PhongChon[]; vai: VaiPhong[]; goc: VaiPhong[]; doi: (v: VaiPhong[]) => void; duyet: boolean }) {
   const t = useT();
-  const them = phong.filter((g) => !vai.some((v) => v.phong === g.id) && (duyet || !g.la_nhan_su));
+  const chung = phong.find((g) => g.la_chung);
+  const them = phong.filter((g) => !g.la_chung && !vai.some((v) => v.phong === g.id) && (duyet || !g.la_nhan_su));
   return (
     <fieldset className="grid gap-3">
-      <legend className={`nhan-o mb-1.5 ${batBuoc ? "bat-buoc" : ""}`}>{t("Phòng và vai trò")}</legend>
+      <legend className="nhan-o mb-1.5">{t("Phòng và vai trò")}</legend>
+      {chung && (
+        <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 rounded-[10px] border border-l-8 border-vien bg-white px-4 py-1.5" style={{ borderLeftColor: mauPhong(chung.mau) }}>
+          <span className="font-semibold">{chung.ten}</span><span className="phu">{t("Phòng mặc định, ai cũng ở trong")}</span>
+        </div>
+      )}
       {vai.map((v, i) => {
         const g = phong.find((x) => x.id === v.phong);
         const laTruong = goc.find((x) => x.phong === v.phong)?.vaiTro === "truong_phong";
@@ -34,12 +39,11 @@ export function ChonVai({ phong, vai, goc, doi, duyet, loi, batBuoc }: { phong: 
         );
       })}
       {them.length > 0 && (
-        <select id="phong" aria-label={t("Thêm vào phòng")} aria-invalid={!!loi} aria-describedby="phong-l" className="o font-semibold text-nhan" value="" onChange={(e) => doi([...vai, { phong: e.target.value, vaiTro: "thanh_vien" }])}>
-          <option value="">{vai.length ? t("+ Thêm vào phòng khác") : t("+ Chọn phòng")}</option>
+        <select id="phong" aria-label={t("Thêm vào phòng")} className="o font-semibold text-nhan" value="" onChange={(e) => doi([...vai, { phong: e.target.value, vaiTro: "thanh_vien" }])}>
+          <option value="">{t("+ Thêm vào phòng khác")}</option>
           {them.map((g) => <option key={g.id} value={g.id}>{g.ten}{g.rieng_tu ? ` (${t("riêng tư")})` : ""}</option>)}
         </select>
       )}
-      <LoiODuoi id="phong-l">{loi}</LoiODuoi>
       <p className="phu">{duyet ? t("Bạn đặt được mọi phòng và vai trò.") : t("Thêm thành viên không cần duyệt. Bạn không thêm được người vào Phòng Nhân sự.")}</p>
     </fieldset>
   );

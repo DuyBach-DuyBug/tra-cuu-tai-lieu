@@ -5,7 +5,7 @@ import { layT } from "@/lib/ngon-ngu-may-chu";
 import { canNguoi } from "@/lib/phien";
 import { tieuDe } from "@/lib/tieu-de";
 import { dsChon, dsLoai, moTaVaTuKhoa } from "@/lib/truy-van";
-import { DauTrang, Trong } from "@/thanh-phan/chung";
+import { DauTrang } from "@/thanh-phan/chung";
 import { FormTaiLieu, type GiaTri } from "@/thanh-phan/form-tai-lieu";
 
 export const generateMetadata = () => tieuDe("Đăng tài liệu");
@@ -26,14 +26,14 @@ export default async function Dang({ searchParams }: PageProps<"/viec/dang">) {
   const chon = new Set(kq.ds.filter((x) => x.loai === "phong").map((x) => x.id));
   const goc: GiaTri = {
     ten: b?.ten ?? "", loai: b?.loai ?? "", moTa: b ? moTaVaTuKhoa(b) : "", pv: b?.pham_vi ?? null, xem: { phong: b?.phong_xem ?? [], nguoi: b?.nguoi_xem ?? [] }, soan: b?.soan ?? "",
-    // Chỉ ở một phòng thì chọn sẵn. Phòng của bản nháp có thể đã đóng thành riêng tư thì phải chọn lại
+    // Chỉ ở một phòng, không tính phòng Chung, thì chọn sẵn. Phòng của bản nháp có thể đã đóng thành riêng tư thì phải chọn lại
     phong: b ? (b.phong_id && chon.has(b.phong_id) ? b.phong_id : "") : n.phong.length === 1 ? n.phong[0].id : "",
     file: b?.tep ? { tep: b.tep, ten: t("File đã gửi ({loai})", { loai: (b.loai_file ?? "").toUpperCase() }) } : null,
   };
   return (
     <div className="kho-giay co-o grid gap-5">
       <DauTrang ten={t("Đăng tài liệu")} t={t} />
-      {chon.size ? <FormTaiLieu goc={goc} ds={kq.ds} loai={kq.loai} nguoi={n.ten} nhap={{ id: b ? String(nhap) : null }} /> : <Trong>{t("Bạn chưa đăng được tài liệu vào phòng nào.")}</Trong>}
+      <FormTaiLieu goc={goc} ds={kq.ds} loai={kq.loai} nguoi={n.ten} nhap={{ id: b ? String(nhap) : null }} />
     </div>
   );
 }

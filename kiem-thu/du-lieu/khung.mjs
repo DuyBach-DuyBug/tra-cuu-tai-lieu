@@ -1,6 +1,6 @@
 // Mở một database trống với đúng các file SQL của app. Mặc định chạy ngay trong máy, đặt KIEM_POSTGRES để thử trên PostgreSQL thật.
 import fs from 'node:fs';
-const doc=f=>fs.readFileSync(new URL('../../sql/'+f,import.meta.url),'utf8');
+export const doc=f=>fs.readFileSync(new URL('../../sql/'+f,import.meta.url),'utf8');
 export let dong=async()=>{};
 async function mo(){
   const url=process.env.KIEM_POSTGRES;
@@ -17,5 +17,5 @@ async function mo(){
 }
 export const db=await mo();
 for(const f of ['01_gia_lap_supabase.sql','00_rieng.sql','02_luoc_do.sql']) await db.exec(doc(f));
-for(const f of fs.readdirSync(new URL('../../sql/cap-nhat/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort()) await db.exec(doc('cap-nhat/'+f));
+for(const f of fs.readdirSync(new URL('../../sql/cap-nhat/',import.meta.url)).filter(f=>f.endsWith('.sql')&&f<(process.env.TRUOC_BAN??'999')).sort()) await db.exec(doc('cap-nhat/'+f));   // TRUOC_BAN: dừng trước bản đó, để thử cập nhật một database đã có dữ liệu
 await db.nha?.();

@@ -53,13 +53,13 @@ function FormSua({ u, phong, giao, quanTri, duyet, datMk }: P & { datMk: (mk: st
         });
       }}>
         <ONhap id="ten" nhan={t("Họ tên")} batBuoc maxLength={100} value={ten} loi={cua("ten")} onChange={(e) => (datTen(e.target.value), datLoi(null))} />
-        <ChonVai phong={phong} vai={vai} goc={goc.vai} doi={(v) => (datVai(v), datLoi(null))} duyet={duyet} loi={cua("phong")} />
+        <ChonVai phong={phong} vai={vai} goc={goc.vai} doi={(v) => (datVai(v), datLoi(null))} duyet={duyet} />
         {quanTri && (
           <fieldset><legend className="nhan-o">{t("Quyền quản trị")}</legend>
             <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-nhan" checked={qt} onChange={(e) => datQt(e.target.checked)} />{t("Là quản trị viên")}</label>
           </fieldset>
         )}
-        {loi && !["ten", "phong"].includes(loi.ma) && <LoiBao>{loi.loi}</LoiBao>}
+        {loi && loi.ma !== "ten" && <LoiBao>{loi.loi}</LoiBao>}
         <div className="flex gap-3"><button className="nut nut-chinh min-w-32" disabled={dang}>{t("Lưu")}</button><NutHuy /></div>
       </form>
       {giao.length > 0 && (

@@ -38,7 +38,7 @@ export default async function TaiKhoan() {
       </section>
       <section className="grid gap-3">
         <h2>{t("Phòng và vai trò")}</h2>
-        <Bang dong={[...(n.quanTri ? [[t("Mọi phòng"), t("Quản trị viên")] as [string, string]] : []), ...n.phong.map((g): [React.ReactNode, string] => [<Link key={g.id} href={`/phong/${g.id}`} className="no-underline"><NhanPhong ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} /></Link>, t(TEN_VAI_TRO[g.vai_tro])])]} />
+        <Bang dong={[...(n.quanTri ? [[t("Mọi phòng"), t("Quản trị viên")] as [string, string]] : []), ...(!n.quanTri && !n.phong.length ? [[t("Phòng Chung"), t(TEN_VAI_TRO.thanh_vien)] as [string, string]] : []), ...n.phong.map((g): [React.ReactNode, string] => [<Link key={g.id} href={`/phong/${g.id}`} className="no-underline"><NhanPhong ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} /></Link>, t(TEN_VAI_TRO[g.vai_tro])])]} />
       </section>
       <section className="grid gap-3"><h2>{t("Ngôn ngữ")}</h2><ChonNgonNgu /></section>
       <div className="md:hidden"><NutCaiApp /></div>

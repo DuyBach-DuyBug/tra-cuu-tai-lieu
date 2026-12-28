@@ -31,11 +31,11 @@ export default async function Viec() {
       ...(await hoi<{ nhap: number; dang: number; xoa: number }>("select (select count(*)::int from ban_nhap) nhap,(select count(*)::int from tai_lieu where phu_trach_id=toi()) dang,(select count(*)::int from kho_luu_tru()) xoa"))[0],
     };
   });
-  const quanLy = n.quanTri || n.nhanSu, coBai = !n.quanTri || n.phong.length > 0;
+  const quanLy = n.quanTri || n.nhanSu;
   const loi = kq.bao.filter((b) => b.tl), thieu = kq.bao.filter((b) => !b.tl);
   return (
     <div className="grid gap-6">
-      <DauTrang ten={t("Việc của tôi")} t={t} phai={coBai && <Link href="/viec/dang" className="nut nut-chinh">{t("Đăng tài liệu")}</Link>} />
+      <DauTrang ten={t("Việc của tôi")} t={t} phai={<Link href="/viec/dang" className="nut nut-chinh">{t("Đăng tài liệu")}</Link>} />
       {quanLy && (
         <div className="grid gap-3">
           {n.quanTri && <DongMo ve="/viec/bang-quan-tri" bt="bang" ten={t("Bảng quản trị")} phu={t("Xem dữ liệu về thành viên, phòng và tài liệu")} t={t} />}
@@ -72,14 +72,12 @@ export default async function Viec() {
           ) }))} />
         </section>
       )}
-      {coBai && (
-        <section className="grid gap-3">
-          <TieuDeMuc t={t} ten={t("Tài liệu của tôi")} giai={t("Bản nháp là tài liệu đang viết dở. Đã xuất bản là tài liệu mọi người đang đọc. Đã xóa là tài liệu đã gỡ, có thể đăng lại.")} />
-          <DongMo ve="/viec/nhap" bt="but" ten={t("Bản nháp")} phu={t("{n} tài liệu đang viết dở, chỉ bạn thấy", { n: kq.nhap })} t={t} />
-          <DongMo ve="/viec/da-dang" bt="dau" ten={t("Đã xuất bản")} phu={t("{n} tài liệu bạn đang phụ trách", { n: kq.dang })} t={t} />
-          <DongMo ve="/viec/da-xoa" bt="thung" ten={t("Đã xóa")} phu={t("{n} tài liệu chưa xuất bản, chỉ bạn thấy", { n: kq.xoa })} t={t} />
-        </section>
-      )}
+      <section className="grid gap-3">
+        <TieuDeMuc t={t} ten={t("Tài liệu của tôi")} giai={t("Bản nháp là tài liệu đang viết dở. Đã xuất bản là tài liệu mọi người đang đọc. Đã xóa là tài liệu đã gỡ, có thể đăng lại.")} />
+        <DongMo ve="/viec/nhap" bt="but" ten={t("Bản nháp")} phu={t("{n} tài liệu đang viết dở, chỉ bạn thấy", { n: kq.nhap })} t={t} />
+        <DongMo ve="/viec/da-dang" bt="dau" ten={t("Đã xuất bản")} phu={t("{n} tài liệu bạn đang phụ trách", { n: kq.dang })} t={t} />
+        <DongMo ve="/viec/da-xoa" bt="thung" ten={t("Đã xóa")} phu={t("{n} tài liệu chưa xuất bản, chỉ bạn thấy", { n: kq.xoa })} t={t} />
+      </section>
     </div>
   );
 }

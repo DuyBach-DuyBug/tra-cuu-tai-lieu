@@ -52,7 +52,7 @@ const docNguoi = cache(async (): Promise<NguoiDung | { cho: true; phien: Phien }
        (select count(*)::int from thong_bao b where ${DK_CAN_XAC_NHAN}) xn, (select count(*)::int from thong_bao b where ${DK_DE_BIET} and not b.da_xem) cx,
        (select count(*)::int from cho_toi_dong_y()) dy,
        coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu,'vai_tro',m.vai_tro) order by g.loai,g.ten)
-         from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=toi()),'[]') phong
+         from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null and not g.la_chung where m.nguoi_id=toi()),'[]') phong
        from nguoi_dung where id=toi()`);
     if (!n) {
       const [hs] = await hoi<{ trang_thai: TrangThai }>("select trang_thai from ho_so_cua_toi()");

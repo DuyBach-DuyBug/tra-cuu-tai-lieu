@@ -39,7 +39,7 @@ export default async function Tim({ searchParams }: PageProps<"/tim">) {
           <h2>{t("Chưa tìm thấy tài liệu phù hợp")}</h2>
           <p className="phu">{phong || loai ? t("Thử ít chữ hơn, hoặc bỏ lọc phòng và loại.") : t("Bạn thử từ khác, hoặc báo để người phụ trách bổ sung.")}</p>
           {!phong && !loai && <GhiTuKhongCo key={q} tu={q} />}
-          <BaoThieu phong={kq.phong} tu={q} mac={n.phong[0]?.id ?? ""} />
+          <BaoThieu phong={kq.phong.filter((g) => !g.la_chung)} tu={q} mac={n.phong[0]?.id ?? ""} />
         </section>
       )}
     </div>

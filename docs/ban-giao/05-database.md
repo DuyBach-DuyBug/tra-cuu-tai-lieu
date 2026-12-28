@@ -20,6 +20,7 @@ Sơ đồ: [so-do-database.png](so-do-database.png). Tổng 31 bảng: 26 bảng
 - `tai_lieu.ban_hieu_luc_id` luôn trỏ tới đúng một phiên bản của chính tài liệu đó.
 - `tai_lieu.phu_trach_id` là người viết. `cho_giao_lai_tu` có giá trị khi đang chờ giao cho người mới.
 - `trang_thai` là `xuat_ban` hoặc `chua_xuat_ban` (đã xóa). Phòng đã xóa có `xoa_luc`.
+- Phòng có `la_chung` là phòng Chung, chỉ có một. Câu đếm hay liệt kê phòng của một người thường phải thêm `and not g.la_chung`. Lỗi `PHONG_CHUNG_CO_DINH` và `PHONG_CHUNG_MUC_CHUNG` do trigger ném ra.
 - `thong_bao.cau` lưu mã câu và tên, hiện bằng `cau_chu(cau, ngon_ngu)` theo ngôn ngữ người đọc. Thêm loại tin mới thì sửa cả hàm này.
 - `nhat_ky.viec` có tiền tố `tai_lieu.`, `quyen.` hoặc `loai.`. Tiền tố quyết định ai đọc được.
 
@@ -34,10 +35,11 @@ Sơ đồ: [so-do-database.png](so-do-database.png). Tổng 31 bảng: 26 bảng
 | `003_thong_bao_da_doc.sql` | `doc_tin`, `doc_tin_cua`, thay `xoa_bai`, `xac_nhan_dang_lai` |
 | `004_sua_loi_ra_soat.sql` | Cột `tai_lieu.lan_sua`, `sua_boi`, hàm `kiem_lan_sua` để hai người không ghi đè nhau. Sửa đổi vai trò, khôi phục phòng, tìm kiếm |
 | `005_hieu_nang.sql` | `tai_lieu_toi_xem_duoc`: lập danh sách tài liệu xem được một lần cho mỗi câu hỏi, thay chính sách đọc của `tai_lieu` |
+| `006_phong_chung.sql` | Cột `phong.la_chung`, phòng Chung và một dòng `thanh_vien` cho mọi người. Trigger thêm người mới vào phòng Chung và chặn mọi thay đổi với phòng này. Thay `tao_ho_so`, `ho_so_cua_toi` |
 
 ## Đổi database đang chạy
 
-1. Thêm `sql/cap-nhat/006_ten_viec.sql`. Tên phải khớp `NNN_chu_so_gach_duoi.sql`, nếu không app bỏ qua file.
+1. Thêm `sql/cap-nhat/007_ten_viec.sql`. Tên phải khớp `NNN_chu_so_gach_duoi.sql`, nếu không app bỏ qua file.
 2. Viết sao cho dữ liệu đang có vẫn đúng. App cũ còn chạy trong lúc triển khai, nên tránh xóa cột hoặc đổi tên cột trong cùng một lần.
 3. Thay hàm bằng `create or replace` với đúng kiểu tham số và kiểu trả về. `create or replace` giữ quyền gọi cũ.
 4. Hàm mới theo mẫu dưới.

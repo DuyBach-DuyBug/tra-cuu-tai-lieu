@@ -17,7 +17,14 @@ Bản gộp cuối cùng. Các bản nháp, tin nhắn hay bản vẽ cũ nói k
 - Phòng công khai: mọi thành viên đăng được. Phòng riêng tư: chỉ người trong phòng và Phòng Nhân sự tìm thấy phòng và đăng được. Quản trị viên thấy phòng riêng tư để quản lý, nhưng chỉ đăng vào phòng mình thuộc về.
 - Tab Phòng chỉ hiện phòng của chính mình. Thêm, sửa phòng nằm ở Việc của tôi, mục Quản lý phòng.
 - Chuyển phòng sang riêng tư: tài liệu và người viết giữ nguyên. Người ngoài phòng sửa tài liệu của mình thì phải chọn phòng khác.
-- Không đặt tên phòng là "Chung" (chờ duyệt). Phòng Nhân sự không xóa được, kể cả quản trị viên (chờ duyệt).
+- Phòng **Chung** là phòng mặc định (chủ dự án duyệt 28/12/2026):
+  - Ai cũng tự động ở trong, kể cả quản trị viên. Chỉ rời khi tài khoản bị xóa.
+  - Không có trưởng phòng, không đưa ai ra được, không ai đổi tên hay xóa được.
+  - Ai cũng đăng được vào đây. Tài liệu trong phòng Chung luôn ở mức Chung, không chọn Giới hạn hay Bảo mật cao.
+  - Người viết và quản trị viên sửa được. Phòng Nhân sự cũng xóa được, như mọi tài liệu mức Chung.
+  - Thêm thành viên không bắt buộc chọn phòng khác. Người chỉ ở phòng Chung không có trưởng phòng, nên đề nghị xóa người đó do trưởng phòng nhân sự duyệt.
+  - Phòng Chung không hiện ở nhãn phòng trên đầu trang, không chọn được làm phòng được xem hay phòng nhận thông báo.
+- Không đặt tên phòng khác là "Chung". Phòng Nhân sự không xóa được, kể cả quản trị viên (chờ duyệt).
 - Không có chức phó phòng.
 - Chọn trưởng phòng ở Sửa phòng là thay người cũ. Chọn ở Sửa thành viên là thêm một trưởng phòng (chờ duyệt).
 
@@ -29,7 +36,7 @@ Bản gộp cuối cùng. Các bản nháp, tin nhắn hay bản vẽ cũ nói k
 | Giới hạn | Người viết, trưởng phòng chứa tài liệu, phòng và người được chọn | Như trên, mỗi lượt tải được ghi lại |
 | Bảo mật cao | Như Giới hạn | Chỉ PDF, xem trong app, không tải |
 
-- Không chọn sẵn mức, loại, người được xem. Ô phòng chỉ điền sẵn khi người đăng thuộc đúng một phòng.
+- Không chọn sẵn mức, loại, người được xem. Ô phòng chỉ điền sẵn khi người đăng thuộc đúng một phòng, không tính phòng Chung. Chọn phòng Chung thì mức xem là Chung.
 - Tài liệu Chung trong phòng riêng tư: mọi người đọc được, người ngoài phòng không thấy tên phòng. Khi đăng, app báo trước điều này.
 - Chọn Giới hạn hoặc Bảo mật cao thì popup chọn người mở ngay.
 - Phòng được xem chọn trong các phòng công khai và phòng riêng tư mình ở trong. Phòng Nhân sự chọn được mọi phòng riêng tư (chờ duyệt).

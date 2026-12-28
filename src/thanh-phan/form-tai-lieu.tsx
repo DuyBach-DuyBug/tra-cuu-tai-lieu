@@ -110,6 +110,9 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
   const dsPhong = ds.filter((x) => x.loai === "phong" && !x.chiTen);
   const phong = dsPhong.find((g) => g.id === v.phong);
   const phongLa = v.phong && !phong;
+  /** Vào phòng Chung thì mức xem luôn là Chung. Rời phòng Chung thì người đăng tự chọn lại, app không giữ sẵn mức Chung. */
+  const chonPhong = (id: string) =>
+    sua1({ phong: id, ...(sua && !sua.quyetXem ? {} : dsPhong.find((g) => g.id === id)?.laChung ? { pv: "chung" as const, xem: RONG } : phong?.laChung ? { pv: null } : {}) });
   const nhanh: MauDang = { ten: v.ten, loai: v.loai, phong: v.phong, moTa: v.moTa, pv: v.pv, xem: v.xem, nd: the === "file" ? (v.file ? { kieu: "file", tep: v.file.tep } : null) : { kieu: "soan", html: v.soan } };
   /** Kiểm ngay trên máy các ô bắt buộc, theo thứ tự trên trang. */
   const thieu = (dayDu: boolean) => {
@@ -249,7 +252,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
               <div className="flex gap-3"><button type="button" className="nut nut-chinh" disabled={dang} onClick={luuLoai}>{t("Thêm loại")}</button><button type="button" className="nut nut-phu" onClick={() => datThemMoi(null)}>{t("Hủy")}</button></div>
             </div>
           )}
-          <OChon id="phong" nhan={t("Phòng|một")} batBuoc value={v.phong} loi={cua("phong")} onChange={(e) => sua1({ phong: e.target.value })}>
+          <OChon id="phong" nhan={t("Phòng|một")} batBuoc value={v.phong} loi={cua("phong")} onChange={(e) => chonPhong(e.target.value)}>
             <option value="" disabled>{t("Chọn phòng")}</option>
             {phongLa && <option value={v.phong}>{ds.find((x) => x.id === v.phong)?.ten ?? t("Phòng hiện tại của tài liệu")}</option>}
             {dsPhong.map((g) => <option key={g.id} value={g.id}>{g.ten}{g.rieng ? ` (${t("riêng tư")})` : ""}</option>)}
@@ -285,7 +288,7 @@ export function FormTaiLieu({ goc, ds, loai: loaiGoc, nguoi, nhap, sua }: P) {
             </div>
           </div>
           {sua && !sua.quyetXem ? <p className="the phu p-4">{t("Người phụ trách và trưởng phòng quyết định ai được xem.")}</p> : (
-            <ChonXem pv={v.pv} doiPv={(pv) => sua1({ pv })} xem={v.xem} doiXem={(xem) => sua1({ xem: xem ?? RONG })} ds={ds} loiPv={cua("pv")} loiXem={cua("xem")} phongRieng={phong?.rieng ? phong.ten : undefined}
+            <ChonXem pv={v.pv} doiPv={(pv) => sua1({ pv })} xem={v.xem} doiXem={(xem) => sua1({ xem: xem ?? RONG })} ds={ds} chiChung={phong?.laChung} loiPv={cua("pv")} loiXem={cua("xem")} phongRieng={phong?.rieng ? phong.ten : undefined}
               luon={t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi: !sua || sua.cuaToi ? t("bạn") : sua.phuTrach, phong: phong?.ten ?? "" })} />
           )}
         </div>

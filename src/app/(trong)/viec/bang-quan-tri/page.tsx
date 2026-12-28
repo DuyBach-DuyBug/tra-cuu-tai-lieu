@@ -33,7 +33,7 @@ export default async function BangQuanTri({ searchParams }: PageProps<"/viec/ban
       `select n.id,n.ten,n.ten_dang_nhap dn,n.trang_thai tt,n.la_quan_tri qt,n.them_luc luc,coalesce(d.so,0) so,coalesce(p.phong,'[]') phong
        from nguoi_dung n left join (select phu_trach_id,count(*)::int so from tai_lieu where trang_thai='xuat_ban' group by 1) d on d.phu_trach_id=n.id
        left join lateral (select jsonb_agg(jsonb_build_object('id',g.id,'ten',g.ten,'mau',g.mau,'rieng_tu',g.rieng_tu,'vai_tro',m.vai_tro) order by g.ten) phong
-         from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=n.id) p on true`),
+         from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null and not g.la_chung where m.nguoi_id=n.id) p on true`),
     phong: muc === "nguoi" ? [] : await dsPhong(hoi, muc === "phong" ? "true" : undefined),
     loai: muc === "tai-lieu" ? await dsLoai(hoi) : [],
     tl: muc === "tai-lieu" ? await danhSach(hoi, loc, MOI_TRANG) : null,
@@ -58,9 +58,9 @@ export default async function BangQuanTri({ searchParams }: PageProps<"/viec/ban
           dong={kq.nguoi.map((u) => ({ chu: `${u.ten} ${u.dn} ${u.phong.map((g) => g.ten).join(" ")}`, o: (
             <tr key={u.id}>
               <th scope="row">{u.ten}</th><td data-ten={t("Tên đăng nhập")}>{u.dn}</td>
-              <td className="max-md:hidden"><span className="grid justify-items-start gap-1.5">{u.phong.map((g) => <NhanPhong key={g.id} ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} />)}{!u.phong.length && !u.qt && <span className="phu">{t("Chưa ở phòng nào")}</span>}</span></td>
+              <td className="max-md:hidden"><span className="grid justify-items-start gap-1.5">{u.phong.map((g) => <NhanPhong key={g.id} ten={g.ten} mau={g.mau} rieng={g.rieng_tu} t={t} />)}{!u.phong.length && !u.qt && <span className="phu">{t("Phòng Chung")}</span>}</span></td>
               <td className="max-md:hidden"><span className="grid gap-1.5 leading-[27px] whitespace-nowrap">{u.qt && <span>{t("Quản trị viên")}</span>}{u.phong.map((g) => <span key={g.id}>{t(TEN_VAI_TRO[g.vai_tro])}</span>)}</span></td>
-              <td className="md:hidden"><span className="phu">{[u.qt && t("Quản trị viên"), ...u.phong.map((g) => `${g.ten}: ${t(TEN_VAI_TRO[g.vai_tro])}`)].filter(Boolean).join(", ") || t("Chưa ở phòng nào")}</span></td>
+              <td className="md:hidden"><span className="phu">{[u.qt && t("Quản trị viên"), ...u.phong.map((g) => `${g.ten}: ${t(TEN_VAI_TRO[g.vai_tro])}`)].filter(Boolean).join(", ") || t("Phòng Chung")}</span></td>
               <td>{u.tt === "da_xoa" ? <Nhan kieu="den">{t("Đã xóa")}</Nhan> : u.tt === "cho_xac_nhan" ? <Nhan kieu="cu">{t("Chưa kích hoạt")}</Nhan> : <Nhan kieu="tot">{t("Đang dùng")}</Nhan>}</td>
               <td data-ten={t("Tài liệu|nhiều")}>{u.so}</td><td data-ten={t("Ngày thêm")} className="md:whitespace-nowrap">{ngay(u.luc, nn)}</td>
             </tr>
@@ -72,7 +72,7 @@ export default async function BangQuanTri({ searchParams }: PageProps<"/viec/ban
           dong={kq.phong.map((g) => ({ o: (
             <tr key={g.id}>
               <th scope="row"><span className="flex flex-wrap items-center gap-2.5"><span className="size-5 rounded border border-vien" style={{ background: mauPhong(g.mau) }} />{g.ten}</span></th>
-              <td data-ten={t("Loại")}>{t(TEN_LOAI_PHONG[g.loai])}</td><td data-ten={t("Trưởng phòng")}>{g.truong.join(", ") || t("chưa có")}</td>
+              <td data-ten={t("Loại")}>{g.la_chung ? t("Mặc định") : t(TEN_LOAI_PHONG[g.loai])}</td><td data-ten={t("Trưởng phòng")}>{g.la_chung ? t("không có") : g.truong.join(", ") || t("chưa có")}</td>
               <td data-ten={t("Thành viên|nhiều")}>{g.so_nguoi}</td><td data-ten={t("Tài liệu|nhiều")}>{g.so_tai_lieu}</td>
               <td>{g.xoa_luc ? <Nhan kieu="den">{t("Đã xóa")}</Nhan> : g.rieng_tu ? <Nhan kieu="cu">{t("Riêng tư")}</Nhan> : <Nhan kieu="tot">{t("Công khai")}</Nhan>}</td>
             </tr>

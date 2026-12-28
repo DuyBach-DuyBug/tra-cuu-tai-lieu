@@ -11,7 +11,7 @@ import { useT } from "@/thanh-phan/ngon-ngu";
 import { veO } from "@/thanh-phan/o-nhap";
 import { NutHuy, useVe } from "@/thanh-phan/duong-ve";
 
-export function FormNguoiXem({ id, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { id: string; pvGoc: PhamVi; xemGoc: Chon; ds: MucChon[]; phong: string; rieng: boolean; nguoi: string }) {
+export function FormNguoiXem({ id, chiChung, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { id: string; chiChung: boolean; pvGoc: PhamVi; xemGoc: Chon; ds: MucChon[]; phong: string; rieng: boolean; nguoi: string }) {
   const t = useT();
   const duong = useRouter();
   const { dang, lam } = useLam();
@@ -34,7 +34,7 @@ export function FormNguoiXem({ id, pvGoc, xemGoc, ds, phong, rieng, nguoi }: { i
         duong.push(ve);
       });
     }}>
-      <ChonXem pv={pv} doiPv={(x) => (datPv(x), datLoi(null))} xem={xem} doiXem={(x) => (datXem(x), datLoi(null))} ds={ds} loiXem={loi?.ma === "xem" ? loi.loi : undefined} phongRieng={rieng ? phong : undefined}
+      <ChonXem chiChung={chiChung} pv={pv} doiPv={(x) => (datPv(x), datLoi(null))} xem={xem} doiXem={(x) => (datXem(x), datLoi(null))} ds={ds} loiXem={loi?.ma === "xem" ? loi.loi : undefined} phongRieng={rieng ? phong : undefined}
         luon={t(phong ? "Luôn xem được: {nguoi} và trưởng phòng {phong}." : "Luôn xem được: {nguoi} và trưởng phòng.", { nguoi, phong })} />
       {moRong && (
         <div className="grid gap-2 rounded-xl bg-can-nhat p-4">
