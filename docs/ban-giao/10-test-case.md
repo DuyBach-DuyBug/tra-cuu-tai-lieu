@@ -7,7 +7,7 @@
 | Phép kiểm tra | Kết quả |
 |---|---|
 | Quyền và quy tắc trong database | 438 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
-| Bấm thử app bằng Chromium | 365 đạt, 0 hỏng |
+| Bấm thử app bằng Chromium | 373 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -83,6 +83,9 @@
 | L63 | Trưởng phòng nhân sự đề nghị xóa một trưởng phòng hoặc người chưa có trưởng phòng: app ghi chờ "trưởng phòng nhân sự" đồng ý, nhưng thật ra phải là quản trị viên. Thấy trên bản online | `npm run test:app -- "Bàn giao"` |
 | L64 | Hộp đề nghị xóa phòng chưa có trưởng phòng hiện câu thiếu tên: "Phòng bị xóa khi  đồng ý". Thấy trên bản online | `npm run test:app -- "Bàn giao"` |
 | L65 | Quản trị viên sửa tài liệu Chung thì ô Phòng và danh sách nhận thông báo không hiện tên phòng, chỉ ghi "Phòng hiện tại của tài liệu" và "Phòng bạn không thấy được". Thấy trên bản online | `npm run test:app -- "Quản trị viên"` |
+| L66 | Chưa gõ chữ mà bấm Đậm, Nghiêng, Gạch chân thì nút không sáng dù kiểu chữ đã bật. Gõ xong bấm lại để tắt thì nút vẫn sáng. Thấy trên bản online | `npm run test:app -- "Ô soạn thảo"` |
+| L67 | Gõ xong chọn ngay Tiêu đề lớn hoặc Tiêu đề nhỏ thì con trỏ có thể lùi vào giữa chữ | `npm run test:app -- "Ô soạn thảo"` |
+| L68 | Căn giữa rồi bật danh sách: trong ô soạn danh sách ở giữa, lưu xong lại về bên trái | `npm run test:app -- "Ô soạn thảo"` |
 
 ## Bảng test case
 
@@ -155,6 +158,7 @@
 | TC-51 | Quản trị viên | Đăng vào phòng Chung, sửa tài liệu người khác đăng ở đó | Làm được. Thành viên khác không sửa được | Đạt (tự động) |
 | TC-52 | Quản trị viên, Hà | Đổi tên, xóa, đặt trưởng phòng, đưa người ra khỏi phòng Chung | Không có nút, và database từ chối | Đạt (tự động, database) |
 | TC-53 | Hà | Thêm thành viên mà không chọn phòng | Tạo được, người đó ở phòng Chung | Đạt (tự động) |
+| TC-54 | Mai | Ô soạn đang trống, bấm Đậm, Nghiêng, Gạch chân rồi bấm lại | Nút sáng khi bật, tắt khi bấm lại | Đạt (tự động) |
 
 ## Thử trên máy thật
 

@@ -7,7 +7,7 @@
 | `npm run kieu` | Kiểu dữ liệu | Đạt |
 | `npm run kiem-chu` | Bản tiếng Anh | 809 câu, không thiếu, không thừa |
 | `npm run test:du-lieu` | Quyền và quy tắc trong database | 438 đạt, 0 hỏng |
-| `npm run test:app` | Bấm thử app bằng trình duyệt | 365 đạt, 0 hỏng |
+| `npm run test:app` | Bấm thử app bằng trình duyệt | 373 đạt, 0 hỏng |
 
 - `test:app` cần `npm run build` trước và cần Chrome. Máy không có Chrome thì đặt `CHROMIUM` là đường dẫn tới trình duyệt. Đổi cổng bằng `CONG` (mặc định 3177).
 - `test:app` tự tạo dữ liệu trong thư mục tạm với mật khẩu ngẫu nhiên. **Không đặt `POSTGRES_URL` của database thật khi chạy**, vì bộ thử sẽ ghi và xóa dữ liệu ở đó.

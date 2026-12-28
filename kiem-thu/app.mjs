@@ -1143,7 +1143,7 @@ await nhom("Không mất chữ đang viết", async () => {
   await p.goto("/thong-bao?loc=chua&trang=9");
   chk("Trang thông báo không còn tin thì về trang cuối còn tin", (await khong(p, "Bạn đã đọc hết thông báo.")) && (await p.locator("[data-tin=chua]").count()) > 0);
   await qt.goto("/viec/da-dang");
-  chk("Quản trị viên không ở phòng nào khác vẫn có nút Đăng tài liệu, vì đăng được vào phòng Chung", (await qt.locator('main a[href="/viec/dang"]').count()) === 1);
+  chk("Quản trị viên không ở phòng nào khác vẫn có nút Đăng tài liệu, vì đăng được vào phòng Chung", await qt.locator('main a[href="/viec/dang"]').first().waitFor().then(() => true, () => false));
 });
 
 await nhom("Vừa mọi cỡ màn hình", async () => {
@@ -1212,6 +1212,23 @@ await nhom("Ô soạn thảo", async () => {
   await nut(p, "Nghiêng").click();
   await go("hai kiểu");
   chk("Bấm Đậm rồi Nghiêng thì chữ có cả hai kiểu", /<b><i>hai kiểu|<i><b>hai kiểu/.test(await chu()), await chu());
+  const sang = (n) => nut(p, n).getAttribute("aria-pressed");
+  for (const n of ["Đậm", "Nghiêng", "Gạch chân"]) {
+    await moi();
+    await nut(p, n).click();
+    const bat = await sang(n);
+    await nut(p, n).click();
+    chk(`Chưa gõ chữ: bấm ${n} thì nút sáng, bấm lại thì tắt`, bat === "true" && (await sang(n)) === "false", `${bat} ${await sang(n)}`);
+    await nut(p, n).click();
+    await go("chữ");
+    await nut(p, n).click();
+    chk(`Gõ xong bấm lại ${n} thì nút tắt`, (await sang(n)) === "false", await sang(n));
+  }
+  await moi();
+  await p.keyboard.type("Tên phần mục");
+  await p.locator('select[aria-label="Kiểu chữ"]').selectOption("h3");
+  await p.keyboard.type(" thêm");
+  chk("Gõ xong chọn ngay Tiêu đề lớn, chữ gõ tiếp nằm ở cuối dòng", /^<h3>Tên phần mục(&nbsp;| )thêm<\/h3>$/.test(await chu()), await chu());
   await moi();
   await go("Trước");
   await p.locator(".soan").evaluate(async (o) => {
@@ -1235,12 +1252,18 @@ await nhom("Ô soạn thảo", async () => {
   await p.keyboard.press("Enter");
   await p.waitForTimeout(1500);
   chk("Enter ở hộp Chèn link chỉ chèn link, không đăng tài liệu", p.url().endsWith("/viec/dang") && (await chu()).includes('<a href="https://vidu.org">'), `${p.url()} ${await chu()}`);
+  await p.locator(".soan").evaluate((o) => { o.focus(); getSelection().selectAllChildren(o); getSelection().collapseToEnd(); });
+  await p.keyboard.press("Enter");
+  await go("Dòng giữa");
+  await nut(p, "Căn giữa").click();
+  await nut(p, "Danh sách số").click();
   await nut(p, "Lưu và đăng tài liệu").click();
   await p.waitForURL((u) => u.pathname.startsWith("/tai-lieu/"));
   const [f] = await Promise.all([p.waitForResponse((r) => r.url().includes("/api/tep/")), p.reload()]);
   chk("Ảnh nhỏ trong tài liệu không bị mất khi xem", (await f.body()).toString("latin1").includes("/Subtype /Image"));
 
   await p.goto(`${new URL(p.url()).pathname}/sua`);
+  chk("Căn giữa rồi bật danh sách, lưu xong danh sách vẫn ở giữa", (await p.locator(".soan li", { hasText: "Dòng giữa" }).evaluate((e) => getComputedStyle(e).textAlign)) === "center", await chu());
   await p.locator(".soan p").first().click();
   await go("thêm");
   await p.getByLabel("Đổi gì so với bản cũ?").fill("Thử Enter");

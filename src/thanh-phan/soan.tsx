@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BieuTuong, type TenBieuTuong } from "./bieu-tuong";
 import { HopThoai } from "./hop-thoai";
 import { useT } from "./ngon-ngu";
@@ -39,6 +39,19 @@ function locDan(html: string) {
   return d.body.innerHTML;
 }
 
+/** Chrome đặt danh sách nằm trong thẻ đoạn văn. Khi lưu, thẻ đó bị tách ra và danh sách mất căn giữa, nên gửi đi bản đã tách sẵn, từng dòng giữ căn giữa. */
+function chuGui(o: HTMLElement | null) {
+  if (!o?.querySelector("p > ul, p > ol")) return o?.innerHTML ?? "";
+  const ban = o.cloneNode(true) as HTMLElement;
+  for (const p of [...ban.querySelectorAll("p")].reverse()) {
+    const ds = [...p.children].filter((e) => e.tagName === "UL" || e.tagName === "OL");
+    if (!ds.length || ds.length !== p.childNodes.length) continue;
+    if (p.style.textAlign === "center") ds.flatMap((d) => [...d.children] as HTMLElement[]).forEach((li) => { li.style.textAlign ||= "center"; });
+    p.replaceWith(...ds);
+  }
+  return ban.innerHTML;
+}
+
 /** Số chữ đứng trước con trỏ trong vùng viết. Bằng 0 khi đang bôi đen, hoặc con trỏ ở đầu dòng: khi đó không cần đặt lại con trỏ. */
 function soChuTruoc(o: HTMLElement | null) {
   const s = getSelection();
@@ -74,35 +87,40 @@ export function Soan({ id, goc, doi, loi }: { id: string; goc: string; doi: (htm
     // Chỉ nạp lần đầu: nạp lại khi đang viết sẽ làm mất con trỏ
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  /** Nhớ chỗ con trỏ và làm sáng đúng các nút đang bật ở đó. */
+  const xem = useCallback(() => {
+    const s = getSelection();
+    if (!s?.rangeCount || !o.current?.contains(s.anchorNode)) return;
+    vung.current = s.getRangeAt(0).cloneRange();
+    const co = (l: string) => document.queryCommandState(l);
+    datDang({ bold: co("bold"), italic: co("italic"), underline: co("underline"), insertUnorderedList: co("insertUnorderedList"), insertOrderedList: co("insertOrderedList"), justifyCenter: co("justifyCenter") });
+    const k = document.queryCommandValue("formatBlock").toLowerCase();
+    datKieu(k === "h3" || k === "h4" ? k : "p");
+  }, []);
   useEffect(() => {
-    const xem = () => {
-      const s = getSelection();
-      if (!s?.rangeCount || !o.current?.contains(s.anchorNode)) return;
-      vung.current = s.getRangeAt(0).cloneRange();
-      const co = (l: string) => document.queryCommandState(l);
-      datDang({ bold: co("bold"), italic: co("italic"), underline: co("underline"), insertUnorderedList: co("insertUnorderedList"), insertOrderedList: co("insertOrderedList"), justifyCenter: co("justifyCenter") });
-      const k = document.queryCommandValue("formatBlock").toLowerCase();
-      datKieu(k === "h3" || k === "h4" ? k : "p");
-    };
     document.addEventListener("selectionchange", xem);
     return () => document.removeEventListener("selectionchange", xem);
-  }, []);
-  const veVung = (nutBatTat: boolean) => {
-    const s = getSelection();
+  }, [xem]);
+  const veVung = () => {
+    const s = getSelection(), trong = !!s?.rangeCount && !!o.current?.contains(s.anchorNode);
     // Con trỏ còn trong vùng viết thì giữ nguyên: đặt lại sẽ làm mất kiểu chữ vừa bật mà chưa gõ, ví dụ bấm Đậm rồi bấm Nghiêng
-    if (nutBatTat && document.activeElement === o.current && s?.rangeCount && o.current?.contains(s.anchorNode)) return;
+    if (trong && document.activeElement === o.current) return;
+    // Chỗ con trỏ đang đứng đúng hơn chỗ đã nhớ: vừa gõ xong mà chọn ngay kiểu chữ thì trình duyệt chưa kịp báo chỗ mới
+    const cho = trong ? s.getRangeAt(0).cloneRange() : vung.current;
     o.current?.focus();
-    if (!vung.current) return;
+    if (!cho) return;
     s?.removeAllRanges();
-    s?.addRange(vung.current);
+    s?.addRange(cho);
   };
   const lenh = (l: string, v?: string) => {
-    veVung(v === undefined);
+    veVung();
     const viTri = /List$/.test(l) ? soChuTruoc(o.current) : 0;
     document.execCommand(l, false, v);
     // Chrome đưa con trỏ về đầu dòng khi bật hoặc tắt danh sách
     if (viTri) datSauChu(o.current, viTri);
-    doi(o.current?.innerHTML ?? "");
+    // Bật, tắt kiểu chữ khi chưa gõ gì thì con trỏ đứng yên nên trình duyệt không báo, nút phải tự cập nhật
+    xem();
+    doi(chuGui(o.current));
   };
   const chenAnh = async (f: File) => {
     try {
@@ -143,8 +161,8 @@ export function Soan({ id, goc, doi, loi }: { id: string; goc: string; doi: (htm
           {nut(t("Hoàn tác"), "hoanTac", "undo")}{nut(t("Làm lại"), "lamLai", "redo")}
         </div>
       </div>
-      <div ref={o} id={id} className="soan" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={t("Nội dung")} aria-required="true" aria-invalid={loi} tabIndex={0}
-        onInput={(e) => doi(e.currentTarget.innerHTML)}
+      <div ref={o} id={id} className="soan" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={t("Nội dung")} aria-required="true" aria-invalid={loi} tabIndex={0} onKeyUp={xem}
+        onInput={(e) => doi(chuGui(e.currentTarget))}
         onPaste={(e) => {
           const html = locDan(e.clipboardData.getData("text/html")), anh = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));
           if (!html && !anh) return;
