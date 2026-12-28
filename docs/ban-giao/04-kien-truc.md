@@ -5,7 +5,8 @@ Trình duyệt
   ├─ Trang (Server Component)  → canNguoi() → voiPhien → chính sách RLS → database
   ├─ Thao tác (Server Action)  → lam()/lamTruoc() → voiPhien → hàm SQL tự kiểm tra quyền
   ├─ GET  /api/tep/[pb]        → kiểm tra quyền → dựng PDF hoặc trả file gốc
-  └─ POST /api/tep             → nhận file từng phần 3 MB
+  ├─ POST /api/tep             → nhận file từng phần 3 MB
+  └─ POST /api/dong-xem        → đóng phiên xem Bảo mật cao khi rời trang
 ```
 
 App chạy cùng một mã ở hai nơi. Có `POSTGRES_URL` hoặc `DATABASE_URL` thì dùng PostgreSQL qua `pg`. Không có thì dùng PGlite, một PostgreSQL chạy ngay trong tiến trình, lưu ở `.du-lieu/csdl-2`.

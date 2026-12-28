@@ -37,6 +37,11 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
       if (ma) void dongXem(ma).catch(() => {});
       ma = null;
     };
+    // Đóng thẻ, tải lại hay sang trang ngoài: trình duyệt hủy yêu cầu thường, chỉ sendBeacon còn tới được máy chủ
+    const dongKhiRoi = () => {
+      if (ma && navigator.sendBeacon("/api/dong-xem", ma)) ma = null;
+      dong();
+    };
     (async () => {
       datLoi("");
       datHetGio(false);
@@ -60,14 +65,14 @@ export function TrinhXem({ taiLieu, ban, so, mat, nguoi, canXacNhan, kho }: { ta
       if (ma && mo) {
         datPhien({ dau: `${nguoi} · ${ngay(mo.luc, nn)} ${gio(mo.luc)} · ${ma}`, het: Date.now() + HET });
         hen = setTimeout(() => (datPdf(null), datHetGio(true)), HET);
-        addEventListener("pagehide", dong);
+        addEventListener("pagehide", dongKhiRoi);
       }
       datPdf(tl);
     })().catch(() => !bo && datLoi(t("Chưa mở được tài liệu. Kiểm tra mạng rồi thử lại.")));
     return () => {
       bo = true;
       clearTimeout(hen);
-      removeEventListener("pagehide", dong);
+      removeEventListener("pagehide", dongKhiRoi);
       dong();
       datPdf(null);
       datPhien(null);

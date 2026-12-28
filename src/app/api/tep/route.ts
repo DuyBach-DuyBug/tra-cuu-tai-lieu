@@ -1,4 +1,5 @@
 import { coMatKhau, layChu, nhanLoai } from "@/lib/chu-trong-file";
+import { cungNguon } from "@/lib/cung-nguon";
 import { voiPhien } from "@/lib/csdl";
 import { luuPhan, themFile } from "@/lib/kho-file";
 import { dungMa, FILE_TOI_DA } from "@/lib/kieu";
@@ -12,8 +13,7 @@ const PHAN = 3 * 1024 * 1024;
 export async function POST(yc: Request) {
   const t = await layT();
   const tra = (ma: string, status: number) => Response.json(baoLoi(t, ma), { status });
-  const nguon = yc.headers.get("origin");
-  if (nguon && (!URL.canParse(nguon) || new URL(nguon).host !== (yc.headers.get("x-forwarded-host") ?? yc.headers.get("host")))) return tra("KHONG_CO_QUYEN", 403);
+  if (!cungNguon(yc)) return tra("KHONG_CO_QUYEN", 403);
   const phien = await docPhien();
   if (!phien) return tra("HET_PHIEN", 401);
   const [q] = await voiPhien(phien, (hoi) => hoi<{ u: string | null }>("select toi() u"));

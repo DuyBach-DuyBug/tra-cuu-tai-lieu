@@ -211,6 +211,14 @@ await nhom("Bảo mật cao", async () => {
   await mai.goto(`/tai-lieu/${KHAOSAT}/nhat-ky`);
   await mai.getByRole("table").waitFor();
   chk("Nhật ký mở có tên Nam", (await mai.locator("main").innerText()).includes("Nam"));
+  const dangXem = async () => { await mai.reload(); await mai.getByRole("table").waitFor(); return mai.locator("main").innerText(); };
+  chk("Đang mở thì nhật ký ghi Nam đang xem", /Đang xem \(1\)/.test(await dangXem()));
+  // Phải gửi bằng sendBeacon: yêu cầu thường bị trình duyệt hủy khi mạng chậm, trên máy thử thì vẫn kịp tới
+  await nam.evaluate(() => { const gui = navigator.sendBeacon.bind(navigator); navigator.sendBeacon = (u, d) => (sessionStorage.setItem("da-bao", u), gui(u, d)); });
+  await nam.goto("/tai-khoan");
+  await nam.waitForTimeout(1000);
+  chk("Đóng thẻ hay sang trang khác thì hết ghi đang xem", (await nam.evaluate(() => sessionStorage.getItem("da-bao"))) === "/api/dong-xem" && !/Đang xem \([1-9]/.test(await dangXem()));
+  chk("Trang ngoài không gọi được đường đóng phiên xem", (await mai.request.post("/api/dong-xem", { data: "ABCDEF", headers: { origin: "https://vidu.org" } })).status() === 403);
 });
 
 await nhom("Sửa, xuất bản, xác nhận", async () => {
