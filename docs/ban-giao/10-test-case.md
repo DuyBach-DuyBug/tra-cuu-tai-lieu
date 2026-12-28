@@ -7,7 +7,7 @@
 | Phép kiểm tra | Kết quả |
 |---|---|
 | Quyền và quy tắc trong database | 405 đạt, 0 hỏng, chạy trên PGlite và PostgreSQL 16 |
-| Bấm thử app bằng Chromium | 320 đạt, 0 hỏng |
+| Bấm thử app bằng Chromium | 324 đạt, 0 hỏng |
 | Kiểu dữ liệu, bản tiếng Anh | Đạt |
 | Nâng cấp database đang có dữ liệu của bản trước, rồi chạy mã cũ trên database mới | Đạt |
 | Hai người bấm lưu cùng lúc một tài liệu, 50 lần | 50 lần đúng một người lưu được |
@@ -64,6 +64,13 @@
 | L44 | Tên người xếp sai bảng chữ cái tiếng Việt | Thử bằng tay |
 | L45 | Điện thoại: chữ tab dưới xuống hai dòng, nút Sau rơi xuống dòng, ô lọc bị cắt. Máy tính: nhãn trong bảng gãy hai dòng ở 1440px | Thử bằng tay |
 | L46 | Đường dẫn ở tài liệu đã xóa ghi Đã xóa hai lần. Tên tab trang Nhật ký tải ghi Nhật ký mở | Thử bằng tay |
+| L47 | Bấm nút quay lại của trình duyệt lúc đang viết thì mất chữ, app không hỏi | `npm run test:app -- "Không mất chữ đang viết"` |
+| L48 | Hai người mỗi người bỏ một phòng của cùng một thành viên thì người đó không còn phòng nào | `npm run test:app -- "Form đã mở từ trước"` |
+| L49 | Nhiều máy đăng nhập đúng cùng lúc một tài khoản thì có máy bị báo nhập sai nhiều lần | `npm run test:app -- "Đăng nhập"` |
+| L50 | Đăng bằng file, rớt mạng, bỏ bớt người xem rồi bấm lại: app trả về tài liệu cũ, người vừa bỏ vẫn xem được | Đọc mã |
+| L51 | Mở app bằng địa chỉ mạng nội bộ (http) thì form Đăng và Sửa không mở được | Thử bằng tay |
+| L52 | Nhiều người mở lần đầu cùng một tài liệu Word, Excel thì app dựng PDF nhiều lần. Nay chờ chung một lần | Thử bằng tay |
+| L53 | Bảng quản trị tiếng Anh trên điện thoại: chữ Departments gãy giữa từ. Thẻ xóa phòng đếm thiếu người chưa kích hoạt | Thử bằng tay |
 
 ## Bảng test case
 

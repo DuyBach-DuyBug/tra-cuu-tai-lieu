@@ -83,6 +83,9 @@ await nhom("Đăng nhập", async () => {
   await Promise.all(nhieu.map((x) => nut(x, "Đăng nhập").click()));
   const cau = await Promise.all(nhieu.map((x) => x.getByText(/chưa đúng\.|nhiều lần/).first().innerText()));
   chk("Gửi 8 mật khẩu sai cùng lúc thì chỉ 5 lần được thử", cau.filter((c) => c.includes("nhiều lần")).length === 3, cau.join(" | "));
+  await Promise.all(nhieu.map((x) => x.goto("/dang-nhap").then(async () => (await x.getByLabel("Tên đăng nhập").fill("duc"), await x.getByLabel("Mật khẩu", { exact: true }).fill(MK)))));
+  await Promise.all(nhieu.map((x) => nut(x, "Đăng nhập").click()));
+  chk("Tám máy đăng nhập đúng cùng lúc một tài khoản đều vào được", (await Promise.all(nhieu.map((x) => x.waitForURL((u) => u.pathname !== "/dang-nhap").then(() => true, () => false)))).every(Boolean));
   await Promise.all(nhieu.map((x) => x.context().close()));
 });
 
@@ -598,6 +601,17 @@ await nhom("Form đã mở từ trước", async () => {
   const dongBach = await ha.locator("tbody tr").first().innerText();
   chk("Sửa thành viên từ form cũ không xóa mất phòng người khác vừa thêm", dongBach.includes("Bạch Hữu Thắng B") && dongBach.includes("Dự án Nước sạch"), dongBach);
 
+  // Hai form cùng mở lúc người này ở hai phòng, mỗi người bỏ một phòng
+  await oanh.goto(AN);
+  await ha.goto(AN);
+  const boPhong = (p) => p.locator("main").getByRole("button", { name: /^Bỏ/ });
+  await boPhong(ha).first().click();
+  await nut(ha, "Lưu").click();
+  await co(ha, "Đã lưu");
+  await boPhong(oanh).last().click();
+  await nut(oanh, "Lưu").click();
+  chk("Hai người mỗi người bỏ một phòng thì người đó vẫn còn phòng", await co(oanh, "Có người khác vừa lưu thay đổi."));
+
   const TC = `/viec/phong/${ma(1, 4)}`;
   await oanh.goto(TC);
   const tenPhong = oanh.getByRole("textbox", { name: "Tên phòng" }), cu = await tenPhong.inputValue();
@@ -967,9 +981,18 @@ await nhom("Không mất chữ đang viết", async () => {
   await nut(p, "Chèn link").click();
   chk("Mở hộp Chèn link thì con trỏ ở ô địa chỉ", await p.evaluate(() => document.activeElement?.id === "soan-link"));
   await p.keyboard.press("Escape");
+  await p.evaluate(() => history.back());
+  await p.waitForTimeout(500);
+  chk("Bấm nút quay lại của trình duyệt cũng hỏi, không rời thì chữ còn nguyên", hoi === 3 && p.url().endsWith(D) && (await ten.inputValue()) === "Tên đang sửa dở", `${hoi} ${p.url()}`);
   dongY = true;
   await p.getByRole("navigation", { name: "Menu chính" }).getByRole("link", { name: "Trang chủ" }).click();
-  chk("Đồng ý rời thì sang trang khác, không hỏi thêm", await p.waitForURL((u) => u.pathname === "/").then(() => hoi === 3, () => false), `${hoi}`);
+  chk("Đồng ý rời thì sang trang khác, không hỏi thêm", await p.waitForURL((u) => u.pathname === "/").then(() => hoi === 4, () => false), `${hoi}`);
+  await p.goto("/viec/da-dang");
+  await p.goto(D);
+  await ten.fill("Tên đang sửa dở");
+  await p.waitForTimeout(200);
+  await p.evaluate(() => history.back());
+  chk("Đồng ý rời bằng nút quay lại thì về đúng trang trước", await p.waitForURL("**/viec/da-dang").then(() => hoi === 5, () => false), `${hoi} ${p.url()}`);
   await p.goto(`/tai-lieu/${ANTOAN}`);
   await nut(p, "Báo lỗi").click();
   const o = hop(p).locator("textarea");

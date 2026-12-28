@@ -26,18 +26,19 @@ export async function dangNhap(_: { loi: string; ten: string }, form: FormData):
   const mk = String(form.get("mk") ?? "").slice(0, 200);
   if (!ten || !mk) return { loi: t("Hãy nhập tên đăng nhập và mật khẩu."), ten };
 
-  let tk: { cho: number; n?: { id: string; mk: string | null; tt: TrangThai; het: boolean; nn: NgonNgu } };
+  let tk: { cho: number; dung?: boolean; n?: { id: string; mk: string | null; tt: TrangThai; het: boolean; nn: NgonNgu } };
   try {
     tk = await voiMayChu(async (hoi) => {
-      // Tính là một lần sai ngay từ đầu, đúng thì xóa ở dưới. Nhờ vậy gửi nhiều mật khẩu cùng một lúc vẫn chỉ thử được năm lần
+      // Mỗi tài khoản kiểm tra lần lượt từng lần. Nhờ vậy gửi nhiều mật khẩu cùng một lúc vẫn chỉ thử được năm lần
       await hoi("select pg_advisory_xact_lock(hashtext('dang-nhap:'||$1))", [ten]);
       const [{ cho }] = await hoi<{ cho: number }>("select cho_dang_nhap($1) cho", [ten]);
       if (cho > 0) return { cho };
-      await hoi("select ghi_dang_nhap($1,false)", [ten]);
       const [n] = await hoi<NonNullable<typeof tk.n>>(
         `select n.id,u.mat_khau mk,n.trang_thai tt,n.ngon_ngu nn,n.trang_thai='cho_xac_nhan' and coalesce(n.han_mk_tam,'-infinity')<now() het
          from nguoi_dung n join rieng.tai_khoan u on u.id=n.id where n.ten_dang_nhap=$1`, [ten]);
-      return { cho, n };
+      const dung = ((await dungMatKhau(mk, n?.mk)) || (mk !== mk.trim() && (await dungMatKhau(mk.trim(), n?.mk)))) && n?.tt !== "da_xoa";
+      await hoi("select ghi_dang_nhap($1,$2)", [ten, dung]);
+      return { cho, dung, n };
     });
   } catch (e) {
     console.error(e);
@@ -49,9 +50,7 @@ export async function dangNhap(_: { loi: string; ten: string }, form: FormData):
   }
   if (tk.cho > 0) return { loi: t("Bạn đã nhập sai nhiều lần. Hãy thử lại sau {giay} giây.", { giay: tk.cho }), ten };
 
-  const dung = ((await dungMatKhau(mk, tk.n?.mk)) || (mk !== mk.trim() && (await dungMatKhau(mk.trim(), tk.n?.mk)))) && tk.n?.tt !== "da_xoa";
-  if (dung) await voiMayChu((hoi) => hoi("select ghi_dang_nhap($1,true)", [ten]));
-  if (!dung || !tk.n) return { loi: t(SAI), ten };
+  if (!tk.dung || !tk.n) return { loi: t(SAI), ten };
   if (tk.n.het) return { loi: t("Mật khẩu tạm đã hết hạn. Hãy nhờ Phòng Nhân sự cấp lại."), ten };
 
   const phien = { sub: tk.n.id, sid: randomUUID() };
@@ -180,17 +179,22 @@ export const luuTaiKhoan = async (u: string, v: MauTaiKhoan, goc: MauTaiKhoan) =
   lam(async (hoi) => {
     canMa(u);
     kiemTen(v.ten);
+    await hoi("select pg_advisory_xact_lock(hashtext($1))", [`thanh-vien:${u}`]);
     const [n] = await hoi<{ ten: string; qt: boolean }>("select ten,la_quan_tri qt from nguoi_dung where id=$1", [u]);
     if (!n) throw new Error("KHONG_TIM_THAY");
     if (!(v.quanTri ?? n.qt)) kiemVai(v.vai);
     if (goc.ten !== v.ten && n.ten !== v.ten.trim()) await hoi("select sua_ten($1,$2)", [u, v.ten]);
     if (v.quanTri !== null && v.quanTri !== goc.quanTri && v.quanTri !== n.qt) await hoi("select dat_quan_tri($1,$2)", [u, v.quanTri]);
     const cu = await hoi<{ phong_id: string; vai_tro: VaiTro }>("select m.phong_id,m.vai_tro from thanh_vien m join phong g on g.id=m.phong_id and g.xoa_luc is null where m.nguoi_id=$1", [u]);
+    // Hai người cùng bỏ mỗi người một phòng thì không để người này đứng ngoài mọi phòng
+    const bo = (id: string) => goc.vai.some((q) => q.phong === id) && !v.vai.some((q) => q.phong === id);
+    const them = v.vai.some((q) => !goc.vai.some((c) => c.phong === q.phong && c.vaiTro === q.vaiTro));
+    if (cu.some((c) => bo(c.phong_id)) && !them && cu.every((c) => bo(c.phong_id)) && !(v.quanTri ?? n.qt)) throw new Error("DA_CO_NGUOI_LUU");
     let choDuyet = false;
     // Thêm phòng mới trước rồi mới bỏ phòng cũ, để người này không có lúc nào đứng ngoài mọi phòng
     for (const q of v.vai)
       if (!goc.vai.some((c) => c.phong === q.phong && c.vaiTro === q.vaiTro) && !cu.some((c) => c.phong_id === q.phong && c.vai_tro === q.vaiTro)) choDuyet = (await hoi<{ k: string }>("select dat_vai_tro($1,$2,$3) k", [u, q.phong, q.vaiTro]))[0].k === "cho_duyet" || choDuyet;
-    for (const c of cu) if (goc.vai.some((q) => q.phong === c.phong_id) && !v.vai.some((q) => q.phong === c.phong_id)) await hoi("select dat_vai_tro($1,$2,null)", [u, c.phong_id]);
+    for (const c of cu) if (bo(c.phong_id)) await hoi("select dat_vai_tro($1,$2,null)", [u, c.phong_id]);
     await hoi("select xu_ly_ho_so_sai($1)", [u]);
     return { choDuyet };
   });

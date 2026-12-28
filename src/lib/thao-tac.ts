@@ -82,7 +82,9 @@ export async function dangTaiLieu(v: MauDang & { nhap: string | null; lan: strin
     async (hoi, nd) => {
       const [phong, nguoi] = dsMa(v.pv === "chung" ? RONG : v.xem), tep = nd.tep ?? `soan-${v.lan.toLowerCase()}.pdf`;
       await hoi("select pg_advisory_xact_lock(hashtext($1))", [tep]);
-      const [co] = await hoi<{ id: string }>("select d.id from phien_ban p join tai_lieu d on d.id=p.tai_lieu_id where p.duong_dan_file=$1 and p.so=1 and p.nguoi_dang=toi() and d.ten=$2 and d.phong_id=$3 and d.pham_vi=$4", [tep, gon(v.ten, 200), v.phong, v.pv]);
+      const [co] = await hoi<{ id: string }>(`select d.id from phien_ban p join tai_lieu d on d.id=p.tai_lieu_id where p.duong_dan_file=$1 and p.so=1 and p.nguoi_dang=toi() and d.ten=$2 and d.phong_id=$3 and d.pham_vi=$4 and d.loai=$5 and d.mo_ta=$6
+         and array(select phong_id from duoc_xem where tai_lieu_id=d.id and phong_id is not null order by 1)=array(select distinct x from unnest($7::uuid[]) x order by 1)
+         and array(select nguoi_id from duoc_xem where tai_lieu_id=d.id and nguoi_id is not null order by 1)=array(select distinct x from unnest($8::uuid[]) x order by 1)`, [tep, gon(v.ten, 200), v.phong, v.pv, v.loai, gon(v.moTa, 500), phong, nguoi]);
       if (co) return co;
       const [r] = await hoi<{ id: string }>("select dang_tai_lieu($1,$2,$3,$4,$5,$6,$7,'',$8,$9::uuid[],$10::uuid[],$11,$12) id",
         [gon(v.ten, 200), v.loai, v.phong, v.pv, tep, nd.kieu ?? "pdf", nd.chu, gon(v.moTa, 500), phong, nguoi, nd.soan, v.nhap || null]);
@@ -145,6 +147,8 @@ export async function luuSuaDoi(v: MauSua, nhan: NguoiNhan) {
     return { lan, luc: new Date().toISOString() };
   });
 }
+/** Đổi người xem ở form Sửa và ở form Người được xem thì làm lần lượt, để người sau thấy thay đổi của người trước. */
+const khoaNguoiXem = (hoi: Hoi, tl: string) => hoi("select pg_advisory_xact_lock(hashtext($1))", [`nguoi-xem:${tl}`]);
 /** So người xem hiện nay với người xem sau khi xuất bản. Gọi sau khi đã lưu, lúc đó dòng tài liệu đang khóa nên không ai đổi chen vào. */
 async function soNguoiXem(hoi: Hoi, tl: string): Promise<DoiXem | null> {
   type Ds = { pv: PhamVi; phong: string[]; nguoi: string[] };
@@ -167,6 +171,7 @@ export async function xuatBanSuaDoi(v: MauSua, nhan: NguoiNhan, dongY = ""): Pro
       return c;
     },
     async (hoi, c) => {
+      await khoaNguoiXem(hoi, v.taiLieu);
       await ghiSua(hoi, v, c);
       doiXem = await soNguoiXem(hoi, v.taiLieu);
       if (doiXem && doiXem.ma !== dongY) throw new LoiO("doi-xem", "Xuất bản sẽ đổi người xem.");
@@ -213,7 +218,7 @@ export async function doiNguoiXem(tl: string, pv: PhamVi, xem: Chon, goc: { pv: 
       return { ban: d.ban, nd: pv === "bao_mat" && d.loai !== "pdf" ? await docNoiDung(phien, { kieu: "file", tep: d.file }, pv, [d.file]) : null };
     },
     async (hoi, { ban, nd }, _, t) => {
-      await hoi("select pg_advisory_xact_lock(hashtext($1))", [`nguoi-xem:${tl}`]);
+      await khoaNguoiXem(hoi, tl);
       const [nay] = await hoi<{ pv: PhamVi; phong: string[]; nguoi: string[] }>(
         "select pham_vi pv,array(select phong_id from duoc_xem where tai_lieu_id=d.id and phong_id is not null) phong,array(select nguoi_id from duoc_xem where tai_lieu_id=d.id and nguoi_id is not null) nguoi from tai_lieu d where id=$1", [tl]);
       if (!nay || nay.pv !== goc.pv || !nhuNhau(nay.phong, goc.xem.phong) || !nhuNhau(nay.nguoi, goc.xem.nguoi)) throw new Error("DA_CO_NGUOI_LUU");

@@ -37,7 +37,7 @@ export default async function ThongBao({ searchParams }: PageProps<"/thong-bao">
        from thong_bao b left join tai_lieu d on d.id=b.tai_lieu_id left join phong g on g.id=b.phong_id left join phien_xem x on x.ma_truy_vet=b.ma_xem left join nguoi_dung u on u.id=x.nguoi_id
        where ${DK_DE_BIET}${loc} order by b.luc desc,b.id limit $2 offset $3`, [nn, MOI_TRANG, (trang - 1) * MOI_TRANG]);
     return {
-      cho: await hoi<Cho>(`select c.*,a.ten truong,s.ten nhan_su from cho_toi_dong_y() c left join de_nghi_xoa_phong x on x.id=c.de_nghi_id left join nguoi_dung a on a.id=x.truong_phong_dong_y left join nguoi_dung s on s.id=x.nhan_su_dong_y order by c.luc`),
+      cho: await hoi<Cho>(`select c.*,case when c.viec='xoa_phong' then greatest(c.so_thanh_vien,(select count(*)::int from thanh_vien m join nguoi_dung n on n.id=m.nguoi_id and n.trang_thai<>'da_xoa' where m.phong_id=x.phong_id)) else c.so_thanh_vien end so_thanh_vien,a.ten truong,s.ten nhan_su from cho_toi_dong_y() c left join de_nghi_xoa_phong x on x.id=c.de_nghi_id left join nguoi_dung a on a.id=x.truong_phong_dong_y left join nguoi_dung s on s.id=x.nhan_su_dong_y order by c.luc`),
       can: await hoi<Tin>(`select ${tin} from thong_bao b join ${TU.replace("tai_lieu d", "tai_lieu d on d.id=b.tai_lieu_id")} where ${DK_CAN_XAC_NHAN} order by b.luc desc`),
       biet, tong, trang,
       bai: new Map((await hoi<Tin>(`select ${tin} from ${TU} where d.id=any($1::uuid[])`, [biet.filter((b) => b.loai === "ban_moi" || b.loai === "dang_xem").map((b) => b.tl)])).map((d) => [d.id, d])),

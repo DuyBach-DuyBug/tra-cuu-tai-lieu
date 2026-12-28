@@ -44,11 +44,11 @@ export default async function BangQuanTri({ searchParams }: PageProps<"/viec/ban
   return (
     <div className="grid gap-5">
       <DauTrang ten={t("Bảng quản trị")} phu={t("Chỉ để xem. Danh sách và số tài liệu chỉ tính tài liệu bạn được xem.")} t={t} />
-      <nav aria-label={t("Bảng quản trị")} className="grid grid-cols-3 gap-3">
+      <nav aria-label={t("Bảng quản trị")} className="grid grid-cols-3 gap-2 md:gap-3">
         {the.map(([ma, ten, so]) => (
           <Link key={ma} href={`${GOC}?muc=${ma}`} aria-current={muc === ma ? "page" : undefined}
-            className={`the flex flex-col justify-between gap-0.5 px-2.5 py-3 text-muc no-underline hover:text-muc md:px-4 ${muc === ma ? "border-nhan bg-nhat shadow-[inset_0_0_0_1px_var(--color-nhan)]" : ""}`}>
-            <span className="text-[13px] font-semibold max-[359px]:text-[10px] md:text-[15px]">{ten}</span><span className="text-[24px] leading-tight font-bold md:text-[28px]">{so}</span>
+            className={`the flex flex-col justify-between gap-0.5 px-1.5 py-3 min-[360px]:px-2 text-muc no-underline hover:text-muc md:px-4 ${muc === ma ? "border-nhan bg-nhat shadow-[inset_0_0_0_1px_var(--color-nhan)]" : ""}`}>
+            <span className="text-[13px] font-semibold max-[374px]:text-[12px] max-[374px]:tracking-tight max-[359px]:text-[11px] md:text-[15px]">{ten}</span><span className="text-[24px] leading-tight font-bold md:text-[28px]">{so}</span>
           </Link>
         ))}
       </nav>

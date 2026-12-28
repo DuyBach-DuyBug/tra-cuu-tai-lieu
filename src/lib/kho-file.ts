@@ -59,6 +59,13 @@ export async function docDeXem(ten: string, loai: LoaiFile, soan: string | null,
   const san = tenDungSan(ten);
   const [co] = await voiMayChu((hoi) => hoi<{ b: Uint8Array }>("select noi_dung b from rieng.tep where ten=$1", [san]));
   if (co) return Buffer.from(co.b);
+  // Nhiều người mở lần đầu cùng lúc thì chờ chung một lần dựng
+  let viec = dangDung.get(san);
+  if (!viec) dangDung.set(san, (viec = dungPdf(ten, loai, san).finally(() => dangDung.delete(san))));
+  return viec;
+}
+const dangDung = new Map<string, Promise<Buffer>>();
+async function dungPdf(ten: string, loai: LoaiFile, san: string): Promise<Buffer> {
   const b = await fileThanhPdf(await docFile(ten), loai);
   await voiMayChu((hoi) => hoi("insert into rieng.tep(ten,loai,noi_dung,cho) values($1,'pdf',$2,false) on conflict(ten) do nothing", [san, b]));
   return b;
