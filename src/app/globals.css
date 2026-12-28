@@ -93,14 +93,14 @@
   }
 
   /* Chữ soạn trong app */
-  .soan { min-height: 320px; padding: 16px 20px; outline: none; overflow-wrap: anywhere; }
+  .soan { min-height: 320px; padding: 16px 20px; outline: none; overflow-wrap: anywhere; overflow-x: auto; }
   .soan :is(p, div) { margin: 0 0 8px; }
   .soan h3 { font-size: 20px; font-weight: 700; margin: 12px 0 6px; }
   .soan h4 { font-size: 17px; font-weight: 600; margin: 10px 0 4px; }
   .soan ul { list-style: disc; padding-left: 26px; margin: 0 0 8px; }
   .soan ol { list-style: decimal; padding-left: 26px; margin: 0 0 8px; }
   .soan table { width: 100%; border-collapse: collapse; margin: 8px 0; }
-  .soan :is(td, th) { border: 1px solid var(--color-vien-o); padding: 6px 10px; min-width: 40px; height: 36px; text-align: left; vertical-align: top; }
+  .soan :is(td, th) { border: 1px solid var(--color-vien-o); padding: 6px 10px; min-width: 40px; height: 36px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
   .soan th { background: var(--color-nhat); }
   .soan img { max-width: 100%; height: auto; }
 }
