@@ -1,5 +1,7 @@
 # Database
 
+> **Đọc khi** sửa bảng, hàm SQL, tìm kiếm hoặc dữ liệu mẫu.
+
 Sơ đồ: [so-do-database.png](so-do-database.png). Tổng 31 bảng: 26 bảng ở `public`, 5 bảng ở `rieng` (chỉ máy chủ đọc được).
 
 ## Các bảng

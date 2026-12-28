@@ -1,5 +1,7 @@
 # Bối cảnh
 
+> **Đọc khi** cần hiểu vì sao có app, làm cho ai và phạm vi đến đâu.
+
 ## Vấn đề
 
 Một tổ chức phi lợi nhuận khoảng 200 người, nhiều phòng ban và dự án, có người ngồi văn phòng và người đi địa bàn. Đa số không rành công nghệ. Mỗi nơi lưu tài liệu một kiểu, nên khó tìm, dùng nhầm bản cũ, và tài liệu kín dễ lộ. Đề bài yêu cầu làm một app demo người khác mở và dùng được, kèm phần giải thích.

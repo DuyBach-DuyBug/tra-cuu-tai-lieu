@@ -1,5 +1,7 @@
 # Test case, dữ liệu thử và hiệu năng
 
+> **Đọc khi** cần test case, dữ liệu thử số lượng lớn hoặc số đo hiệu năng.
+
 Đợt rà toàn bộ app ngày 28/12/2026. Cột Kết quả ghi "Đạt (tự động)" là phép thử trong `kiem-thu/` đã chạy và đạt trên máy. "Chưa thử" là cần người làm trên máy thật.
 
 ## Kết quả

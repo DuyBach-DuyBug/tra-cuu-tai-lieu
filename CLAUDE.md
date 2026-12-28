@@ -28,7 +28,7 @@ Nếu có thư mục `tai-lieu-rieng/` thì đọc `tai-lieu-rieng/BAT-DAU.md` n
 3. Yêu cầu gần nhất về phạm vi (27/12/2026): không thêm tính năng, chỉ rà lỗi và bổ sung tài liệu. Còn hiệu lực cho tới khi chủ dự án nói khác.
 4. Chỉ cập nhật BRD, URD, SRS khi chủ dự án yêu cầu. Gom nhiều góp ý rồi sửa một lần để tiết kiệm token.
 5. Góp ý chưa rõ thì hỏi trước khi sửa. Đọc hết các góp ý, kể cả góp ý chưa gửi riêng cho Claude.
-6. Trả lời bằng tiếng Việt, ngắn, kết quả lên đầu, tránh từ kỹ thuật khi không cần.
+6. Trả lời bằng tiếng Việt, ngắn, kết quả lên đầu, tránh từ kỹ thuật khi không cần. Xưng "tôi", gọi chủ dự án là "bạn". Trong tài liệu viết "chủ dự án". Không gọi là "anh" hay "chị".
 7. Báo đúng điều đã kiểm tra. Chưa thử trên bản online hoặc iPhone thật thì nói rõ.
 
 ## Bảo mật (bắt buộc)

@@ -1,5 +1,7 @@
 # Giao diện
 
+> **Đọc khi** sửa trang, nút, câu chữ hoặc bản dịch.
+
 ## Các trang
 
 Mọi vai trò có cùng năm tab: Trang chủ, Phòng, Thông báo, Việc của tôi, Tài khoản.
