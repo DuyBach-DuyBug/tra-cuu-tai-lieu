@@ -1,0 +1,80 @@
+# Database
+
+Sơ đồ: [so-do-database.png](so-do-database.png). Tổng 31 bảng: 26 bảng ở `public`, 5 bảng ở `rieng` (chỉ máy chủ đọc được).
+
+## Các bảng
+
+| Nhóm | Bảng |
+|---|---|
+| Người | `nguoi_dung`, `thong_tin_ca_nhan`, `phien_dang_nhap`, `dang_nhap_sai`, `ho_so_sai` (báo thông tin chưa đúng) |
+| Phòng | `phong`, `thanh_vien`, `doc_truoc` |
+| Tài liệu | `tai_lieu`, `phien_ban`, `loai_tai_lieu`, `ban_nhap`, `sua_doi` (thay đổi đã lưu, chưa xuất bản) |
+| Ai xem, ai nhận | `duoc_xem`, `danh_sach_nhan` |
+| Đọc và thông báo | `thong_bao`, `xac_nhan`, `luot_xem`, `phien_xem` (phiên 15 phút), `bao_sai` |
+| Đề nghị | `de_nghi_xoa_phong`, `de_nghi_xoa_thanh_vien`, `de_nghi_truong_phong` |
+| Khác | `nhat_ky`, `tu_khong_co`, `tu_dong_nghia` |
+| `rieng` | `tai_khoan` (mật khẩu băm), `tep`, `tep_phan`, `khoa`, `cap_nhat` (các bản cập nhật đã chạy) |
+
+Điều cần nhớ:
+
+- `tai_lieu.ban_hieu_luc_id` luôn trỏ tới đúng một phiên bản của chính tài liệu đó.
+- `tai_lieu.phu_trach_id` là người viết. `cho_giao_lai_tu` có giá trị khi đang chờ giao cho người mới.
+- `trang_thai` là `xuat_ban` hoặc `chua_xuat_ban` (đã xóa). Phòng đã xóa có `xoa_luc`.
+- `thong_bao.cau` lưu mã câu và tên, hiện bằng `cau_chu(cau, ngon_ngu)` theo ngôn ngữ người đọc. Thêm loại tin mới thì sửa cả hàm này.
+- `nhat_ky.viec` có tiền tố `tai_lieu.`, `quyen.` hoặc `loai.`. Tiền tố quyết định ai đọc được.
+
+## Thứ tự tạo database lần đầu
+
+`csdl.ts` chạy trong một giao dịch có khóa: `01_gia_lap_supabase.sql` (chỉ khi chưa có schema `auth`), `00_rieng.sql`, `02_luoc_do.sql`, các file `cap-nhat`, tạo khóa ký phiên, rồi nạp dữ liệu mẫu.
+
+| Bản cập nhật | Nội dung |
+|---|---|
+| `001_chi_muc_va_nhat_ky_tai.sql` | Chỉ mục, `ghi_luot_tai` |
+| `002_ban_giao.sql` | Bàn giao khi rời phòng, thay `tam_giao`, `xoa_thanh_vien` và các hàm duyệt |
+| `003_thong_bao_da_doc.sql` | `doc_tin`, `doc_tin_cua`, thay `xoa_bai`, `xac_nhan_dang_lai` |
+
+## Đổi database đang chạy
+
+1. Thêm `sql/cap-nhat/004_ten_viec.sql`. Tên phải khớp `NNN_chu_so_gach_duoi.sql`, nếu không app bỏ qua file.
+2. Viết sao cho dữ liệu đang có vẫn đúng. App cũ còn chạy trong lúc triển khai, nên tránh xóa cột hoặc đổi tên cột trong cùng một lần.
+3. Thay hàm bằng `create or replace` với đúng kiểu tham số và kiểu trả về. `create or replace` giữ quyền gọi cũ.
+4. Hàm mới theo mẫu dưới.
+5. Chạy `npm run test:du-lieu`. Bộ thử nạp cùng các file SQL này.
+6. Thử nâng cấp trên một bản có dữ liệu cũ, không chỉ trên database mới tạo.
+
+```sql
+create function ten_ham(x uuid) returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if toi() is null or not sua_duoc(x) then raise exception 'KHONG_CO_QUYEN'; end if;
+  -- việc cần làm
+end $$;
+revoke execute on function ten_ham(uuid) from public, anon, authenticated;
+grant execute on function ten_ham(uuid) to authenticated;
+```
+
+Bảng mới cần bật RLS, thu quyền của `anon` và `authenticated`, cấp `select` cho `authenticated`, cấp quyền cho `service_role`, rồi viết chính sách đọc.
+
+Trên Vercel, chỉ bản Production mới chạy cập nhật. Bản xem thử (Preview) dùng chung database với bản thật nên không tự nâng cấp, và mọi thao tác thử ở đó đều ghi vào dữ liệu thật. Cập nhật hỏng thì cả lần đó bị hủy, app chạy tiếp với cấu trúc cũ và ghi lỗi "Chưa cập nhật được cấu trúc database" vào nhật ký máy chủ.
+
+## Tìm kiếm
+
+Hàm `tim()` chấm điểm rồi xếp:
+
+| Khớp | Điểm |
+|---|---|
+| Đúng cả tên / có trong tên | 100 / 90 |
+| Tên, sai một ký tự | 80 |
+| Từ khóa | 70 |
+| Từ đồng nghĩa, trong tên / trong từ khóa | 69 / 60 |
+| Từ khóa, sai một ký tự | 55 |
+| Mô tả | 40 |
+| Nội dung file | 20 |
+
+Chỉ chấp nhận sai chính tả và tìm trong nội dung khi gõ từ 5 ký tự.
+
+## Dữ liệu mẫu
+
+41 người, 6 phòng: Dự án Nước sạch, Dự án Thư viện xã (riêng tư), Dự án Trồng rừng, Phòng Hành chính, Phòng Nhân sự, Phòng Tài chính. Bảng tài khoản dùng thử ở [README.md của repo](../../README.md#tài-khoản-dùng-thử).
+
+Đổi `du-lieu-mau.ts` chỉ có tác dụng với database mới tạo. Trên máy, xóa thư mục `.du-lieu` rồi chạy lại. Database online không tự nạp lại.
